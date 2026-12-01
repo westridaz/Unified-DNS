@@ -4,7 +4,7 @@
 
 **Unified protection. Simplified DNS.**
 
-Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). Five HaGeZi subscriptions are published. Four OISD profiles are available for local review.
+Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). HaGeZi profiles and two standalone subscriptions serve different filtering needs. Four OISD profiles remain in local review.
 
 ## Live status
 
@@ -35,6 +35,8 @@ OISD badges read the same production report. They have no rule count until the c
 
 ## Available filtering profiles
 
+### HaGeZi
+
 | Profile | Intended use | Upstream feed |
 | --- | --- | --- |
 | Light | Conservative ad and tracker filtering for devices or services sensitive to blocking. | HaGeZi Multi Light |
@@ -45,7 +47,7 @@ OISD badges read the same production report. They have no rule count until the c
 
 Start with **Normal** for everyday use or **Light** if you prefer a conservative setup. Enable one general-purpose profile initially because the lists overlap. Choose **Security** if your main goal is threat-focused filtering. Its scope differs from the general-purpose profiles, so its larger rule count does not make it the next tier.
 
-### OISD profiles in review
+### OISD
 
 | Profile | Purpose | Official upstream |
 | --- | --- | --- |
@@ -68,6 +70,20 @@ Copy the link for your chosen profile. These URLs follow the `production` branch
 | Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
 | Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
 
+### Blocklist
+
+[![Blocklist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.blocklist.outputRules&label=Blocklist&suffix=%20rules)](docs/standalone-subscriptions.md)
+
+[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/blocklist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist-sources.txt)
+
+### Allowlist
+
+[![Allowlist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.allowlist.outputRules&label=Allowlist&suffix=%20rules)](docs/standalone-subscriptions.md)
+
+[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist-sources.txt)
+
+The standalone URLs become available after the first successful expanded production publication. Input files and generated rules are public. Keep credentials, private hostnames, and internal service details out of them.
+
 ## AdGuard Home installation
 
 1. Open the AdGuard Home web interface and go to **Filters → DNS blocklists**.
@@ -75,6 +91,8 @@ Copy the link for your chosen profile. These URLs follow the `production` branch
 3. Enter a recognizable name such as **Unified-DNS Normal**, paste the corresponding subscription URL, and save.
 4. Confirm the list is enabled and displays a rule count after downloading. Use **Check for updates** to fetch it again if needed.
 5. Check the **Query Log** to confirm that the devices you want to filter are using AdGuard Home and that their queries match the expected rules.
+
+Add **Blocklist** under **Filters → DNS blocklists**. Add **Allowlist** under **Filters → DNS allowlists**. AdGuard Home v1.0.0 rejects adding an empty subscription, so wait until it contains a rule. The [standalone guide](docs/standalone-subscriptions.md) covers syntax, approved external feeds, and migration from shared rules.
 
 ## Live statistics
 

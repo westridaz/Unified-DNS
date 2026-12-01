@@ -49,7 +49,8 @@ export async function verifySnapshot(directory, { stagedArchive = false } = {}) 
       || !Number.isFinite(drop) || drop < 0 || drop > 1) {
     throw new Error('Invalid production metadata schema or profile set');
   }
-  const filenames = ids.map((id) => `unified-${id}.txt`);
+  const filenames = ids.map((id) => metadata.profiles[id]?.kind === id && ['blocklist', 'allowlist'].includes(id)
+    ? `${id}.txt` : `unified-${id}.txt`);
   const manifestEntries = [...filenames, 'metadata.json'];
   const snapshotFiles = [...manifestEntries, 'checksums.sha256'];
   if (entries.length !== snapshotFiles.length
@@ -73,7 +74,9 @@ export async function verifySnapshot(directory, { stagedArchive = false } = {}) 
     const filename = filenames[index];
     const profile = metadata.profiles[id];
     if (profile?.filename !== filename || profile.sha256 !== hashes.get(filename)
-        || !Number.isSafeInteger(profile.blockingRules) || profile.blockingRules < 1
+        || !Number.isSafeInteger(profile.blockingRules) || profile.blockingRules < (profile.kind ? 0 : 1)
+        || (profile.kind && (profile.kind !== id || filename !== `${id}.txt`
+          || (profile.kind === 'allowlist' ? profile.blockingRules !== 0 : profile.exceptionRules !== 0)))
         || !Number.isSafeInteger(profile.exceptionRules) || profile.exceptionRules < 0
         || profile.outputRules !== profile.blockingRules + profile.exceptionRules
         || profile.outputBytes !== (await lstat(join(directory, filename))).size) {
@@ -126,10 +129,11 @@ export async function publishRelease(source, release) {
   const { profileConfig } = await loadConfiguration(root, { checkLocalFiles: false });
   const expected = productionProfileIds(profileConfig);
   if (Object.keys(metadata.profiles).length !== expected.length
-      || expected.some((id) => !Object.hasOwn(metadata.profiles, id))) {
+      || expected.some((id) => !Object.hasOwn(metadata.profiles, id)
+        || metadata.profiles[id].kind !== profileConfig.profiles[id].kind)) {
     throw new Error('Staged snapshot does not match the approved production profile set');
   }
-  const policy = await loadProductionPolicy(Object.keys(profileConfig.profiles), root);
+  const policy = await loadProductionPolicy(Object.keys(profileConfig.profiles), root, profileConfig.profiles);
   const docs = new Map();
   for (const [file, original] of Object.entries(releaseDocs)) {
     const content = await readFile(join(source, original));
@@ -154,7 +158,7 @@ export async function publishRelease(source, release) {
   const lists = join(release, 'lists');
   const prior = base ? await verifySnapshot(lists) : undefined;
   for (const [id, profile] of Object.entries(metadata.profiles)) {
-    const minimum = minimumBlockingRules(policy, id, prior?.profiles[id]?.blockingRules);
+    const minimum = minimumBlockingRules(policy, id, profile.kind ? 0 : prior?.profiles[id]?.blockingRules);
     if (profile.blockingRules < minimum) throw new Error(`Profile ${id}: blocking rule count below release minimum ${minimum}`);
   }
   let unchanged = false;

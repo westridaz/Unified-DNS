@@ -10,6 +10,7 @@ import { isComment, textLines } from './filter-format.js';
 import { prepareExclusions, prepareSource } from './prepare-source.js';
 import { acquireBuildLock, publishLists } from './publish-lists.js';
 import { enabledSourceIds } from './resolve-profile.js';
+import { publicFeedFetch } from './standalone.js';
 import { sourceSize } from './statistics.js';
 
 function attribution(entry, notices) {
@@ -36,7 +37,7 @@ async function duplicateInputs(inputs) {
 
 async function compileProfile(id, profile, inputs, exclusions, staged, production) {
   if (!inputs.length) throw new Error('No enabled sources');
-  const compression = inputs.every(({ entry, prepared }) => entry.type !== 'hosts' && !prepared.hasModifiers);
+  const compression = !profile.kind && inputs.every(({ entry, prepared }) => entry.type !== 'hosts' && !prepared.hasModifiers);
   const exceptions = new Set();
   for (const { entry, prepared } of inputs) {
     if (entry.source !== 'custom/whitelist.txt') continue;
@@ -46,8 +47,8 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
     }
   }
 
-  const result = await compile({
-    name: `Unified-DNS ${profile.name}`,
+  const result = profile.kind && inputs.every(({ prepared }) => !prepared.validRules) ? [] : await compile({
+    name: profile.kind ? profile.name : `Unified-DNS ${profile.name}`,
     description: profile.description,
     homepage: 'https://github.com/westridaz/Unified-DNS',
     license: 'GPL-3.0-only',
@@ -68,7 +69,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
   await pipeline(async function* () {
     if (production) {
       yield [
-        `! Title: Unified-DNS ${profile.name}`,
+        `! Title: ${profile.kind ? profile.name : `Unified-DNS ${profile.name}`}`,
         `! Description: ${profile.description}`,
         '! Homepage: https://github.com/westridaz/Unified-DNS',
         '! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)',
@@ -78,6 +79,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
         '',
       ].join('\n');
     } else {
+      if (!result.length) yield `! Title: ${profile.name}\n`;
       for (const line of result) {
         if (line && !isComment(line)) break;
         if (line) yield `${line}\n`;
@@ -92,7 +94,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
       else blockingRules += 1;
       yield `${line}\n`;
     }
-    if (!blockingRules) throw new Error(`Profile ${id} produced no blocking rules`);
+    if (!profile.kind && !blockingRules) throw new Error(`Profile ${id} produced no blocking rules`);
   }, createWriteStream(staged));
 
   const inputRules = inputs.reduce((total, { prepared }) => total + prepared.validRules, 0);
@@ -111,10 +113,13 @@ export async function stageLists({
   const stats = { sources: {}, profiles: {} };
   const outputs = [];
 
-  async function download(url) {
+  async function download(url, standaloneKind) {
     if (!downloads.has(url)) {
       const raw = join(directory, `download-${downloads.size}.txt`);
-      const transfer = await downloadSource(url, raw, { ...transport, log });
+      const transfer = await downloadSource(url, raw, {
+        ...transport, log,
+        ...(standaloneKind && { fetch: transport?.fetch ?? publicFeedFetch, allowRedirects: false }),
+      });
       downloads.set(url, { raw, ...transfer });
     }
     return downloads.get(url);
@@ -138,7 +143,7 @@ export async function stageLists({
       const sourceIds = enabledSourceIds(sources, profileConfig, id);
       for (const sourceId of sourceIds) {
         const entry = sources[sourceId];
-        const key = JSON.stringify([entry.source, entry.type]);
+        const key = JSON.stringify([entry.source, entry.type, entry.standaloneKind]);
         let prepared = cache.get(key);
         if (!prepared) {
           log(`Preparing source ${sourceId}: ${entry.source}`);
@@ -181,7 +186,8 @@ export async function stageLists({
       stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusionCache.get(key), staged, production);
       if (production) {
         Object.assign(stats.profiles[id], {
-          filename, sourceIds, duplicateInputRules, compilationDurationMs: Math.round(performance.now() - started),
+          filename, sourceIds, duplicateInputRules,
+          ...(profiles[id].kind && { kind: profiles[id].kind, sourcesFile: profiles[id].sourcesFile }), compilationDurationMs: Math.round(performance.now() - started),
           rejectedRules: sourceIds.reduce((count, sourceId) => count + stats.sources[sourceId].rejectedRules, 0),
         });
       }

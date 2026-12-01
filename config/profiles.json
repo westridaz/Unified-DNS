@@ -104,6 +104,28 @@
       "publish": false,
       "sharedSources": [],
       "exclusionsSources": []
+    },
+    "blocklist": {
+      "name": "Blocklist",
+      "description": "Independent AdGuard Home blocklist.",
+      "sources": [
+        "blocklist"
+      ],
+      "sharedSources": [],
+      "sourcesFile": "custom/blocklist-sources.txt",
+      "output": "lists/blocklist.txt",
+      "kind": "blocklist"
+    },
+    "allowlist": {
+      "name": "Allowlist",
+      "description": "Independent AdGuard Home allowlist.",
+      "sources": [
+        "allowlist"
+      ],
+      "sharedSources": [],
+      "sourcesFile": "custom/allowlist-sources.txt",
+      "output": "lists/allowlist.txt",
+      "kind": "allowlist"
     }
   }
 }

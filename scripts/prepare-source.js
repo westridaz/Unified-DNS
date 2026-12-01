@@ -3,7 +3,7 @@ import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
-import { isComment, normalizeRule, textLines } from './filter-format.js';
+import { isComment, normalizeRule, normalizeStandaloneRule, textLines } from './filter-format.js';
 
 async function localInput(path, root) {
   const raw = new URL(path, root);
@@ -16,7 +16,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
   const remote = entry.source.startsWith('https://');
   const normalized = join(directory, `normalized-${index}.txt`);
   const filename = join(directory, `source-${index}.txt`);
-  const { raw, ...transfer } = remote ? await download(entry.source) : await localInput(entry.source, root);
+  const { raw, ...transfer } = remote ? await download(entry.source, entry.standaloneKind) : await localInput(entry.source, root);
   onDownload?.(transfer);
   const notices = [];
   let noticeBytes = 0;
@@ -38,7 +38,8 @@ export async function prepareSource(entry, root, directory, index, download, { a
       }
 
       try {
-        for (const rule of normalizeRule(line, entry.type)) {
+        for (const rule of (entry.standaloneKind
+          ? normalizeStandaloneRule(line, entry.standaloneKind) : normalizeRule(line, entry.type))) {
           inputRules += 1;
           yield `${rule}\n`;
         }
@@ -68,7 +69,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
     }
   }, createWriteStream(filename));
 
-  if ((remote && validRules === 0) || (!remote && !allowMalformed && validRules !== inputRules)) {
+  if ((remote && validRules === 0) || ((!remote || entry.standaloneKind) && !allowMalformed && validRules !== inputRules)) {
     throw new Error(`Hostlist Compiler accepted ${validRules} of ${inputRules} rules`);
   }
   await rm(normalized);

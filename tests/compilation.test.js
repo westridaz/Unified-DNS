@@ -12,6 +12,7 @@ import { loadConfiguration } from '../scripts/configuration.js';
 import { compileTrialProfile, readTrialRules, trialConfiguration } from '../scripts/source-trials.js';
 import { buildLists } from '../scripts/compilation.js';
 import { downloadSource } from '../scripts/download-source.js';
+import { externalUrl, isPublicIPv4 } from '../scripts/standalone.js';
 import { buildProduction } from '../scripts/production.js';
 import { prepareRelease, publishRelease, verifySnapshot } from '../scripts/release.js';
 import { acquireBuildLock, publishLists } from '../scripts/publish-lists.js';
@@ -736,4 +737,135 @@ test('production reports an upstream growth warning using the existing release b
   assert.equal(current.sources.adblock.previousValidRules, 2);
   assert.equal(current.sources.adblock.sizeStatus, 'large');
   assert.equal(current.profiles.light.outputRules, previous.profiles.light.outputRules);
+});
+
+test('standalone subscriptions migrate atomically and preserve approved external source bytes', async (t) => {
+  let feedStatus = 200;
+  const external = 'outside.example.com\n||inside.example.com^\n';
+  const { directory, root, options } = await setup(t, {
+    respond(request, response) {
+      if (request.url !== '/external') return false;
+      response.writeHead(feedStatus, feedStatus === 302 ? { Location: 'https://127.0.0.1/' } : {});
+      response.end(external);
+      return true;
+    },
+  });
+  const remote = await temporary(t);
+  const work = await temporary(t);
+  const git = async (cwd, ...args) => (await exec('git', args, { cwd })).stdout.trim();
+  const tip = () => git(remote, 'rev-parse', 'refs/heads/production');
+  const write = (file, value) => writeFile(new URL(file, root), value);
+  const json = async (file) => JSON.parse(await readFile(new URL(file, root)));
+  const put = (file, value) => write(file, JSON.stringify(value));
+  const license = 'Fixture GPL-3.0';
+  const licenseSha256 = createHash('sha256').update(license).digest('hex');
+  await git(remote, 'init', '--bare');
+  await git(directory, 'init');
+  await git(directory, 'remote', 'add', 'origin', pathToFileURL(remote).href);
+  await git(directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'source');
+  await mkdir(join(directory, 'docs'));
+  await write('LICENSE', license);
+  for (const file of ['package.json', 'package-lock.json']) await write(file, '{}');
+  for (const file of ['release-readme', 'upstream-sources']) await write(`docs/${file}.md`, 'Fixture');
+  const archive = { upstreams: [{
+    prefix: 'https://fixture.example/', license: 'GPL-3.0',
+    licenseUrl: 'https://fixture.example/license', licenseSha256,
+  }] };
+  await put('config/source-preservation.json', archive);
+  const build = (baseline) => buildProduction({ ...options, baseline, preservation: {} });
+  const first = join(work, 'first');
+  await prepareRelease(directory, first);
+  const original = await build();
+  await publishRelease(directory, first);
+  const prior = await tip();
+  const firstRules = await readFile(join(first, 'lists/unified-light.txt'), 'utf8');
+
+  const config = await json('config/profiles.json');
+  const registry = await json('config/sources.json');
+  const policy = await json('config/production.json');
+  for (const kind of ['blocklist', 'allowlist']) {
+    registry[kind] = { ...registry.blacklist, name: kind, source: `custom/${kind}.txt`, standaloneKind: kind };
+    config.profiles[kind] = {
+      name: kind[0].toUpperCase() + kind.slice(1), description: kind, kind, sources: [kind], sharedSources: [],
+      sourcesFile: `custom/${kind}-sources.txt`, output: `lists/${kind}.txt`,
+    };
+    policy.minBlockingRules[kind] = 0;
+    await write(`custom/${kind}.txt`, '! empty\n');
+    await write(`custom/${kind}-sources.txt`, '# empty\n');
+  }
+  await put('config/profiles.json', config);
+  await put('config/sources.json', registry);
+  await put('config/production.json', policy);
+  const empty = await build(original);
+  assert.equal(empty.profiles.blocklist.outputRules, 0);
+  assert.equal(empty.profiles.allowlist.outputRules, 0);
+
+  await write('custom/blocklist.txt', 'BLOCKED.EXAMPLE.COM\n|blocked.example.com^\n||native.example.com^$important\n');
+  await write('custom/allowlist.txt', 'ALLOWED.EXAMPLE.COM\n@@|allowed.example.com^\n@@||native.example.com^\n');
+  await write('custom/blocklist-sources.txt', 'https://user:password@feeds.example.org/external\n');
+  await assert.rejects(build(original), (error) => /blocklist-sources.txt:1/.test(error.message) && !error.message.includes('password'));
+  const url = 'https://feeds.example.org/external';
+  await write('custom/blocklist-sources.txt', `${url}\n${url}\n`);
+  await assert.rejects(build(original), /explicit redistribution approval/);
+  registry.external = { ...registry.adblock, source: url, standaloneKind: 'blocklist' };
+  await put('config/sources.json', registry);
+  archive.upstreams.push({ allowStandalone: true, references: { [url]: null }, license: 'GPL-3.0',
+    licenseUrl: 'https://fixture.example/license', licenseSha256 });
+  await put('config/source-preservation.json', archive);
+
+  await write('custom/allowlist.txt', '||wrong.example.com^\n');
+  await assert.rejects(build(original), /Allowlist rules must be AdGuard exceptions/);
+  await write('custom/allowlist.txt', '@@||native.example.com^$dnsrewrite=0.0.0.0\n');
+  await assert.rejects(build(original), /inappropriate standalone DNS modifier/);
+  await write('custom/allowlist.txt', 'allowed.example.com\n@@||native.example.com^\n');
+  await write('custom/blocklist.txt', '@@||wrong.example.com^\n');
+  await assert.rejects(build(original), /Blocklist rules must block/);
+  await write('custom/blocklist.txt', 'not a rule\n');
+  await assert.rejects(build(original), /line 1: Invalid or unsupported/);
+  await write('custom/blocklist.txt', 'BLOCKED.EXAMPLE.COM\n|blocked.example.com^\n||native.example.com^$important\n');
+  feedStatus = 302;
+  await assert.rejects(build(original), /External feed redirects are not allowed/);
+  feedStatus = 503;
+  await assert.rejects(build(original), /HTTP 503/);
+  assert.equal(await tip(), prior);
+  feedStatus = 200;
+  const migration = join(work, 'migration');
+  await prepareRelease(directory, migration);
+  const complete = await build(original);
+  assert.equal(complete.profiles.blocklist.blockingRules, 4);
+  assert.equal(complete.profiles.allowlist.exceptionRules, 2);
+  assert.deepEqual(complete.profiles.blocklist.sourceIds, ['blocklist', 'external']);
+  assert.deepEqual(complete.profiles.allowlist.sourceIds, ['allowlist']);
+  const block = await readFile(new URL('production/lists/blocklist.txt', root), 'utf8');
+  assert.match(block, /^! Title: Blocklist$/m);
+  assert.deepEqual(rules(block), ['|blocked.example.com^', '|outside.example.com^',
+    '||inside.example.com^', '||native.example.com^$important']);
+  const hook = join(remote, 'hooks/pre-receive');
+  await writeFile(hook, '#!/bin/sh\nexit 1\n');
+  await chmod(hook, 0o755);
+  await assert.rejects(publishRelease(directory, migration), /pre-receive hook declined/);
+  assert.equal(await tip(), prior);
+  await rm(hook);
+  const retry = join(work, 'retry');
+  await prepareRelease(directory, retry);
+  await publishRelease(directory, retry);
+  const published = await tip();
+  const metadata = await verifySnapshot(join(retry, 'lists'));
+  assert.equal(Object.keys(metadata.profiles).length, 7);
+  assert.deepEqual(rules(await readFile(join(retry, 'lists/unified-light.txt'), 'utf8')), rules(firstRules));
+  const manifest = JSON.parse(await git(remote, 'show', `${published}:sources/manifest.json`));
+  assert(Object.hasOwn(manifest.configuration, 'custom/blocklist-sources.txt'));
+  assert.equal(manifest.upstreamInputs.external.url, url);
+  assert.equal(manifest.upstreamInputs.external.sha256, createHash('sha256').update(external).digest('hex'));
+});
+
+test('standalone feeds reject credentialed URLs and non-public resolved addresses', () => {
+  for (const url of ['http://example.org/', 'https://127.0.0.1/', 'https://[::1]/',
+    'https://user:secret@example.org/', 'https://example.org/?token=secret',
+    'https://example.org/#secret', 'https://example.org:8443/', 'https://host.local/']) {
+    assert.throws(() => externalUrl(url), /Expected a public HTTPS URL/);
+  }
+  for (const address of ['127.0.0.1', '10.0.0.1', '100.100.100.200', '169.254.169.254', '172.20.1.1',
+    '192.168.1.1', '168.63.129.16', '224.0.0.1', '::ffff:127.0.0.1']) assert(!isPublicIPv4(address));
+  assert(isPublicIPv4('8.8.8.8'));
 });

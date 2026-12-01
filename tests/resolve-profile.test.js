@@ -16,7 +16,7 @@ test('profile resolution includes the selected upstream and only its configured 
         const { name, type, source } = sources[sourceId];
         return { name, type, source };
       }));
-    assert.equal(resolved.output, `lists/unified-${id}.txt`);
+    assert.equal(resolved.output, `lists/${profile.kind ? id : `unified-${id}`}.txt`);
     assert.deepEqual(resolved.exclusionsSources, profile.exclusionsSources ?? ['custom/exclusions.txt']);
   }
 });
