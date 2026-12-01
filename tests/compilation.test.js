@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { buildLists } from '../scripts/compilation.js';
 import { downloadSource } from '../scripts/download-source.js';
 import { buildProduction } from '../scripts/production.js';
+import { prepareRelease, publishRelease, verifySnapshot } from '../scripts/release.js';
 import { acquireBuildLock, publishLists } from '../scripts/publish-lists.js';
 
 const exec = promisify(execFile);
@@ -414,4 +415,85 @@ test('interruption after staging four profiles leaves the production pointer int
   assert.equal(await readlink(pointer), current);
   assert.equal((await readdir(new URL('production/lists/', root))).length, 7);
   await assert.rejects(buildProduction(options), /Another build holds/);
+});
+
+test('publishes atomically to a new Git branch, skips unchanged builds and rejects stale pushes', async (t) => {
+  const adblock = await fixture('adblock');
+  let stamp = '1508';
+  const { directory, root, options } = await setup(t, {
+    respond(request, response) {
+      if (request.url !== '/adblock') return false;
+      response.end(`! Last modified: 01 Dec 2026 15:${stamp.slice(-2)} UTC\n! Version: 2026.1201.${stamp}.16\n${adblock}`);
+      return true;
+    },
+  });
+  const remote = await temporary(t);
+  const work = await temporary(t);
+  const git = async (cwd, ...args) => (await exec('git', args, { cwd })).stdout.trim();
+  const tip = () => git(remote, 'rev-parse', 'refs/heads/production');
+  const prepare = async (name) => {
+    const release = join(work, name);
+    const baselinePath = await prepareRelease(directory, release);
+    const baseline = baselinePath && JSON.parse(await readFile(baselinePath, 'utf8'));
+    return { release, baseline };
+  };
+
+  await git(remote, 'init', '--bare');
+  await git(directory, 'init');
+  await git(directory, 'remote', 'add', 'origin', pathToFileURL(remote).href);
+  await git(directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'source');
+  await mkdir(join(directory, 'docs'));
+  await writeFile(join(directory, 'LICENSE'), 'Fixture license');
+  await writeFile(join(directory, 'docs', 'upstream-sources.md'), 'Fixture attribution');
+  await writeFile(join(directory, 'docs', 'release-readme.md'), 'Fixture README');
+
+  const first = await prepare('first');
+  assert.equal(first.baseline, '');
+  const metadata = await buildProduction(options);
+  assert.match(await publishRelease(directory, first.release), /Published production commit/);
+  const published = await tip();
+  const tree = (await git(remote, 'ls-tree', '-r', published)).split('\n');
+  assert.equal(tree.length, 10);
+  assert(tree.every((entry) => entry.startsWith('100644 blob ')));
+  assert.match(await git(remote, 'show', `${published}:lists/metadata.json`), /"schemaVersion": 1/);
+
+  const unchanged = await prepare('unchanged');
+  assert.deepEqual(unchanged.baseline, metadata);
+  const current = new URL('production/lists/', root);
+  const originalExclusions = await readFile(new URL('custom/exclusions.txt', root), 'utf8');
+  await rm(new URL('production/', root), { recursive: true });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  stamp = '1509';
+  const later = await buildProduction({ ...options, baseline: unchanged.baseline });
+  assert.notEqual(later.updatedAt, metadata.updatedAt);
+  assert.match(await publishRelease(directory, unchanged.release), /Unchanged/);
+  assert.equal(await tip(), published);
+  assert.equal((await verifySnapshot(join(unchanged.release, 'lists'))).updatedAt, metadata.updatedAt);
+
+  await writeFile(new URL('custom/exclusions.txt', root), '*\n');
+  await assert.rejects(buildProduction({ ...options, baseline: unchanged.baseline }), /no blocking rules/);
+  assert.equal(await tip(), published);
+  await writeFile(new URL('custom/exclusions.txt', root), originalExclusions);
+  await writeFile(new URL('custom/blacklist.txt', root), '');
+  await rm(new URL('production/', root), { recursive: true });
+  await assert.rejects(buildProduction({ ...options, baseline: unchanged.baseline }), /below minimum/);
+  assert.equal(await tip(), published);
+
+  const stale = await prepare('stale');
+  await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||new.example.com^\n');
+  await buildProduction({ ...options, baseline: unchanged.baseline });
+  await assert.rejects(async () => {
+    await writeFile(new URL('unified-light.txt', current), 'corrupted');
+    await publishRelease(directory, unchanged.release);
+  }, /Checksum mismatch for unified-light.txt/);
+  assert.equal(await tip(), published);
+  await buildProduction({ ...options, baseline: unchanged.baseline });
+  await publishRelease(directory, unchanged.release);
+  const updated = await tip();
+  assert.notEqual(updated, published);
+  assert.equal(await git(remote, 'rev-parse', `${updated}^`), published);
+  await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||other.example.com^\n');
+  await buildProduction({ ...options, baseline: stale.baseline });
+  await assert.rejects(publishRelease(directory, stale.release), /stale info/);
+  assert.equal(await tip(), updated);
 });

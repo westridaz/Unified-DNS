@@ -18,9 +18,17 @@ The versioned JSON metadata records output sizes, SHA-256 digests, rule counts s
 
 Run builds against the same production directory or restore the previous snapshot on a fresh runner to apply the relative check. Fresh directories apply the configured absolute floors.
 
-## Planned AdGuard Home subscription URLs
+## GitHub Actions publication
 
-These URLs describe the future `production` branch layout. They become usable when the complete output has been published to that branch.
+The **Publish production blocklists** workflow runs at 00:17, 06:17, 12:17, and 18:17 UTC every day. Changes to compilation inputs, scripts, or release documentation on `main` also trigger it. To run it manually, open **Actions → Publish production blocklists → Run workflow**, select `main`, and click **Run workflow**. GitHub may delay scheduled jobs. The workflow compiles the latest `main` when its job starts and serializes production runs.
+
+The publication job uses the built-in `GITHUB_TOKEN` with `contents: write` to update the dedicated `production` branch. Checkout does not persist credentials, and the push step configures authentication for the built-in token. Pull request validation runs separately with read access. Configure repository rules to permit the Actions bot to create and update `production`. Production triggers are limited to `main`.
+
+A fresh runner verifies the previous release before using its counts as the reduction baseline. On the first release, the absolute floors apply. After validation, the publisher checks the five lists and their manifest, compares list content and notices while ignoring the generated timestamp and HaGeZi’s timestamp-based release markers, and compares the release documentation. If those are unchanged, the existing files, checksums, and metadata all remain current. Otherwise, the publisher exports seven regular files under `lists/` and includes the release README, GPL-3.0 license, and upstream attribution in one commit. The job summary reports the latest attempted build's verified statistics, including when publication is skipped because content is unchanged.
+
+## AdGuard Home subscription URLs
+
+These URLs become usable after the first successful publication to the `production` branch. In AdGuard Home, open **Filters → DNS blocklists → Add blocklist → Add a custom list**, enter a name, and paste the URL for your chosen profile. Start with one general-purpose profile. Security is the threat-focused profile.
 
 | Profile | URL |
 | --- | --- |
@@ -30,7 +38,7 @@ These URLs describe the future `production` branch layout. They become usable wh
 | Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
 | Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
 
-For a future GitHub release, resolve the local `production/lists` symlink once, verify the checksums in that snapshot, and copy all seven regular files into the publication checkout's `lists/` directory. Put the complete set in one Git commit, then push that commit. Consumers needing a consistent set across several requests can use URLs pinned to that commit SHA. Follow the [upstream licensing and corresponding-source requirements](upstream-sources.md#attribution-and-redistribution).
+For consistent downloads across several requests, pin raw URLs to the same release commit SHA. See the [upstream licensing and corresponding-source requirements](upstream-sources.md#attribution-and-redistribution).
 
 ## Recovery and rollback
 
@@ -47,4 +55,8 @@ previous_snapshot=.snapshot-EXAMPLE
   mv -Tf production/.rollback-lists production/lists
 ```
 
-The restored snapshot becomes the baseline for the next build. For a future GitHub publication, revert the release commit or restore all seven files from the verified release in a single new commit.
+The restored local snapshot becomes the baseline for the next local build.
+
+If automated publication fails, open the failed step in the Actions run. Fix the source, configuration, checksum, or repository permission error, then dispatch a new run from `main`. A fetch or checksum failure on an existing baseline stops publication. Restore the complete verified snapshot from a known-good release commit if the release branch was manually damaged. A rejected push leaves the remote release intact. A new run fetches the latest baseline before attempting another push.
+
+For GitHub rollback, pause the production workflow, restore all seven files and release documents from a verified older release in a single new commit on `production`, and verify the checksums. Re-enable the workflow once the cause is resolved. Subsequent builds use the restored release as their baseline.

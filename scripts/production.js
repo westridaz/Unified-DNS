@@ -30,11 +30,15 @@ async function currentSnapshot(directory, ids) {
   if (target === null) return { target };
   if (!/^\.snapshot-[a-zA-Z0-9]+$/.test(target)) throw new Error('Invalid production lists symlink');
   const metadata = JSON.parse(await readFile(join(directory, target, 'metadata.json'), 'utf8'));
-  if (metadata.schemaVersion !== 1 || ids.some((id) => {
+  return { target, metadata: validateBaseline(metadata, ids) };
+}
+
+function validateBaseline(metadata, ids) {
+  if (metadata?.schemaVersion !== 1 || ids.some((id) => {
     const count = metadata.profiles?.[id]?.blockingRules;
     return !Number.isSafeInteger(count) || count < 1;
   })) throw new Error('Invalid previous production metadata');
-  return { target, metadata };
+  return metadata;
 }
 
 async function validateProfile(file, profile) {
@@ -65,12 +69,13 @@ async function validateProfile(file, profile) {
   return hash.digest('hex');
 }
 
-export async function buildProduction({ root = repositoryRoot, log = console.log, transport } = {}) {
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
   const configuration = await loadConfiguration(root, { checkLocalFiles: false });
   const ids = Object.keys(configuration.profileConfig.profiles);
   const policy = await loadProductionPolicy(ids, root);
+  if (baseline !== undefined) validateBaseline(baseline, ids);
   const directory = fileURLToPath(new URL('production/', root));
   await mkdir(directory, { recursive: true });
   const release = await acquireBuildLock(directory);
@@ -88,7 +93,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
     const checksums = [];
     for (const id of ids) {
       const profile = stats.profiles[id];
-      const priorCount = previous.metadata?.profiles[id].blockingRules ?? 0;
+      const priorCount = (baseline ?? previous.metadata)?.profiles[id].blockingRules ?? 0;
       const minimum = Math.max(policy.minBlockingRules[id],
         Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
       if (profile.blockingRules < minimum) {
