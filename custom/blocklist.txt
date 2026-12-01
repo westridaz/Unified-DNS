@@ -1,2 +1,3 @@
 ! Unified-DNS Blocklist
 ! Public input. Add one domain or AdGuard Home rule per line.
+http://10.0.30.205/politie-adguard.txt
