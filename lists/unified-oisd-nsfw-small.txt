@@ -2,8 +2,8 @@
 ! Description: Adult-content filtering limited by OISD to names in the Tranco top million.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-01T23:26:44.124Z
-! Rule count: 16467
+! Last updated: 2026-12-01T23:47:42.634Z
+! Rule count: 16474
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612012239
+! Upstream: ! Version: 202612012339
 ! Upstream: ! Title: oisd nsfw_small
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 16471
-! Upstream: ! Last modified: 2026-12-01T22:39:39+0000
+! Upstream: ! Entries: 16478
+! Upstream: ! Last modified: 2026-12-01T23:39:24+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -924,6 +924,7 @@
 ||annoncelight.dk^
 ||ansuko.net^
 ||antarvasna3.com^
+||antarvasnaa.net^
 ||antarvasnakahani.net^
 ||antbyw.com^
 ||anteel.xyz^
@@ -1890,6 +1891,7 @@
 ||blushvibe.com^
 ||blw66.com^
 ||bmaal.io^
+||bmddm.com^
 ||bn100.net^
 ||boabronha.com^
 ||boafoda.club^
@@ -2317,6 +2319,7 @@
 ||boyzshop.com^
 ||boyztube.com^
 ||bporncity.com^
+||bqgicq.cc^
 ||bqsex.com^
 ||bradmontana.com^
 ||bragx.com^
@@ -6506,6 +6509,7 @@
 ||i-sux.com^
 ||i-videos.jp^
 ||i-xxxvideos.xyz^
+||i1rm.site^
 ||i69xx.me^
 ||iacg.love^
 ||iafd.com^
@@ -6532,6 +6536,7 @@
 ||icetranny.com^
 ||iceworldtraffic.com^
 ||ichigocandy.com^
+||icuci88.net^
 ||idates.com^
 ||ideal-teens.com^
 ||idealgasm.com^
@@ -6553,6 +6558,7 @@
 ||igav.net^
 ||igay69.com^
 ||igaytube.tv^
+||igenfun.com^
 ||igo-bokep.rest^
 ||igotube.com^
 ||ihaveporn.co^
@@ -6691,6 +6697,7 @@
 ||indo18.com^
 ||indoav.com^
 ||indoav.tokyo^
+||indoavku.com^
 ||indobocil.com^
 ||indobokep.asia^
 ||indobokep.me^
