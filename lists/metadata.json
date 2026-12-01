@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T19:42:31.409Z",
-  "compilationDurationMs": 22270,
+  "updatedAt": "2026-12-01T19:54:37.263Z",
+  "compilationDurationMs": 27014,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -17,7 +17,7 @@
   ],
   "sources": {
     "hagezi-light": {
-      "bytes": 2017172,
+      "bytes": 2014037,
       "attempts": 1,
       "inputRules": 80882,
       "validRules": 80882,
@@ -71,10 +71,10 @@
       "rejectedRules": 0
     },
     "hagezi-normal": {
-      "bytes": 4227605,
+      "bytes": 4228488,
       "attempts": 1,
-      "inputRules": 180115,
-      "validRules": 180115,
+      "inputRules": 180155,
+      "validRules": 180155,
       "name": "HaGeZi Multi Normal",
       "description": "Balanced ad, tracker, telemetry, and threat coverage for everyday use.",
       "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt",
@@ -89,10 +89,10 @@
       "rejectedRules": 0
     },
     "hagezi-pro": {
-      "bytes": 5236879,
+      "bytes": 5237515,
       "attempts": 1,
-      "inputRules": 225089,
-      "validRules": 225089,
+      "inputRules": 225121,
+      "validRules": 225121,
       "name": "HaGeZi Multi Pro",
       "description": "Extended privacy, telemetry, and threat coverage for stricter filtering.",
       "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt",
@@ -107,10 +107,10 @@
       "rejectedRules": 0
     },
     "hagezi-ultimate": {
-      "bytes": 6430913,
+      "bytes": 6431821,
       "attempts": 1,
-      "inputRules": 275308,
-      "validRules": 275307,
+      "inputRules": 275347,
+      "validRules": 275346,
       "name": "HaGeZi Multi Ultimate",
       "description": "Maximum general-purpose coverage, with greater potential for breakage.",
       "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt",
@@ -125,10 +125,10 @@
       "rejectedRules": 1
     },
     "hagezi-threat-intelligence": {
-      "bytes": 17801969,
+      "bytes": 17820704,
       "attempts": 1,
-      "inputRules": 849262,
-      "validRules": 849257,
+      "inputRules": 850179,
+      "validRules": 850174,
       "name": "HaGeZi Threat Intelligence Feeds",
       "description": "Threat-focused blocking of malware, phishing, scams, and other malicious domains.",
       "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt",
@@ -149,7 +149,7 @@
       "blockingRules": 80882,
       "exceptionRules": 0,
       "outputRules": 80882,
-      "outputBytes": 2018560,
+      "outputBytes": 2015425,
       "compression": true,
       "filename": "unified-light.txt",
       "sourceIds": [
@@ -157,16 +157,16 @@
         "custom-blacklist",
         "custom-whitelist"
       ],
-      "compilationDurationMs": 1264,
+      "compilationDurationMs": 1633,
       "rejectedRules": 0,
-      "sha256": "899b311a350aa60e701e4ef65c97a8c54eea6b75501d86bf28158249c62168eb"
+      "sha256": "e527f2cdf19c7e3474f74c1dc72299ea1ac8d0e916a8b1df9ad1ab91bce551fc"
     },
     "normal": {
-      "inputRules": 180115,
-      "blockingRules": 180115,
+      "inputRules": 180155,
+      "blockingRules": 180155,
       "exceptionRules": 0,
-      "outputRules": 180115,
-      "outputBytes": 4228997,
+      "outputRules": 180155,
+      "outputBytes": 4229880,
       "compression": true,
       "filename": "unified-normal.txt",
       "sourceIds": [
@@ -174,16 +174,16 @@
         "custom-blacklist",
         "custom-whitelist"
       ],
-      "compilationDurationMs": 1915,
+      "compilationDurationMs": 2811,
       "rejectedRules": 0,
-      "sha256": "b5dbf623bfae9d000b7352a84feca9727085653869ebcae2d655bc0ae443a722"
+      "sha256": "35f16df3791a0135cb154e54ae748e669a434ef61d5ccf2807642928b9765951"
     },
     "pro": {
-      "inputRules": 225089,
-      "blockingRules": 225089,
+      "inputRules": 225121,
+      "blockingRules": 225121,
       "exceptionRules": 0,
-      "outputRules": 225089,
-      "outputBytes": 5238246,
+      "outputRules": 225121,
+      "outputBytes": 5238882,
       "compression": true,
       "filename": "unified-pro.txt",
       "sourceIds": [
@@ -191,16 +191,16 @@
         "custom-blacklist",
         "custom-whitelist"
       ],
-      "compilationDurationMs": 2439,
+      "compilationDurationMs": 3099,
       "rejectedRules": 0,
-      "sha256": "90e4790991b6754815e355664cc68fc29ce2eb61f7d35707061e1581bf981720"
+      "sha256": "df8ae4f0c863b655449eba895732c1a7eff3f07ccec79733a64c94124ae0f5b7"
     },
     "ultimate": {
-      "inputRules": 275307,
-      "blockingRules": 275307,
+      "inputRules": 275346,
+      "blockingRules": 275346,
       "exceptionRules": 0,
-      "outputRules": 275307,
-      "outputBytes": 6432297,
+      "outputRules": 275346,
+      "outputBytes": 6433205,
       "compression": true,
       "filename": "unified-ultimate.txt",
       "sourceIds": [
@@ -208,16 +208,16 @@
         "custom-blacklist",
         "custom-whitelist"
       ],
-      "compilationDurationMs": 3464,
+      "compilationDurationMs": 3926,
       "rejectedRules": 1,
-      "sha256": "8b151a8d259f69b4ab000cbde54c79ff57a6d708bde2b80453f1e3b393990974"
+      "sha256": "285cc534fd42edec6ee884442aa8871ffaacceac980bd8eb2be1f34e6cc8aa16"
     },
     "security": {
-      "inputRules": 849257,
-      "blockingRules": 849257,
+      "inputRules": 850174,
+      "blockingRules": 850174,
       "exceptionRules": 0,
-      "outputRules": 849257,
-      "outputBytes": 17803332,
+      "outputRules": 850174,
+      "outputBytes": 17822067,
       "compression": true,
       "filename": "unified-security.txt",
       "sourceIds": [
@@ -225,9 +225,9 @@
         "custom-blacklist",
         "custom-whitelist"
       ],
-      "compilationDurationMs": 10209,
+      "compilationDurationMs": 11644,
       "rejectedRules": 5,
-      "sha256": "ca5ad5eda586b57c36e9a52cf54a55a9eaa00f922f205b134382dcb8d4939601"
+      "sha256": "5676593ac92f904515d2a7ae794143357ed7a7234236cf033f1af5e89b6ebbf3"
     }
   }
 }

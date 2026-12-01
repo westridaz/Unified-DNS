@@ -2,8 +2,8 @@
 ! Description: The most aggressive general-purpose filtering profile.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-01T19:42:31.409Z
-! Rule count: 275307
+! Last updated: 2026-12-01T19:54:37.263Z
+! Rule count: 275346
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -20,10 +20,10 @@
 ! Upstream: ! Issues: https://github.com/hagezi/dns-blocklists/issues
 ! Upstream: ! Disclaimer: https://github.com/hagezi/dns-blocklists/blob/main/README.md#disclaimer
 ! Upstream: ! Expires: 8 hours
-! Upstream: ! Last modified: 01 Dec 2026 15:12 UTC
-! Upstream: ! Version: 2026.1201.1512.35
+! Upstream: ! Last modified: 01 Dec 2026 19:01 UTC
+! Upstream: ! Version: 2026.1201.1901.15
 ! Upstream: ! Syntax: AdBlock
-! Upstream: ! Number of entries: 275308
+! Upstream: ! Number of entries: 275347
 ! Upstream: !
 !
 ! Source: Unified-DNS custom blacklist (custom/blacklist.txt)
@@ -23270,6 +23270,7 @@
 ||airupsrbija.com^
 ||airwheel.net^
 ||airyfalcon.info^
+||airygarden.com^
 ||airygotfaint.com^
 ||airyjaderidge.com^
 ||airyorchid.com^
@@ -45532,6 +45533,7 @@
 ||bearshare-music-downloads.com^
 ||bearsmyip.com^
 ||bearsonthemantlepiece.com^
+||bearspice.mobi^
 ||beartown.vadymklymenko.com^
 ||bearwayonce.com^
 ||beastbook.net^
@@ -50521,6 +50523,7 @@
 ||bouncingbalconysuperior.com^
 ||bouncingbuzz.com^
 ||bouncyarrow.me^
+||bouncycircle.biz^
 ||bouncymango.com^
 ||bouncyproperty.com^
 ||bouncyridge.com^
@@ -58507,6 +58510,7 @@
 ||chryvast.com^
 ||chs-matomo-1238305517.eu-west-2.elb.amazonaws.com^
 ||chs2.firebaseapp.com^
+||chscqpfbipjnu.space^
 ||chshcms.net^
 ||chsplantsales.co.uk^
 ||chsrkred.com^
@@ -72719,6 +72723,7 @@
 ||dazzlebox.com^
 ||dazzler.liquidus.net^
 ||dazzlescript.com^
+||dazzlingbass.com^
 ||dazzlingbook.com^
 ||dazzlinggain.com^
 ||db033pq6bj64g.cloudfront.net^
@@ -82463,6 +82468,7 @@
 ||ehncfgawzaafw.website^
 ||ehokeeshex.com^
 ||ehpmezpgselsb.space^
+||ehpqrrixnijpt.website^
 ||ehqufypefcfkx.site^
 ||ehreer.com^
 ||ehrpdehitrrma.space^
@@ -82679,6 +82685,7 @@
 ||ekdwpsmeplpvq.space^
 ||ekecntqpxyhya.online^
 ||ekezgklfayvyd.space^
+||ekfprymuqagfe.space^
 ||ekfqaxxwnmqdb.website^
 ||ekfsaqijlvpqm.site^
 ||ekfzoxzbcnwvv.site^
@@ -84517,6 +84524,7 @@
 ||entterto.com^
 ||entwinepesach.cfd^
 ||entwithoughtsu.com^
+||enugvpntagmgx.online^
 ||enum.pro^
 ||enuringunarmsunride.cfd^
 ||enuvio.de^
@@ -85795,6 +85803,7 @@
 ||eternityconstructionrang.com^
 ||eternitymobiles.com^
 ||eternytime.events^
+||etexrynkbcrdb.space^
 ||etfc.my.salesforce-sites.com^
 ||etff5y04k.com^
 ||etfory.info^
@@ -87933,6 +87942,7 @@
 ||eventtracking-eu1.hubapi.com^
 ||eventtracking-fra04-origin.spectrum.hubspotemail-eu1.net^
 ||eventtracking-fra04-origin.spectrum.hubspotlinksstarter.com^
+||eventtracking-fra04-origin.spectrum.sidekickopen07-eu1.com^
 ||eventtracking-log.services.video.ibm.com^
 ||eventtracking-na2.hubapi.com^
 ||eventtracking-na3.hubapi.com^
@@ -89413,6 +89423,7 @@
 ||fabulousbooking.com^
 ||fabulousbreeze.com^
 ||fabulousbridge.com^
+||fabulousbrook.biz^
 ||fabulouscasualdate.life^
 ||fabulouscitrus.biz^
 ||fabulousclover.com^
@@ -92461,6 +92472,7 @@
 ||fjhaoyoujia.com^
 ||fjhqfcgfahfhw.site^
 ||fjjdwjwtfnouy.website^
+||fjjtnckbleewv.site^
 ||fjlcversoivxy.site^
 ||fjmaalxcsfezd.website^
 ||fjmotorcars.com^
@@ -93319,6 +93331,7 @@
 ||fnfprkylegylz.online^
 ||fngjuhuiommfv.online^
 ||fngvepnjonsdl.online^
+||fngwgeoydoyvu.space^
 ||fnhryddxsfvyv.site^
 ||fnimszzhutvpo.website^
 ||fnivjfso.shop^
@@ -95935,6 +95948,7 @@
 ||funkopopcanada.ca^
 ||funkpit.com^
 ||funkydaters.com^
+||funkzuhause.de^
 ||funlandiagame.com^
 ||funlife.info^
 ||funlocket.com^
@@ -99397,6 +99411,7 @@
 ||ghghgf.51dongshi.com^
 ||ghghgf.xuexiwa.com^
 ||ghgsdzfzzunmb.online^
+||ghhtmtvrmwhkj.site^
 ||ghhumhahablee.website^
 ||ghhxnabvunfey.store^
 ||ghiarbolz.com^
@@ -108946,6 +108961,7 @@
 ||hhsdihmype.com^
 ||hhsdjpmmyqwwo.online^
 ||hhssfm.hl.cn^
+||hhtisottbvxsx.site^
 ||hhtizkpobmaoo.website^
 ||hhtteocvkxvph.online^
 ||hhttm.top^
@@ -123422,6 +123438,7 @@
 ||keetsea5o2na8lwia4ccbwsug1e.com^
 ||keeuabjiurgag.site^
 ||keewoach.net^
+||keexrusuoscao.site^
 ||kefiricoxalate.com^
 ||kefssashery.cyou^
 ||kegbvaptaaeyy.site^
@@ -124276,6 +124293,7 @@
 ||kix-ulog.sg.kwaipros.com^
 ||kix-ulogl2.kwai-pro.com^
 ||kix-ulogl2.kwaipros.com^
+||kixllxpkxntlm.online^
 ||kixnhejuvozz.in^
 ||kiyala.uno^
 ||kiyczqdfdrxnx.website^
@@ -129759,6 +129777,7 @@
 ||livelolite.vercel.app^
 ||livelumber.com^
 ||livelycanoe.com^
+||livelydonut.biz^
 ||livelylaugh.com^
 ||livelymatter.com^
 ||livemarketshoppers.com^
@@ -133537,6 +133556,7 @@
 ||lpwre.top^
 ||lpwtbsfgamivm.space^
 ||lpwxjjoxopqrq.space^
+||lpxieleqyrahbd.com^
 ||lpxmall.com^
 ||lpxyrjholunvdk.com^
 ||lpyidhrhhklsp.space^
@@ -133711,6 +133731,7 @@
 ||ltbbjzwmdavdny.com^
 ||ltbgirights.xyz^
 ||ltbhrzlkgbscn.website^
+||ltbicbgexnbwk.site^
 ||ltbockl9zivumiikjm3nq4r7geuqcvk.cfd^
 ||ltcdrop.com^
 ||ltcojebrkx4m6c.cyou^
@@ -134297,6 +134318,7 @@
 ||lwlcflypc.com^
 ||lwlqblkcucbrjy.com^
 ||lwlqsgr.cn^
+||lwlrhwnbylwfs.space^
 ||lwmzpddxlumve.com^
 ||lwnbts.com^
 ||lwoffilapu.com^
@@ -148039,6 +148061,7 @@
 ||mmedia.com^
 ||mmeegc.com^
 ||mmeldpay.com^
+||mmelmnkgylhop.space^
 ||mmentorapp.com^
 ||mmfmfputtadfl.space^
 ||mmftdt.com^
@@ -162951,6 +162974,7 @@
 ||ozoodywxvkwyx.site^
 ||ozost.com^
 ||ozpcyftgmeetf.website^
+||ozpdlnlotsejl.website^
 ||ozpflhpfhkvgt.space^
 ||ozpifymthfser.space^
 ||ozpnmwkzyvazx.store^
@@ -172093,6 +172117,7 @@
 ||poppcheck.de^
 ||popped.biz^
 ||popper.ai^
+||poppkookne.com^
 ||popplantation.com^
 ||poppypatch.com^
 ||poppyrimpace.com^
@@ -185347,6 +185372,7 @@
 ||rthpetahceiol.space^
 ||rthsu.com^
 ||rtibriolhapk.com^
+||rtidznwmfttze.online^
 ||rtieej.buzz^
 ||rtip4abjv3.com^
 ||rtjhxivohxnfx.online^
@@ -202564,6 +202590,7 @@
 ||solidkettle.com^
 ||solidlyrotches.guru^
 ||solidmeadow.biz^
+||solidmeadow.org^
 ||solido-fluxrow.com^
 ||solidopinion.com^
 ||solidoquinhanca.com^
@@ -235021,6 +235048,7 @@
 ||tcgtrkr.com^
 ||tchaitruemanspoffle.cyou^
 ||tchkcc.cn^
+||tchzqrkaemkwp.online^
 ||tci.oss-ap-southeast-1.aliyuncs.com^
 ||tcihfguqejvsf.online^
 ||tcimg.com^
@@ -240364,6 +240392,7 @@
 ||toythieves.com^
 ||toytooth.com^
 ||toytownbriefed.com^
+||tozrjtrurrpwr.space^
 ||tp-cdn.com^
 ||tp-em.cc^
 ||tp-emea.exactag.com^
@@ -249892,6 +249921,7 @@
 ||tvwkgywoyjvwo.online^
 ||tvwofyvaksbuy.online^
 ||tvxvhx.icu^
+||tvxyimouhpqvw.online^
 ||tvyaxsazuceik.site^
 ||tvynopubluqgi.online^
 ||tvzyqtgcqhvtr.space^
@@ -251365,6 +251395,7 @@
 ||ulogs2.ksapisrv.com^
 ||ulogvg.gifshow.com^
 ||ulonataghain.com^
+||ulonqnjbdldyy.online^
 ||ulp1p-pa.googleapis.com^
 ||ulpanimarcos.com^
 ||ulpddqlmrpnuf.space^
@@ -255348,6 +255379,7 @@
 ||vads.vn^
 ||vaerdielsen.com^
 ||vaeth.cn^
+||vaexdbkvpgpob.site^
 ||vafbmmsda.com^
 ||vafbpeqennikp.website^
 ||vafrike.ru^
@@ -258800,6 +258832,7 @@
 ||vppgamingnetwork.com^
 ||vppst.iltrovatore.it^
 ||vpptechnologies.com^
+||vpqoqearlrfia.website^
 ||vprecdcggkrtz.site^
 ||vproptrader.com^
 ||vprtrfc.com^
@@ -264762,6 +264795,7 @@
 ||ws9jdpz802.com^
 ||wsa1.byside.com^
 ||wsa1ov5uo.com^
+||wsakskmiyxegs.space^
 ||wsaovlmqyzglj.space^
 ||wsapi-global.master.live^
 ||wsapi.master.live^
@@ -270716,6 +270750,7 @@
 ||xyllbx.icu^
 ||xylofy.com^
 ||xylophone37.com^
+||xympouymiogoa.space^
 ||xynbvqwdtweib.site^
 ||xynfpgupmqkvd.space^
 ||xynthfjiefofs.site^
@@ -271733,6 +271768,7 @@
 ||yjfivvaueahxg.space^
 ||yjflqogyltlsc.website^
 ||yjfyotojqzlfn.online^
+||yjgakhopfxswl.website^
 ||yjhallzqjulyh.site^
 ||yjhcwchynwgko.website^
 ||yjhywfmwoxmylw44n451p8n8v9p9jqw6h8blzw3.cyou^
@@ -273479,6 +273515,7 @@
 ||zdnqrwqawqqbs.space^
 ||zdoqtwcqfnyyn.online^
 ||zdos.ru^
+||zdpbvsezywfvo.online^
 ||zdplvkqnqkabw.site^
 ||zdq004.cn^
 ||zdqynwnojttwt.space^
@@ -274276,6 +274313,7 @@
 ||zksitel.shop^
 ||zktxcubafeqen.online^
 ||zkustats.ziraatkatilim.com.tr^
+||zkutqajlcwvej.online^
 ||zkuvfexwuong.in^
 ||zkvqdf.icu^
 ||zkvsavwzcbfaj.online^
@@ -274533,6 +274571,7 @@
 ||zoid.in^
 ||zoiixfvrxcxlp.online^
 ||zoismundose.cfd^
+||zoisoebqapdgj.site^
 ||zojwwxndxltnd.website^
 ||zokapwppblsly.website^
 ||zokaqjooorcne.site^
