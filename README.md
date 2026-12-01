@@ -1,0 +1,19 @@
+# Unified-DNS production blocklists
+
+This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the five profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
+
+## Subscribe in AdGuard Home
+
+Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Enter a name, paste the URL for the profile you want, and save. Start with one general-purpose profile. Security is the threat-focused profile.
+
+| Profile | Subscription URL |
+| --- | --- |
+| Light | [unified-light.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-light.txt) |
+| Normal | [unified-normal.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-normal.txt) |
+| Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
+| Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
+| Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
+
+Verify a downloaded snapshot from its `lists/` directory with `sha256sum -c checksums.sha256`. Use a commit-pinned raw URL when retrieving several files from the same snapshot.
+
+See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md) for GPL-3.0 and upstream credits. Each generated file retains applicable upstream notices. The compilation scripts, source registry, and custom rules are available in the [Unified-DNS source repository](https://github.com/westridaz/Unified-DNS/tree/main).
