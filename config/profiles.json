@@ -1,0 +1,36 @@
+{
+  "sharedSources": ["custom-blacklist", "custom-whitelist"],
+  "exclusionsSources": ["custom/exclusions.txt"],
+  "profiles": {
+    "light": {
+      "name": "Light",
+      "description": "Conservative ad and tracker blocking.",
+      "sources": ["hagezi-light"],
+      "output": "lists/light.txt"
+    },
+    "normal": {
+      "name": "Normal",
+      "description": "Balanced ad, tracker, and threat blocking for everyday use.",
+      "sources": ["hagezi-normal"],
+      "output": "lists/normal.txt"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Broader ad and tracker coverage for stricter filtering.",
+      "sources": ["hagezi-pro"],
+      "output": "lists/pro.txt"
+    },
+    "ultimate": {
+      "name": "Ultimate",
+      "description": "The most aggressive general-purpose filtering profile.",
+      "sources": ["hagezi-ultimate"],
+      "output": "lists/ultimate.txt"
+    },
+    "security": {
+      "name": "Security",
+      "description": "Threat intelligence focused on malicious domains.",
+      "sources": ["hagezi-threat-intelligence"],
+      "output": "lists/security.txt"
+    }
+  }
+}

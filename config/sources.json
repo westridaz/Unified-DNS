@@ -1,0 +1,37 @@
+{
+  "hagezi-light": {
+    "name": "HaGeZi Multi Light",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/light.txt"
+  },
+  "hagezi-normal": {
+    "name": "HaGeZi Multi Normal",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt"
+  },
+  "hagezi-pro": {
+    "name": "HaGeZi Multi Pro",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+  },
+  "hagezi-ultimate": {
+    "name": "HaGeZi Multi Ultimate",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt"
+  },
+  "hagezi-threat-intelligence": {
+    "name": "HaGeZi Threat Intelligence Feeds",
+    "type": "adblock",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt"
+  },
+  "custom-blacklist": {
+    "name": "Unified-DNS custom blacklist",
+    "type": "adblock",
+    "source": "custom/blacklist.txt"
+  },
+  "custom-whitelist": {
+    "name": "Unified-DNS custom whitelist",
+    "type": "adblock",
+    "source": "custom/whitelist.txt"
+  }
+}
