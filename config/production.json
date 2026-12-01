@@ -1,0 +1,10 @@
+{
+  "maxBlockingRuleDropFraction": 0.2,
+  "minBlockingRules": {
+    "light": 40000,
+    "normal": 90000,
+    "pro": 110000,
+    "ultimate": 135000,
+    "security": 420000
+  }
+}

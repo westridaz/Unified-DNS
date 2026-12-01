@@ -1,0 +1,15 @@
+import * as http from 'node:http';
+import { buildProduction } from './production.js';
+
+try {
+  if (process.argv.length > 2) throw new Error('Production builds always require all five profiles');
+  if (process.env.NODE_USE_ENV_PROXY !== '0') http.setGlobalProxyFromEnv?.();
+  const metadata = await buildProduction();
+  console.log(`Published production/lists in ${metadata.compilationDurationMs} ms`);
+  for (const [id, profile] of Object.entries(metadata.profiles)) {
+    console.log(`${id}: ${profile.outputRules} rules (${profile.blockingRules} blocking, ${profile.exceptionRules} exceptions), ${profile.rejectedRules} rejected at input validation, ${profile.outputBytes} bytes`);
+  }
+} catch (error) {
+  console.error(`Production build failed: ${error.message}`);
+  process.exitCode = 1;
+}

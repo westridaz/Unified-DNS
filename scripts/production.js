@@ -1,0 +1,138 @@
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, mkdtemp, readFile, readdir, readlink, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { stageLists } from './compilation.js';
+import { loadConfiguration, repositoryRoot } from './configuration.js';
+import { isComment, normalizeRule, textLines } from './filter-format.js';
+import { acquireBuildLock } from './publish-lists.js';
+
+export async function loadProductionPolicy(ids, root = repositoryRoot) {
+  const policy = JSON.parse(await readFile(new URL('config/production.json', root), 'utf8'));
+  const { maxBlockingRuleDropFraction: drop, minBlockingRules: minimum } = policy;
+  if (!Number.isFinite(drop) || drop < 0 || drop > 1) {
+    throw new Error('maxBlockingRuleDropFraction must be between 0 and 1');
+  }
+  if (!minimum || Object.keys(minimum).length !== ids.length
+      || ids.some((id) => !Number.isSafeInteger(minimum[id]) || minimum[id] < 1)) {
+    throw new Error('minBlockingRules must specify a positive integer for each profile');
+  }
+  return policy;
+}
+
+async function currentSnapshot(directory, ids) {
+  const target = await readlink(join(directory, 'lists')).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (target === null) return { target };
+  if (!/^\.snapshot-[a-zA-Z0-9]+$/.test(target)) throw new Error('Invalid production lists symlink');
+  const metadata = JSON.parse(await readFile(join(directory, target, 'metadata.json'), 'utf8'));
+  if (metadata.schemaVersion !== 1 || ids.some((id) => {
+    const count = metadata.profiles?.[id]?.blockingRules;
+    return !Number.isSafeInteger(count) || count < 1;
+  })) throw new Error('Invalid previous production metadata');
+  return { target, metadata };
+}
+
+async function validateProfile(file, profile) {
+  const hash = createHash('sha256');
+  const stream = createReadStream(file);
+  stream.on('data', (chunk) => hash.update(chunk));
+  let blocking = 0;
+  let exceptions = 0;
+  let previous;
+  let declaredCount;
+  for await (const line of textLines(stream)) {
+    if (line.startsWith('! Rule count: ') && declaredCount === undefined) {
+      declaredCount = Number(line.slice('! Rule count: '.length));
+    }
+    if (!line || isComment(line)) continue;
+    if (previous !== undefined && previous >= line) throw new Error('Rules must be unique and sorted');
+    previous = line;
+    normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
+    if (line.startsWith('@@')) exceptions += 1;
+    else blocking += 1;
+  }
+
+  if (!blocking || blocking !== profile.blockingRules || exceptions !== profile.exceptionRules
+      || blocking + exceptions !== declaredCount || declaredCount !== profile.outputRules
+      || (await stat(file)).size !== profile.outputBytes) {
+    throw new Error('Staged file does not match rule counts or size');
+  }
+  return hash.digest('hex');
+}
+
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport } = {}) {
+  const started = performance.now();
+  const updatedAt = new Date().toISOString();
+  const configuration = await loadConfiguration(root, { checkLocalFiles: false });
+  const ids = Object.keys(configuration.profileConfig.profiles);
+  const policy = await loadProductionPolicy(ids, root);
+  const directory = fileURLToPath(new URL('production/', root));
+  await mkdir(directory, { recursive: true });
+  const release = await acquireBuildLock(directory);
+  let work;
+  let snapshot;
+  let published = false;
+  try {
+    const previous = await currentSnapshot(directory, ids);
+    work = await mkdtemp(join(directory, '.compile-'));
+    snapshot = await mkdtemp(join(directory, '.snapshot-'));
+    const { stats } = await stageLists({
+      root, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
+      production: updatedAt,
+    });
+    const checksums = [];
+    for (const id of ids) {
+      const profile = stats.profiles[id];
+      const priorCount = previous.metadata?.profiles[id].blockingRules ?? 0;
+      const minimum = Math.max(policy.minBlockingRules[id],
+        Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
+      if (profile.blockingRules < minimum) {
+        throw new Error(`Profile ${id}: ${profile.blockingRules} blocking rules below minimum ${minimum}`);
+      }
+      try {
+        profile.sha256 = await validateProfile(join(snapshot, profile.filename), profile);
+      } catch (error) {
+        throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
+      }
+      checksums.push(`${profile.sha256}  ${profile.filename}\n`);
+    }
+
+    const metadata = {
+      schemaVersion: 1, updatedAt, compilationDurationMs: Math.round(performance.now() - started),
+      policy, exclusionsSources: configuration.profileConfig.exclusionsSources, ...stats,
+    };
+    const metadataText = `${JSON.stringify(metadata, null, 2)}\n`;
+    const metadataHash = createHash('sha256').update(metadataText).digest('hex');
+    checksums.push(`${metadataHash}  metadata.json\n`);
+    await writeFile(join(snapshot, 'metadata.json'), metadataText);
+    await writeFile(join(snapshot, 'checksums.sha256'), checksums.sort().join(''));
+    const pointer = join(work, 'lists');
+    await symlink(basename(snapshot), pointer, 'dir');
+    await rename(pointer, join(directory, 'lists'));
+    published = true;
+
+    // Keep one previous generation available for rollback.
+    try {
+      for (const name of await readdir(directory)) {
+        if (/^\.snapshot-[a-zA-Z0-9]+$/.test(name) && name !== basename(snapshot) && name !== previous.target) {
+          await rm(join(directory, name), { recursive: true, force: true });
+        }
+      }
+    } catch (error) {
+      log(`Published successfully, but old generation cleanup failed: ${error.message}`);
+    }
+    return metadata;
+  } finally {
+    try {
+      if (work) await rm(work, { recursive: true, force: true });
+      if (snapshot && !published) await rm(snapshot, { recursive: true, force: true });
+    } finally {
+      await release();
+    }
+  }
+}
