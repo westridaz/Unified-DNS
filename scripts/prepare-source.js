@@ -3,7 +3,7 @@ import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
-import { isComment, normalizeRule, normalizeStandaloneRule, textLines } from './filter-format.js';
+import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches, textLines } from './filter-format.js';
 
 async function localInput(path, root) {
   const raw = new URL(path, root);
@@ -25,29 +25,37 @@ export async function prepareSource(entry, root, directory, index, download, { a
   let malformedLines = 0;
 
   await pipeline(createReadStream(raw), async function* (chunks) {
-    for await (const line of textLines(chunks)) {
-      lineNumber += 1;
-      if (!line) continue;
-      if (isComment(line)) {
-        if (remote) {
-          noticeBytes += Buffer.byteLength(line) + 1;
-          if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
-          notices.push(line);
+    let batch = '';
+    for await (const lines of textLineBatches(chunks)) {
+      for (const line of lines) {
+        lineNumber += 1;
+        if (!line) continue;
+        if (isComment(line)) {
+          if (remote) {
+            noticeBytes += Buffer.byteLength(line) + 1;
+            if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
+            notices.push(line);
+          }
+          continue;
         }
-        continue;
-      }
 
-      try {
-        for (const rule of (entry.standaloneKind
-          ? normalizeStandaloneRule(line, entry.standaloneKind) : normalizeRule(line, entry.type))) {
-          inputRules += 1;
-          yield `${rule}\n`;
+        try {
+          for (const rule of (entry.standaloneKind
+            ? normalizeStandaloneRule(line, entry.standaloneKind) : normalizeRule(line, entry.type))) {
+            inputRules += 1;
+            batch += `${rule}\n`;
+            if (batch.length >= 65536) {
+              yield batch;
+              batch = '';
+            }
+          }
+        } catch (error) {
+          if (!allowMalformed) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+          malformedLines += 1;
         }
-      } catch (error) {
-        if (!allowMalformed) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
-        malformedLines += 1;
       }
     }
+    if (batch) yield batch;
   }, createWriteStream(normalized));
   if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
 
@@ -61,12 +69,18 @@ export async function prepareSource(entry, root, directory, index, download, { a
   let validRules = 0;
   let hasModifiers = false;
   await pipeline(async function* () {
+    let batch = '';
     for (const line of validated) {
       if (!line || isComment(line)) continue;
       validRules += 1;
       hasModifiers ||= line.includes('$');
-      yield `${line}\n`;
+      batch += `${line}\n`;
+      if (batch.length >= 65536) {
+        yield batch;
+        batch = '';
+      }
     }
+    if (batch) yield batch;
   }, createWriteStream(filename));
 
   if ((remote && validRules === 0) || ((!remote || entry.standaloneKind) && !allowMalformed && validRules !== inputRules)) {

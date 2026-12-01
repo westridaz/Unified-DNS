@@ -14,7 +14,8 @@
     "test": "node --test",
     "build:production": "node scripts/build-production.js",
     "analyze:sources": "node scripts/analyze-sources.js",
-    "analyze:trials": "node scripts/run-source-trials.js"
+    "analyze:trials": "node scripts/run-source-trials.js",
+    "propose:feed": "node scripts/propose-feed.js"
   },
   "dependencies": {
     "@adguard/hostlist-compiler": "3.0.0"

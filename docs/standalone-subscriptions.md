@@ -28,3 +28,9 @@ Existing [blacklist](../custom/blacklist.txt) and [whitelist](../custom/whitelis
 The read-only [OISD verification workflow](../.github/workflows/verify-oisd.yml) compares canonical downloads with a pinned publisher commit on GitHub-hosted runners. It only verifies the inputs. The separate production workflow handles publication.
 
 The [first GitHub-hosted verification run](https://github.com/westridaz/Unified-DNS/actions/runs/46757464611) retrieved all four canonical feeds and matched them byte-for-byte to publisher commit [`a3e262e999ee2ea0a1e49f656c7ce7d0f72f26df`](https://github.com/sjhgvr/oisd/tree/a3e262e999ee2ea0a1e49f656c7ce7d0f72f26df). The comparison applies to the inputs served during that run. The maintainer subsequently approved enabling these profiles subject to the same build-time source checks.
+
+## Preparing an approved feed registration
+
+After reviewing the publisher's redistribution terms and required notices, create a local JSON file with `id`, `kind` (`blocklist` or `allowlist`), `name`, `description`, `url`, `homepage`, `license` (`GPL-3.0`), `licenseUrl`, `licenseFile` (the path to the reviewed license text), `attribution`, and `evidenceUrl` (the public evidence supporting redistribution). Run `npm run propose:feed -- approval.json --confirm-redistribution`.
+
+The command checks URL syntax and hashes the reviewed license text. It prints candidate changes to the registry, preservation policy, and source URL file. Review the evidence and apply the changes together in a pull request. The confirmation records the operator's attestation. Production still verifies the inputs and preserves the exact downloaded bytes. When an immutable publisher reference is available, review it and replace the proposed `null` reference with the appropriate policy.

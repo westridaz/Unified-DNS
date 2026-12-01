@@ -59,7 +59,14 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
     exclusions_sources: exclusions,
   });
 
-  const rules = result.filter((line) => line && !isComment(line));
+  // Production writes its own header. Compact the compiler result in place so
+  // large profiles do not retain a second array of the same rule references.
+  const rules = production ? result : result.filter((line) => line && !isComment(line));
+  if (production) {
+    let count = 0;
+    for (const line of result) if (line && !isComment(line)) rules[count++] = line;
+    rules.length = count;
+  }
   for (const line of rules) exceptions.delete(line);
   for (const line of exceptions) rules.push(line);
   if (production) rules.sort();
@@ -89,11 +96,17 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
     for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
     yield '!\n';
 
+    let batch = '';
     for (const line of rules) {
       if (line.startsWith('@@')) exceptionRules += 1;
       else blockingRules += 1;
-      yield `${line}\n`;
+      batch += `${line}\n`;
+      if (batch.length >= 65536) {
+        yield batch;
+        batch = '';
+      }
     }
+    if (batch) yield batch;
     if (!profile.kind && !blockingRules) throw new Error(`Profile ${id} produced no blocking rules`);
   }, createWriteStream(staged));
 
@@ -113,12 +126,17 @@ export async function stageLists({
   const stats = { sources: {}, profiles: {} };
   const outputs = [];
 
-  async function download(url, standaloneKind) {
+  // A URL shared by a provider and a standalone profile must always use the
+  // stricter transport, including when a provider reads it first.
+  const publicOnly = new Set(ids.flatMap((id) => enabledSourceIds(sources, profileConfig, id))
+    .map((id) => sources[id]).filter((source) => source.standaloneKind).map((source) => source.source));
+
+  async function download(url) {
     if (!downloads.has(url)) {
       const raw = join(directory, `download-${downloads.size}.txt`);
       const transfer = await downloadSource(url, raw, {
         ...transport, log,
-        ...(standaloneKind && { fetch: transport?.fetch ?? publicFeedFetch, allowRedirects: false }),
+        ...(publicOnly.has(url) && { fetch: transport?.fetch ?? publicFeedFetch, allowRedirects: false }),
       });
       downloads.set(url, { raw, ...transfer });
     }
