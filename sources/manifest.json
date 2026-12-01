@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "dc775fbea4b3a00458d5c2fa0d3ac9fc96f49210",
+  "sourceCommit": "9987cc0cd3609b463199d581fb8a1ca85849da88",
   "compilerVersion": "3.0.0",
   "nodeVersion": "v24.22.3",
   "configuration": {
@@ -25,50 +25,50 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "3fc544bffa394de4b5a32b17e5351413e24bb878f4e7e1b7dd52823e9733d71b",
-      "bytes": 2014037,
-      "archive": "inputs/3fc544bffa394de4b5a32b17e5351413e24bb878f4e7e1b7dd52823e9733d71b.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/light.txt"
+      "sha256": "0d0ab8b9030d63c7dcfded7443d2192cd6e827a2b36e6d763a5b9d45e64ca952",
+      "bytes": 2014685,
+      "archive": "inputs/0d0ab8b9030d63c7dcfded7443d2192cd6e827a2b36e6d763a5b9d45e64ca952.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/cf3dc81671265251ec4720553b6da7e3d21b614b/adblock/light.txt"
     },
     "hagezi-normal": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "7800a9866c7a2e91d3dff350298093d865cf9fb45c88b2479984606aabc6a2fe",
-      "bytes": 4228488,
-      "archive": "inputs/7800a9866c7a2e91d3dff350298093d865cf9fb45c88b2479984606aabc6a2fe.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/multi.txt"
+      "sha256": "f83d69158bd3e0a7a5111072accdddf78c63647bee65096697e95c893b563794",
+      "bytes": 4231770,
+      "archive": "inputs/f83d69158bd3e0a7a5111072accdddf78c63647bee65096697e95c893b563794.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/cf3dc81671265251ec4720553b6da7e3d21b614b/adblock/multi.txt"
     },
     "hagezi-pro": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "831284ab46319d85aa89b7917a19439ee2ec6724c8af1b2ed68a48880ba4aa57",
-      "bytes": 5237515,
-      "archive": "inputs/831284ab46319d85aa89b7917a19439ee2ec6724c8af1b2ed68a48880ba4aa57.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/pro.txt"
+      "sha256": "b724393e946718740f528f9985034c19307669babff34061a4165596fffc92bd",
+      "bytes": 5281148,
+      "archive": "inputs/b724393e946718740f528f9985034c19307669babff34061a4165596fffc92bd.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/cf3dc81671265251ec4720553b6da7e3d21b614b/adblock/pro.txt"
     },
     "hagezi-ultimate": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "791f41c7b66ef1bf0087dc61e18ba8e836efb787774ae18952a9121525f2db22",
-      "bytes": 6431821,
-      "archive": "inputs/791f41c7b66ef1bf0087dc61e18ba8e836efb787774ae18952a9121525f2db22.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/ultimate.txt"
+      "sha256": "594bc0c505a40c098700f23f76f2053d7e0abc4769a7d90cb08d6be9400da3d3",
+      "bytes": 6461191,
+      "archive": "inputs/594bc0c505a40c098700f23f76f2053d7e0abc4769a7d90cb08d6be9400da3d3.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/cf3dc81671265251ec4720553b6da7e3d21b614b/adblock/ultimate.txt"
     },
     "hagezi-threat-intelligence": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "c6f41a72c46eca862a06965cd4a3b3c052c917835019960a81b05e6b734cbbe3",
-      "bytes": 17820704,
-      "archive": "inputs/c6f41a72c46eca862a06965cd4a3b3c052c917835019960a81b05e6b734cbbe3.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/tif.txt"
+      "sha256": "223140844035c63242580be9cde637ec8792d1265417601742ad3ca2620322a2",
+      "bytes": 17887189,
+      "archive": "inputs/223140844035c63242580be9cde637ec8792d1265417601742ad3ca2620322a2.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/cf3dc81671265251ec4720553b6da7e3d21b614b/adblock/tif.txt"
     },
     "oisd-big": {
       "url": "https://big.oisd.nl/",

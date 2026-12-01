@@ -1,0 +1,16 @@
+! Unified-DNS Blocklist source attribution
+! Homepage: https://github.com/westridaz/Unified-DNS
+!
+! Source: Blocklist (custom/blocklist.txt)
+! Attribution: Unified-DNS contributors
+! Homepage: https://github.com/westridaz/Unified-DNS
+! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
+!
+! Source: Politie NL - Bekende malafide handelspartijen (https://politie-dns.fournine.nl/politie-adguard.txt)
+! Attribution: Politie NL - Bekende malafide handelspartijen (served by Fournine)
+! Homepage: https://politie-dns.fournine.nl/
+! License: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
+! Upstream: ! Title: Politie NL - Bekende malafide handelspartijen
+! Upstream: ! Bron: https://www.politie.nl/aangifte-of-melding-doen/bekende-malafide-handelspartijen.html
+! Upstream: ! Gegenereerd: 2026-12-01
+! Upstream: ! Unieke domeinen: 163
