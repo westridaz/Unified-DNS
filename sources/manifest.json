@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a8a84d6845595258cfdc2fe8f09cc5ce81dbb75d",
+  "sourceCommit": "e5d9324cf92dee4af15391329f97fe5b2a6c6ae5",
   "compilerVersion": "3.0.0",
   "nodeVersion": "v24.22.3",
   "configuration": {
     "config/production.json": "ee72cc452744377d4e8eb6e303f144376dc1c2f628546b4b3244cf1d0ab62b0a",
     "config/profiles.json": "0a46d1aa61f07b0ad755ad757eb6141b763c5de75278b191f8df0757c524115e",
-    "config/source-preservation.json": "0ce2c63c4811fa0bb0f297db9377bbfae46e64994666194f3b439bd5ab77b736",
-    "config/sources.json": "98c583164995507ad3d0611800863d361e8322a9356f4a5dfb6ab561c095caf6",
+    "config/source-preservation.json": "c99faec0f3a27f584c1377031c7cb59c44c88e5511aec095c8eb3cb67d13b474",
+    "config/sources.json": "72de74136b892098c7681f8314af36bc28a1f45e41ac429bf0cde035980c9acd",
     "custom/allowlist-sources.txt": "095c658664b2f880df08b45e0e2cae808b43c884b664f3c306b87f40267a1a28",
     "custom/allowlist.txt": "3ca5706e5e4fddb5d03a27be4a23defe2255c7a94a8a3774b1bac3d3f4e72257",
     "custom/blacklist.txt": "62485da211770dac5d0f4ba3e827d4b71b48d67c9397f6e600241268e3c3d4c6",
-    "custom/blocklist-sources.txt": "de5c01d4ca1a777c77d19472c67774974da8d17fc0a2c7b06cd4c6de7d25c847",
+    "custom/blocklist-sources.txt": "9a427828ab87b6dbf32b730f957af71b335df54104e732ea0f385cf3c1af2988",
     "custom/blocklist.txt": "a53a09eb22eed40c4c33e3933f2110ff8cc55f83238e345aaac2fc5fc8d55fd5",
     "custom/exclusions.txt": "027c184e2a305c9f2959aefa27039570fd53718c8251d0c8c0102e8b15367d42",
     "custom/whitelist.txt": "9b9344b04fe5f2aed4186640c544f8bae8f7a2fd33e544b308c78fd5dac11345",
@@ -109,6 +109,16 @@
       "bytes": 286204,
       "archive": "inputs/78cdc79f426ca285753701ff2b64c33dc2be2f0f8062527fb3d87bebcf371e35.txt",
       "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/f8b7be60043aee19041ce5c6ee9761d86a596470/abp_nsfw_small.txt"
+    },
+    "politie-dns": {
+      "url": "https://politie-dns.fournine.nl/politie-adguard.txt",
+      "attribution": "Politie NL - Bekende malafide handelspartijen (served by Fournine)",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "sha256": "c7548ef1da15256f8c3e310e21c41f789a131ee15f47a30675895fe61b65e749",
+      "bytes": 3604,
+      "archive": "inputs/c7548ef1da15256f8c3e310e21c41f789a131ee15f47a30675895fe61b65e749.txt",
+      "immutableUrl": null
     }
   }
 }
