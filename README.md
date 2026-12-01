@@ -8,11 +8,13 @@ Unified-DNS is the foundation for compiling DNS blocklists for [AdGuard Home](ht
 | --- | --- | --- |
 | Light | Conservative ad and tracker blocking | HaGeZi Multi Light |
 | Normal | Balanced filtering for everyday use | HaGeZi Multi Normal |
-| Pro | Broader coverage for stricter filtering | HaGeZi Multi Pro |
+| Pro | Extended privacy and telemetry protection | HaGeZi Multi Pro |
 | Ultimate | The most aggressive general-purpose filtering | HaGeZi Multi Ultimate |
-| Security | Malicious-domain filtering | HaGeZi Threat Intelligence Feeds |
+| Security | Malware, phishing, and malicious-domain filtering | HaGeZi Threat Intelligence Feeds |
 
-[HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) maintains the upstream lists. All five profiles declare the same local blacklist, whitelist, and compilation exclusions.
+Each profile references one HaGeZi DNS feed in the [source registry](config/sources.json). The registry records source format, purpose, license, and attribution. All five profiles also reference the same local blacklist, whitelist, and compilation exclusions. See the [upstream source review](docs/upstream-sources.md) for all ten candidates, availability checks, measured overlap, and redistribution terms.
+
+Set a registry entry's `enabled` field to `false` to omit that source from every profile that references it. Set it back to `true` to restore it. Source IDs remain in the profile definitions, and exclusions apply independently of source toggles. Run `npm run validate` to see the enabled source count for each profile.
 
 ## Development
 
@@ -24,7 +26,7 @@ npm run validate
 npm test
 ```
 
-Validation checks source definitions, profile references, input file paths, and output paths. The smoke test compiles a local fixture and verifies deduplication, exception rules, and exclusions. Both checks run offline after installation and are included in GitHub Actions.
+Validation checks registry metadata, profile references, input file paths, and output paths. The offline tests cover source toggles and profile resolution, plus compiler deduplication, exceptions, and exclusions. GitHub Actions runs the same checks.
 
 ## Project layout
 
@@ -40,11 +42,11 @@ Validation checks source definitions, profile references, input file paths, and 
 | `lists/` | Git-ignored output directory for generated profiles |
 | `.github/workflows/` | Continuous integration |
 
-Phase 1 defines the profiles and verifies the compiler with a local fixture. Profile compilation and publication to an AdGuard Home subscription URL are future work.
+Profile compilation and publication to an AdGuard Home subscription URL are future work.
 
 ## License
 
 Unified-DNS and its custom rules are licensed under the [GNU General Public License v3.0](LICENSE).
 
-- The five HaGeZi lists are maintained by HaGeZi. Each list header points to the [HaGeZi DNS Blocklists GPL-3.0 license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE).
-- The AdGuard Hostlist Compiler dependency is maintained by AdGuard and licensed under [GPL-3.0](https://github.com/AdguardTeam/HostlistCompiler/blob/v3.0.0/LICENSE).
+- HaGeZi maintains the five upstream feeds, which carry their own [GPL-3.0 license and attribution](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE).
+- AdGuard maintains the Hostlist Compiler dependency under [GPL-3.0](https://github.com/AdguardTeam/HostlistCompiler/blob/v3.0.0/LICENSE).
