@@ -43,12 +43,13 @@ export async function loadConfiguration(root = repositoryRoot, { checkLocalFiles
       assert(typeof entry[field] === 'string' && entry[field].trim() && !/[\r\n]/.test(entry[field]), `Missing ${field} for source: ${id}`);
     }
     assert.equal(typeof enabled, 'boolean', `Source ${id} must set enabled to true or false`);
+    assert(entry.provider === undefined || ['hagezi', 'oisd'].includes(entry.provider), `Invalid provider for ${id}`);
     checkHttps(homepage, `homepage for ${id}`);
     checkHttps(licenseUrl, `license for ${id}`);
     assert(['adblock', 'hosts'].includes(type), `Invalid format for source: ${id}`);
     assert(typeof source === 'string', `Missing location for source: ${id}`);
     if (source.startsWith('https://')) {
-      assert(['general', 'security'].includes(category), `Invalid upstream category for source: ${id}`);
+      assert(['general', 'security', 'adult-content'].includes(category), `Invalid upstream category for source: ${id}`);
       checkHttps(source, `source ${id}`);
     } else {
       assert.equal(category, 'custom', `Invalid local category for source: ${id}`);
@@ -60,14 +61,32 @@ export async function loadConfiguration(root = repositoryRoot, { checkLocalFiles
   assert(Array.isArray(exclusionsSources) && exclusionsSources.length > 0, 'Specify at least one exclusions file');
   await Promise.all(exclusionsSources.map((path) => checkLocalInput(root, path, checkLocalFiles)));
 
-  const profileNames = { light: 'Light', normal: 'Normal', pro: 'Pro', ultimate: 'Ultimate', security: 'Security' };
-  assert.deepEqual(Object.keys(profiles).sort(), Object.keys(profileNames).sort(), 'Unexpected profile IDs');
+  assert(profiles && typeof profiles === 'object' && !Array.isArray(profiles) && Object.keys(profiles).length > 0,
+    'Specify at least one profile');
+  assert(Object.values(profiles).some((profile) => profile.publish !== false), 'Specify at least one production profile');
 
   for (const [id, profile] of Object.entries(profiles)) {
-    assert.equal(profile.name, profileNames[id]);
+    assert.match(id, /^[a-z][a-z0-9-]*$/, `Invalid profile ID: ${id}`);
+    assert(typeof profile.name === 'string' && profile.name.trim() && !/[\r\n]/.test(profile.name), `Missing name for ${id}`);
+    assert(profile.publish === undefined || typeof profile.publish === 'boolean', `Invalid publication flag for ${id}`);
+    assert(profile.provider === undefined || ['hagezi', 'oisd'].includes(profile.provider), `Invalid provider for ${id}`);
+    assert(profile.purpose === undefined || ['general', 'security', 'adult-content'].includes(profile.purpose),
+      `Invalid purpose for ${id}`);
     assert(typeof profile.description === 'string' && profile.description.trim() && !/[\r\n]/.test(profile.description), `Missing description for ${id}`);
     checkSourceIds(profile.sources, sources, id);
-    checkSourceIds([...profile.sources, ...sharedSources], sources, `Combined sources for ${id}`);
+    const shared = profile.sharedSources ?? sharedSources;
+    const exclusions = profile.exclusionsSources ?? exclusionsSources;
+    assert(Array.isArray(shared) && Array.isArray(exclusions), `Invalid custom inputs for ${id}`);
+    checkSourceIds([...profile.sources, ...shared], sources, `Combined sources for ${id}`);
+    await Promise.all(exclusions.map((path) => checkLocalInput(root, path, checkLocalFiles)));
+    if (profile.provider) {
+      assert([...profile.sources, ...shared].every((source) => !sources[source].source.startsWith('https://')
+        || sources[source].provider === profile.provider), `Mixed upstream providers: ${id}`);
+    }
+    if (profile.purpose === 'adult-content') {
+      assert(!shared.length && !exclusions.length && profile.sources.every((source) => sources[source].category === 'adult-content'),
+        `Adult-content profiles require only adult-content inputs: ${id}`);
+    }
     assert.equal(profile.output, `lists/unified-${id}.txt`);
   }
 

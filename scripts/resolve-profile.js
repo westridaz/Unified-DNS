@@ -10,9 +10,13 @@ export function resolveProfile(sources, { sharedSources, exclusionsSources, prof
       return { name, type, source };
     });
 
-  return { name, output, sources: inputs, exclusionsSources: [...exclusionsSources] };
+  return { name, output, sources: inputs, exclusionsSources: [...(profiles[id].exclusionsSources ?? exclusionsSources)] };
 }
 
 export function enabledSourceIds(sources, { sharedSources, profiles }, id) {
-  return [...profiles[id].sources, ...sharedSources].filter((sourceId) => sources[sourceId].enabled);
+  return [...profiles[id].sources, ...(profiles[id].sharedSources ?? sharedSources)].filter((sourceId) => sources[sourceId].enabled);
+}
+
+export function productionProfileIds({ profiles }) {
+  return Object.keys(profiles).filter((id) => profiles[id].publish !== false);
 }

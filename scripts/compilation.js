@@ -120,11 +120,20 @@ export async function stageLists({
     return downloads.get(url);
   }
 
-  const exclusions = await prepareExclusions(exclusionsSources, root, directory);
+  const exclusionCache = new Map();
+  const usedExclusions = new Set();
   for (const id of ids) {
     log(`Compiling profile ${id}`);
     try {
       const started = performance.now();
+      const paths = profiles[id].exclusionsSources ?? exclusionsSources;
+      const key = JSON.stringify(paths);
+      if (!exclusionCache.has(key)) {
+        const exclusionDirectory = paths === exclusionsSources ? directory
+          : await mkdtemp(join(directory, 'profile-exclusions-'));
+        exclusionCache.set(key, await prepareExclusions(paths, root, exclusionDirectory));
+      }
+      for (const path of paths) usedExclusions.add(path);
       const inputs = [];
       const sourceIds = enabledSourceIds(sources, profileConfig, id);
       for (const sourceId of sourceIds) {
@@ -169,7 +178,7 @@ export async function stageLists({
       const filename = basename(profiles[id].output);
       const staged = join(outputDirectory, filename);
       const duplicateInputRules = production ? await duplicateInputs(inputs) : undefined;
-      stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusions, staged, production);
+      stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusionCache.get(key), staged, production);
       if (production) {
         Object.assign(stats.profiles[id], {
           filename, sourceIds, duplicateInputRules, compilationDurationMs: Math.round(performance.now() - started),
@@ -181,7 +190,7 @@ export async function stageLists({
       throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
     }
   }
-  return { stats, outputs, downloads };
+  return { stats, outputs, downloads, usedExclusions: [...usedExclusions] };
 }
 
 export async function buildLists({ root = repositoryRoot, profile, log = console.log, transport } = {}) {

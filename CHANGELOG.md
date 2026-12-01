@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+- Add four independent OISD profiles for local review and separate adult-content filtering from shared custom rules.
+- Add a website provider filter and support expanding production snapshots after source review.
+
 ## 1.0.0
 
 - Established five stable AdGuard Home subscriptions with verified snapshots, SHA-256 checksums, and production statistics.

@@ -7,12 +7,12 @@ const events = [];
 let failure;
 
 try {
-  if (process.argv.length > 2) throw new Error('Production builds always require all five profiles');
+  if (process.argv.length > 2) throw new Error('Production builds always require the complete selected profile set');
   if (process.env.NODE_USE_ENV_PROXY !== '0') http.setGlobalProxyFromEnv?.();
   const baselinePath = process.env.PRODUCTION_BASELINE;
   const baseline = baselinePath ? JSON.parse(await readFile(baselinePath, 'utf8')) : undefined;
   const metadata = await buildProduction({
-    baseline, onSource: (event) => events.push(event),
+    baseline, includeReview: process.env.PRODUCTION_INCLUDE_REVIEW === '1', onSource: (event) => events.push(event),
     preservation: process.env.PRODUCTION_PRESERVE_SOURCES === '1' ? {} : undefined,
   });
   console.log(`Published production/lists in ${metadata.compilationDurationMs} ms`);

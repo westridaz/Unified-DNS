@@ -4,16 +4,16 @@ import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { loadConfiguration } from './configuration.js';
+import { loadProductionPolicy, minimumBlockingRules } from './production.js';
+import { productionProfileIds } from './resolve-profile.js';
 import { isComment, textLines } from './filter-format.js';
 import { hashFile, verifySourceArchive } from './source-preservation.js';
 import { productionStatistics, statisticsMarkdown, statisticsSchemaVersion } from './statistics.js';
 
 const exec = promisify(execFile);
 const branch = 'refs/heads/production';
-const ids = ['light', 'normal', 'pro', 'ultimate', 'security'];
-const filenames = ids.map((id) => `unified-${id}.txt`);
-const manifestEntries = [...filenames, 'metadata.json'];
-const snapshotFiles = [...manifestEntries, 'checksums.sha256'];
 const upstreamBuildStamp = /^! Upstream: ! (?:Last modified: \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC|Version: \d{4}\.\d{4}\.\d{4}\.\d+)$/;
 const statisticsFiles = ['statistics.json', 'STATISTICS.md'];
 const releaseDocs = {
@@ -39,9 +39,22 @@ async function optionalReleaseEntry(path) {
 export async function verifySnapshot(directory, { stagedArchive = false } = {}) {
   const entries = (await readdir(directory, { withFileTypes: true }))
     .filter((entry) => !stagedArchive || entry.name !== 'sources' || !entry.isDirectory());
+  if (!entries.some((entry) => entry.name === 'metadata.json' && entry.isFile())) {
+    throw new Error('Missing regular production metadata file');
+  }
+  const metadata = JSON.parse(await readFile(join(directory, 'metadata.json'), 'utf8'));
+  const ids = Object.keys(metadata.profiles ?? {});
+  const drop = metadata.policy?.maxBlockingRuleDropFraction;
+  if (metadata.schemaVersion !== 1 || !ids.length || ids.some((id) => !/^[a-z][a-z0-9-]*$/.test(id))
+      || !Number.isFinite(drop) || drop < 0 || drop > 1) {
+    throw new Error('Invalid production metadata schema or profile set');
+  }
+  const filenames = ids.map((id) => `unified-${id}.txt`);
+  const manifestEntries = [...filenames, 'metadata.json'];
+  const snapshotFiles = [...manifestEntries, 'checksums.sha256'];
   if (entries.length !== snapshotFiles.length
       || entries.some((entry) => !entry.isFile() || !snapshotFiles.includes(entry.name))) {
-    throw new Error('Expected exactly seven regular production files');
+    throw new Error('Unexpected files for the production profile set');
   }
   const lines = (await readFile(join(directory, 'checksums.sha256'), 'utf8')).trimEnd().split('\n');
   const hashes = new Map();
@@ -55,12 +68,6 @@ export async function verifySnapshot(directory, { stagedArchive = false } = {}) 
   if (hashes.size !== manifestEntries.length) throw new Error('Incomplete checksum manifest');
   for (const [file, hash] of hashes) {
     if (await hashFile(join(directory, file)) !== hash) throw new Error(`Checksum mismatch for ${file}`);
-  }
-  const metadata = JSON.parse(await readFile(join(directory, 'metadata.json'), 'utf8'));
-  const drop = metadata.policy?.maxBlockingRuleDropFraction;
-  if (metadata.schemaVersion !== 1 || Object.keys(metadata.profiles ?? {}).length !== ids.length
-      || !Number.isFinite(drop) || drop < 0 || drop > 1) {
-    throw new Error('Invalid production metadata schema or profile set');
   }
   for (const [index, id] of ids.entries()) {
     const filename = filenames[index];
@@ -115,6 +122,27 @@ async function comparableList(file) {
 export async function publishRelease(source, release) {
   const snapshot = await realpath(join(source, 'production', 'lists'));
   const metadata = await verifySnapshot(snapshot, { stagedArchive: true });
+  const root = pathToFileURL(source + '/');
+  const { profileConfig } = await loadConfiguration(root, { checkLocalFiles: false });
+  const expected = productionProfileIds(profileConfig);
+  if (Object.keys(metadata.profiles).length !== expected.length
+      || expected.some((id) => !Object.hasOwn(metadata.profiles, id))) {
+    throw new Error('Staged snapshot does not match the approved production profile set');
+  }
+  const policy = await loadProductionPolicy(Object.keys(profileConfig.profiles), root);
+  const docs = new Map();
+  for (const [file, original] of Object.entries(releaseDocs)) {
+    const content = await readFile(join(source, original));
+    if (file !== 'README.md') {
+      docs.set(file, content);
+      continue;
+    }
+    const rows = expected.map((id) => {
+      const { name, output } = profileConfig.profiles[id];
+      return `| ${name} | [${output.split('/').at(-1)}](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/${output}) |`;
+    });
+    docs.set(file, content.toString('utf8').replace('<!-- PRODUCTION_SUBSCRIPTIONS -->', rows.join('\n')));
+  }
   const sourceCommit = await git(source, 'rev-parse', 'HEAD');
   const stagedSources = join(snapshot, 'sources');
   const manifest = await verifySourceArchive(stagedSources, metadata);
@@ -124,23 +152,28 @@ export async function publishRelease(source, release) {
     return '';
   });
   const lists = join(release, 'lists');
-  let prior;
+  const prior = base ? await verifySnapshot(lists) : undefined;
+  for (const [id, profile] of Object.entries(metadata.profiles)) {
+    const minimum = minimumBlockingRules(policy, id, prior?.profiles[id]?.blockingRules);
+    if (profile.blockingRules < minimum) throw new Error(`Profile ${id}: blocking rule count below release minimum ${minimum}`);
+  }
+  let unchanged = false;
   if (base) {
-    prior = await verifySnapshot(lists);
-    let unchanged = prior.sourceManifestSha256 !== undefined;
+    if (Object.keys(prior.profiles).some((id) => !Object.hasOwn(metadata.profiles, id))) {
+      throw new Error('Publication would remove an existing production profile');
+    }
+    unchanged = prior.sourceManifestSha256 !== undefined;
     if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
-      const minimum = Math.ceil(prior.profiles[id].blockingRules * (1 - metadata.policy.maxBlockingRuleDropFraction));
-      if (profile.blockingRules < minimum) throw new Error(`Profile ${id}: blocking rule count below release minimum ${minimum}`);
-      const file = profile.filename;
-      if (await comparableList(join(snapshot, file)) !== await comparableList(join(lists, file))) unchanged = false;
+      if (!prior.profiles[id] || await comparableList(join(snapshot, profile.filename))
+          !== await comparableList(join(lists, profile.filename))) unchanged = false;
     }
-    for (const [file, original] of Object.entries(releaseDocs)) {
+    for (const [file, content] of docs) {
       const path = join(release, file);
       const entry = await optionalReleaseEntry(path);
       if (entry && !entry.isFile()) throw new Error(`Previous release ${file} must be a regular file`);
       const existing = entry ? await hashFile(path) : '';
-      if (await hashFile(join(source, original)) !== existing) unchanged = false;
+      if (createHash('sha256').update(content).digest('hex') !== existing) unchanged = false;
     }
     for (const file of statisticsFiles) {
       const entry = await optionalReleaseEntry(join(release, file));
@@ -154,9 +187,10 @@ export async function publishRelease(source, release) {
     }
   }
 
+  const snapshotFiles = [...Object.values(metadata.profiles).map(({ filename }) => filename), 'metadata.json', 'checksums.sha256'];
   await mkdir(lists, { recursive: true });
   for (const file of snapshotFiles) await copyFile(join(snapshot, file), join(lists, file));
-  for (const [file, original] of Object.entries(releaseDocs)) await copyFile(join(source, original), join(release, file));
+  for (const [file, content] of docs) await writeFile(join(release, file), content);
   await verifySnapshot(lists);
   const sourceArchive = join(release, 'sources');
   await rm(sourceArchive, { recursive: true, force: true });

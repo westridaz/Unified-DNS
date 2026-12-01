@@ -8,7 +8,7 @@ import { stageLists } from './compilation.js';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { isComment, normalizeRule, textLines } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
-import { enabledSourceIds } from './resolve-profile.js';
+import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
 import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
 
 export async function loadProductionPolicy(ids, root = repositoryRoot) {
@@ -29,7 +29,7 @@ export async function loadProductionPolicy(ids, root = repositoryRoot) {
   return { ...policy, sourceRuleRatio: ratio };
 }
 
-async function currentSnapshot(directory, ids) {
+async function currentSnapshot(directory) {
   const target = await readlink(join(directory, 'lists')).catch((error) => {
     if (error.code !== 'ENOENT') throw error;
     return null;
@@ -37,14 +37,15 @@ async function currentSnapshot(directory, ids) {
   if (target === null) return { target };
   if (!/^\.snapshot-[a-zA-Z0-9]+$/.test(target)) throw new Error('Invalid production lists symlink');
   const metadata = JSON.parse(await readFile(join(directory, target, 'metadata.json'), 'utf8'));
-  return { target, metadata: validateBaseline(metadata, ids) };
+  return { target, metadata: validateBaseline(metadata) };
 }
 
-function validateBaseline(metadata, ids) {
-  if (metadata?.schemaVersion !== 1 || ids.some((id) => {
-    const count = metadata.profiles?.[id]?.blockingRules;
-    return !Number.isSafeInteger(count) || count < 1;
-  })) throw new Error('Invalid previous production metadata');
+function validateBaseline(metadata) {
+  const counts = Object.values(metadata?.profiles ?? {});
+  if (metadata?.schemaVersion !== 1 || !counts.length
+      || counts.some(({ blockingRules }) => !Number.isSafeInteger(blockingRules) || blockingRules < 1)) {
+    throw new Error('Invalid previous production metadata');
+  }
   return metadata;
 }
 
@@ -80,13 +81,14 @@ export function minimumBlockingRules(policy, id, priorCount = 0) {
   return Math.max(policy.minBlockingRules[id], Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
 }
 
-export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource, preservation } = {}) {
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource, preservation, includeReview = false } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
   let configuration = await loadConfiguration(root, { checkLocalFiles: false });
-  const ids = Object.keys(configuration.profileConfig.profiles);
-  let policy = await loadProductionPolicy(ids, root);
-  if (baseline !== undefined) validateBaseline(baseline, ids);
+  const allIds = Object.keys(configuration.profileConfig.profiles);
+  const ids = includeReview ? allIds : productionProfileIds(configuration.profileConfig);
+  let policy = await loadProductionPolicy(allIds, root);
+  if (baseline !== undefined) validateBaseline(baseline);
   const directory = fileURLToPath(new URL('production/', root));
   await mkdir(directory, { recursive: true });
   const release = await acquireBuildLock(directory);
@@ -94,7 +96,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
   let snapshot;
   let published = false;
   try {
-    const previous = await currentSnapshot(directory, ids);
+    const previous = await currentSnapshot(directory);
     work = await mkdtemp(join(directory, '.compile-'));
     snapshot = await mkdtemp(join(directory, '.snapshot-'));
     let buildRoot = root;
@@ -105,20 +107,21 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       const localInputs = ids.flatMap((id) => enabledSourceIds(sources, profileConfig, id))
         .map((id) => sources[id].source).filter((source) => !source.startsWith('https://'));
       archivedConfiguration = await stageSourceConfiguration(
-        root, sourceArchive, [...localInputs, ...profileConfig.exclusionsSources],
+        root, sourceArchive, [...localInputs, ...ids.flatMap((id) =>
+          profileConfig.profiles[id].exclusionsSources ?? profileConfig.exclusionsSources)],
       );
       buildRoot = pathToFileURL(join(sourceArchive, 'configuration') + '/');
       configuration = await loadConfiguration(buildRoot, { checkLocalFiles: false });
-      policy = await loadProductionPolicy(ids, buildRoot);
+      policy = await loadProductionPolicy(allIds, buildRoot);
     }
-    const { stats, downloads } = await stageLists({
+    const { stats, downloads, usedExclusions } = await stageLists({
       root: buildRoot, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
       production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource,
     });
     const checksums = [];
     for (const id of ids) {
       const profile = stats.profiles[id];
-      const priorCount = (baseline ?? previous.metadata)?.profiles[id].blockingRules ?? 0;
+      const priorCount = (baseline ?? previous.metadata)?.profiles[id]?.blockingRules ?? 0;
       const minimum = minimumBlockingRules(policy, id, priorCount);
       if (profile.blockingRules < minimum) {
         throw new Error(`Profile ${id}: ${profile.blockingRules} blocking rules below minimum ${minimum}`);
@@ -133,7 +136,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
 
     const metadata = {
       schemaVersion: 1, updatedAt, compilationDurationMs: Math.round(performance.now() - started),
-      policy, exclusionsSources: configuration.profileConfig.exclusionsSources, ...stats,
+      policy, exclusionsSources: usedExclusions, ...stats,
     };
     if (preservation) {
       metadata.sourceManifestSha256 = await preserveSources({
