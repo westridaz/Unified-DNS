@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { loadConfiguration } from '../scripts/configuration.js';
+import { compileTrialProfile, readTrialRules, trialConfiguration } from '../scripts/source-trials.js';
 import { buildLists } from '../scripts/compilation.js';
 import { downloadSource } from '../scripts/download-source.js';
 import { buildProduction } from '../scripts/production.js';
@@ -525,4 +527,41 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   await buildProduction({ ...options, baseline: stale.baseline });
   await assert.rejects(publishRelease(directory, stale.release), /stale info/);
   assert.equal(await tip(), updated);
+});
+
+test('trial output keeps custom filtering and stays outside production paths', async (t) => {
+  const { directory, root } = await setup(t);
+  const configuration = await loadConfiguration(root);
+  const originalSources = [...configuration.profileConfig.profiles.normal.sources];
+  const id = 'candidate';
+  const candidate = { ...configuration.sources.adblock, source: 'https://candidate.example/list' };
+  const trial = trialConfiguration(configuration, 'normal', id, candidate);
+  assert.deepEqual(configuration.profileConfig.profiles.normal.sources, originalSources);
+  assert.equal(configuration.sources.candidate, undefined);
+  const upstreamFile = join(directory, 'upstream.txt');
+  const candidateFile = join(directory, 'candidate.txt');
+  await writeFile(upstreamFile, await fixture('adblock'));
+  await writeFile(candidateFile, '||new.example.com^\n||excluded.candidate.example.com^\n');
+  const result = await compileTrialProfile({
+    root, configuration: trial, id: 'normal', directory: join(directory, 'trial'),
+    snapshots: { [configuration.sources.adblock.source]: upstreamFile, [candidate.source]: candidateFile },
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  });
+  const emitted = await readTrialRules(result.staged);
+  assert(emitted.has('||new.example.com^'));
+  assert(emitted.has('||local.example.com^'));
+  assert(emitted.has('@@||allowed.example.com^'));
+  assert(!emitted.has('||excluded.candidate.example.com^'));
+  assert.deepEqual(await readdir(new URL('lists/', root)), []);
+  await assert.rejects(readdir(new URL('production/', root)), /ENOENT/);
+});
+
+test('production reports an upstream growth warning using the existing release baseline', async (t) => {
+  const { options } = await setup(t);
+  const previous = await buildProduction(options);
+  previous.sources.adblock.validRules = 2;
+  const current = await buildProduction({ ...options, baseline: previous });
+  assert.equal(current.sources.adblock.previousValidRules, 2);
+  assert.equal(current.sources.adblock.sizeStatus, 'large');
+  assert.equal(current.profiles.light.outputRules, previous.profiles.light.outputRules);
 });

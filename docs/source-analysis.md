@@ -2,6 +2,8 @@
 
 Reviewed on 1 December 2026. All five profiles should keep their current source configuration. OISD Big and ShadowWhisperer Malware are the strongest candidates for isolated trials, for different profiles. The analysis does not measure blocking quality, false positives, or net benefit in a resolver.
 
+The [multi-source trial](multi-source-trial.md) follows up with compiled Pro, Ultimate, and Security comparisons, including exception conflicts and release guard checks.
+
 ## Run the comparison
 
 ```sh
