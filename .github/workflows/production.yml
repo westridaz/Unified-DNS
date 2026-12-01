@@ -52,6 +52,8 @@ jobs:
           PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}
         run: npm run build:production
       - name: Verify the snapshot and summarize the build
+        env:
+          PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}
         run: node scripts/publish-production.js verify
       - name: Publish the complete snapshot
         env:

@@ -6,6 +6,14 @@ Unified-DNS compiles DNS blocklists for [AdGuard Home](https://github.com/Adguar
 
 ## Profiles
 
+[![Light rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.light.outputRules&label=Light&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
+[![Normal rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.normal.outputRules&label=Normal&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
+[![Pro rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.pro.outputRules&label=Pro&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
+[![Ultimate rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.ultimate.outputRules&label=Ultimate&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
+[![Security rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.security.outputRules&label=Security&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
+
+The badges read the latest [published statistics](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md). They populate after the first release with statistics.
+
 | Profile | Intended use | Upstream list | Generated file |
 | --- | --- | --- | --- |
 | Light | Conservative ad and tracker blocking | HaGeZi Multi Light | `lists/unified-light.txt` |
@@ -47,6 +55,10 @@ Generated lists are Git-ignored. To redistribute the lists, follow the upstream 
 ## Production builds
 
 Run `npm run build:production` to compile and validate all five profiles. The current snapshot is available under `production/lists/`, with a SHA-256 manifest and JSON metadata. See the [production guide](docs/production.md) for the publication schedule, manual runs, subscription URLs, and rollback procedure.
+
+## Source analysis
+
+The [candidate source report](docs/source-analysis.md) compares overlap, potential coverage additions, and redistribution terms. It includes a command for rerunning the analysis independently of production.
 
 ## Development checks
 

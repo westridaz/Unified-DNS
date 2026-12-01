@@ -12,7 +12,8 @@
     "compile": "node scripts/compile.js",
     "validate": "node scripts/validate-config.js",
     "test": "node --test",
-    "build:production": "node scripts/build-production.js"
+    "build:production": "node scripts/build-production.js",
+    "analyze:sources": "node scripts/analyze-sources.js"
   },
   "dependencies": {
     "@adguard/hostlist-compiler": "3.0.0"

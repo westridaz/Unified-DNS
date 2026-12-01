@@ -2,6 +2,8 @@
 
 This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the five profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
 
+See [STATISTICS.md](STATISTICS.md) for rule counts, release changes, and source health, or download [statistics.json](statistics.json).
+
 ## Subscribe in AdGuard Home
 
 Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Enter a name, paste the URL for the profile you want, and save. Start with one general-purpose profile. Security is the threat-focused profile.

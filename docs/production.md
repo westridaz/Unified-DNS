@@ -26,6 +26,16 @@ The publication job uses the built-in `GITHUB_TOKEN` with `contents: write` to u
 
 A fresh runner verifies the previous release before using its counts as the reduction baseline. On the first release, the absolute floors apply. After validation, the publisher checks the five lists and their manifest, compares list content and notices while ignoring the generated timestamp and HaGeZi’s timestamp-based release markers, and compares the release documentation. If those are unchanged, the existing files, checksums, and metadata all remain current. Otherwise, the publisher exports seven regular files under `lists/` and includes the release README, GPL-3.0 license, and upstream attribution in one commit. The job summary reports the latest attempted build's verified statistics, including when publication is skipped because content is unchanged.
 
+## Statistics and source health
+
+Each published release includes [STATISTICS.md](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md) and [statistics.json](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json) at the branch root. They include changes from the preceding release and the publication timestamp recorded immediately before the successful push. Rule-count badges read total rules, including exceptions, from that JSON. The list directory and its checksum manifest retain their existing seven-file layout. A release adds these reports once, and subsequent monitoring-only runs keep the existing release timestamp, files, and checksums.
+
+An exact duplicate input is a repeated, identical normalized rule among a profile's valid inputs. The build counts excess occurrences before exclusions, deduplication, and compression. The count excludes differences in rule syntax or modifiers and cannot identify which compiler transformation removed a given occurrence. Downloads record total elapsed time including retries and backoff. Local sources have no download duration.
+
+The job summary shows each attempted source, any failed attempts, and the terminal error if compilation stops. Sources reached before the failure appear in the summary, so a failed run may show fewer than five upstreams. Size checks compare valid rule counts with the same source ID and URL in the preceding release. The default warning thresholds are below 50% or above 150% of the previous count, configurable via `sourceRuleRatio` in [config/production.json](../config/production.json). A size warning alone allows publication. An unavailable or invalid required source and a profile below its blocking-rule floor still fail the run and preserve the prior release.
+
+See the [source analysis guide](source-analysis.md) for offline fixtures, live comparison, and candidate recommendations.
+
 ## AdGuard Home subscription URLs
 
 These URLs become usable after the first successful publication to the `production` branch. In AdGuard Home, open **Filters → DNS blocklists → Add blocklist → Add a custom list**, enter a name, and paste the URL for your chosen profile. Start with one general-purpose profile. Security is the threat-focused profile.
@@ -59,4 +69,4 @@ The restored local snapshot becomes the baseline for the next local build.
 
 If automated publication fails, open the failed step in the Actions run. Fix the source, configuration, checksum, or repository permission error, then dispatch a new run from `main`. A fetch or checksum failure on an existing baseline stops publication. Restore the complete verified snapshot from a known-good release commit if the release branch was manually damaged. A rejected push leaves the remote release intact. A new run fetches the latest baseline before attempting another push.
 
-For GitHub rollback, pause the production workflow, restore all seven files and release documents from a verified older release in a single new commit on `production`, and verify the checksums. Re-enable the workflow once the cause is resolved. Subsequent builds use the restored release as their baseline.
+For GitHub rollback, pause the production workflow, restore all seven files, release documents, and statistics reports from a verified older release in a single new commit on `production`, and verify the checksums. Re-enable the workflow once the cause is resolved. Subsequent builds use the restored release as their baseline.

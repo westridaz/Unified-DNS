@@ -2,6 +2,8 @@
 
 Reviewed on 1 December 2026. The registry selects HaGeZi's published Adblock DNS editions. Each general-purpose profile uses a single tier so it retains that tier's coverage and breakage trade-off. Security uses Threat Intelligence Feeds (TIF) on its own. HaGeZi recommends at least 2 GB of RAM for AdGuard Home with the full TIF feed. [HaGeZi list descriptions and system requirements](https://github.com/hagezi/dns-blocklists#tif)
 
+See the [Phase 6 source analysis](https://github.com/westridaz/Unified-DNS/blob/main/docs/source-analysis.md) for the later exact-rule comparison and candidate recommendations.
+
 ## Candidate comparison
 
 | Candidate | Feed and availability | License and attribution | Decision |

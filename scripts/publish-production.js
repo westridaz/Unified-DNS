@@ -1,4 +1,4 @@
-import { appendFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prepareRelease, publishRelease, summarizeSnapshot, writeSummary } from './release.js';
 
@@ -10,7 +10,9 @@ try {
     console.log(baseline ? 'Verified the previous release baseline.' : 'No production branch exists yet.');
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `baseline=${baseline}\n`);
   } else if (command === 'verify') {
-    await writeSummary(await summarizeSnapshot(join(source, 'production', 'lists')));
+    const baselinePath = process.env.PRODUCTION_BASELINE;
+    const baseline = baselinePath ? JSON.parse(await readFile(baselinePath, 'utf8')) : undefined;
+    await writeSummary(await summarizeSnapshot(join(source, 'production', 'lists'), baseline));
   } else if (command === 'publish' && release) {
     await writeSummary(await publishRelease(source, release));
   } else {

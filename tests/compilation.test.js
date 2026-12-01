@@ -178,6 +178,21 @@ test('HTTP 503 retries with bounded attempts and a later success is counted', as
   assert.equal(stats.sources.alias.attempts, 2);
 });
 
+test('production records a recovered retry and the total download duration', async (t) => {
+  const { options } = await setup(t, {
+    respond(_request, response, seen) {
+      if (seen.length !== 1) return false;
+      response.writeHead(503).end();
+      return true;
+    },
+  });
+  const stats = await buildProduction(options);
+  assert.equal(stats.sources.adblock.downloadStatus, 'downloaded');
+  assert.equal(stats.sources.adblock.attempts, 2);
+  assert.deepEqual(stats.sources.adblock.failures, [{ attempt: 1, reason: 'HTTP 503' }]);
+  assert(Number.isSafeInteger(stats.sources.adblock.downloadDurationMs));
+});
+
 test('download timeout covers a stalled response body and retries exhaust', async (t) => {
   const { directory, options, requests } = await setup(t, {
     respond(_request, response) {
@@ -315,6 +330,7 @@ test('production publishes complete snapshots with verified counts, checksums an
   assert.equal(manifest.trim().split('\n').length, 6);
   assert(manifest.includes(`${createHash('sha256').update(metadataText).digest('hex')}  metadata.json\n`));
   assert.equal(first.sources.adblock.downloadStatus, 'downloaded');
+  assert.equal(first.profiles.light.duplicateInputRules, 2);
   assert.equal(first.sources.adblock.attribution, 'Fixture Maintainer');
   assert.equal(first.sources.blacklist.downloadStatus, 'local');
   const second = await buildProduction(options);
@@ -359,8 +375,14 @@ test('production keeps the previous complete snapshot on source failure, empty o
   });
   const pointer = new URL('production/lists', root);
   const metadata = new URL('production/lists/metadata.json', root);
+  const events = [];
   failed = true;
-  await assert.rejects(buildProduction(options), /Profile security: Source security .*HTTP 404/);
+  await assert.rejects(buildProduction({ ...options, onSource: (event) => events.push(event) }),
+    /Profile security: Source security .*HTTP 404/);
+  assert.equal(events.at(-1).status, 'unavailable');
+  assert.equal(events.at(-1).id, 'security');
+  assert.equal(events.at(-1).attempts, 1);
+  assert.deepEqual(events.at(-1).failures, [{ attempt: 1, reason: 'HTTP 404' }]);
   await assert.rejects(readlink(pointer), /ENOENT/);
 
   failed = false;
@@ -453,7 +475,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   assert.match(await publishRelease(directory, first.release), /Published production commit/);
   const published = await tip();
   const tree = (await git(remote, 'ls-tree', '-r', published)).split('\n');
-  assert.equal(tree.length, 10);
+  assert.equal(tree.length, 12);
   assert(tree.every((entry) => entry.startsWith('100644 blob ')));
   assert.match(await git(remote, 'show', `${published}:lists/metadata.json`), /"schemaVersion": 1/);
 
@@ -491,6 +513,13 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   await publishRelease(directory, unchanged.release);
   const updated = await tip();
   assert.notEqual(updated, published);
+  const statistics = JSON.parse(await git(remote, 'show', `${updated}:statistics.json`));
+  assert.equal(statistics.previousRelease, published);
+  assert(Number.isFinite(Date.parse(statistics.publishedAt)));
+  assert.equal(statistics.profiles.normal.changes.outputRules, 1);
+  assert.equal(statistics.sources.adblock.sizeStatus, 'normal');
+  assert(Number.isFinite(statistics.sources.adblock.downloadDurationMs));
+  assert.match(await git(remote, 'show', `${updated}:STATISTICS.md`), /Last successful publication/);
   assert.equal(await git(remote, 'rev-parse', `${updated}^`), published);
   await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||other.example.com^\n');
   await buildProduction({ ...options, baseline: stale.baseline });

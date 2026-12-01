@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { appendFile, copyFile, lstat, mkdir, readFile, readdir, realpath } from 'node:fs/promises';
+import { appendFile, copyFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { isComment, textLines } from './filter-format.js';
+import { productionStatistics, statisticsMarkdown } from './statistics.js';
 
 const exec = promisify(execFile);
 const branch = 'refs/heads/production';
@@ -13,6 +14,7 @@ const filenames = ids.map((id) => `unified-${id}.txt`);
 const manifestEntries = [...filenames, 'metadata.json'];
 const snapshotFiles = [...manifestEntries, 'checksums.sha256'];
 const upstreamBuildStamp = /^! Upstream: ! (?:Last modified: \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC|Version: \d{4}\.\d{4}\.\d{4}\.\d+)$/;
+const statisticsFiles = ['statistics.json', 'STATISTICS.md'];
 const releaseDocs = {
   'README.md': 'docs/release-readme.md',
   'LICENSE': 'LICENSE',
@@ -112,8 +114,9 @@ export async function publishRelease(source, release) {
     return '';
   });
   const lists = join(release, 'lists');
+  let prior;
   if (base) {
-    const prior = await verifySnapshot(lists);
+    prior = await verifySnapshot(lists);
     let unchanged = true;
     for (const [id, profile] of Object.entries(metadata.profiles)) {
       const minimum = Math.ceil(prior.profiles[id].blockingRules * (1 - metadata.policy.maxBlockingRuleDropFraction));
@@ -128,6 +131,10 @@ export async function publishRelease(source, release) {
       const existing = entry ? await hashFile(path) : '';
       if (await hashFile(join(source, original)) !== existing) unchanged = false;
     }
+    for (const file of statisticsFiles) {
+      const entry = await lstat(join(release, file), { throwIfNoEntry: false });
+      if (!entry?.isFile()) unchanged = false;
+    }
     if (unchanged) return 'Unchanged. The previous release and its metadata remain current.';
   }
 
@@ -136,8 +143,17 @@ export async function publishRelease(source, release) {
   for (const [file, original] of Object.entries(releaseDocs)) await copyFile(join(source, original), join(release, file));
   await verifySnapshot(lists);
   const sourceCommit = await git(source, 'rev-parse', 'HEAD');
+  const statistics = productionStatistics(metadata, prior, {
+    publishedAt: new Date().toISOString(), previousRelease: base || null, sourceCommit,
+  });
+  const reports = [`${JSON.stringify(statistics, null, 2)}\n`, statisticsMarkdown(statistics)];
+  for (const [index, file] of statisticsFiles.entries()) {
+    const path = join(release, file);
+    await rm(path, { force: true });
+    await writeFile(path, reports[index], { flag: 'wx' });
+  }
   await git(release, 'read-tree', '--empty');
-  await git(release, 'add', '--', ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs));
+  await git(release, 'add', '--', ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles);
   await git(release, '-c', 'user.name=github-actions[bot]', '-c',
     'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit',
     '-m', 'Publish Unified-DNS blocklists', '-m', `Compiler source: ${sourceCommit}`);
@@ -147,27 +163,8 @@ export async function publishRelease(source, release) {
   return `Published production commit ${await git(release, 'rev-parse', 'HEAD')}.`;
 }
 
-export async function summarizeSnapshot(directory) {
-  const metadata = await verifySnapshot(directory);
-  return [
-    '### Production compilation',
-    '',
-    `Build duration: ${metadata.compilationDurationMs} ms`,
-    '',
-    '| Profile | Blocking | Exceptions | Rejected inputs | Bytes |',
-    '| --- | ---: | ---: | ---: | ---: |',
-    ...ids.map((id) => {
-      const p = metadata.profiles[id];
-      return `| ${id} | ${p.blockingRules} | ${p.exceptionRules} | ${p.rejectedRules} | ${p.outputBytes} |`;
-    }),
-    '',
-    '| Source | Status | Attempts | Valid inputs | Rejected inputs |',
-    '| --- | --- | ---: | ---: | ---: |',
-    ...Object.entries(metadata.sources).map(([id, s]) => (
-      `| ${id} | ${s.downloadStatus} | ${s.attempts} | ${s.validRules} | ${s.rejectedRules} |`
-    )),
-    '',
-  ].join('\n');
+export async function summarizeSnapshot(directory, baseline) {
+  return statisticsMarkdown(productionStatistics(await verifySnapshot(directory), baseline));
 }
 
 export async function writeSummary(message) {

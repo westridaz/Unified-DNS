@@ -10,6 +10,7 @@ import { isComment, textLines } from './filter-format.js';
 import { prepareExclusions, prepareSource } from './prepare-source.js';
 import { acquireBuildLock, publishLists } from './publish-lists.js';
 import { enabledSourceIds } from './resolve-profile.js';
+import { sourceSize } from './statistics.js';
 
 function attribution(entry, notices) {
   return [
@@ -19,6 +20,18 @@ function attribution(entry, notices) {
     `! License: ${entry.license} (${entry.licenseUrl})`,
     ...notices.map((line) => `! Upstream: ${line}`),
   ].join('\n');
+}
+
+async function duplicateInputs(inputs) {
+  const seen = new Set();
+  let duplicates = 0;
+  for (const { prepared } of inputs) {
+    for await (const rule of textLines(createReadStream(prepared.filename))) {
+      if (seen.has(rule)) duplicates += 1;
+      else seen.add(rule);
+    }
+  }
+  return duplicates;
 }
 
 async function compileProfile(id, profile, inputs, exclusions, staged, production) {
@@ -89,6 +102,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
 
 export async function stageLists({
   root, configuration, ids, directory, outputDirectory, log, transport, production,
+  baseline, sourceRuleRatio, onSource,
 }) {
   const { sources, profileConfig } = configuration;
   const { profiles, exclusionsSources } = profileConfig;
@@ -119,9 +133,16 @@ export async function stageLists({
         let prepared = cache.get(key);
         if (!prepared) {
           log(`Preparing source ${sourceId}: ${entry.source}`);
+          let transfer;
           try {
-            prepared = await prepareSource(entry, root, directory, cache.size, download);
+            prepared = await prepareSource(entry, root, directory, cache.size, download, {
+              onDownload: (result) => { transfer = result; },
+            });
           } catch (error) {
+            if (production) onSource?.({
+              id: sourceId, status: error.download ? 'unavailable' : 'invalid',
+              ...(error.download ?? transfer), error: error.message,
+            });
             throw new Error(`Source ${sourceId} (${entry.source}): ${error.message}`, { cause: error });
           }
           cache.set(key, prepared);
@@ -133,17 +154,25 @@ export async function stageLists({
             Object.assign(stats.sources[sourceId], entry, {
               downloadStatus: entry.source.startsWith('https://') ? 'downloaded' : 'local',
               rejectedRules: inputRules - validRules,
+              downloadDurationMs: prepared.downloadDurationMs ?? null,
+              failures: prepared.failures ?? [],
+              ...sourceSize(entry.source, validRules, baseline?.sources?.[sourceId], sourceRuleRatio),
             });
+            const { downloadStatus: status, downloadDurationMs, failures, sizeStatus, previousValidRules } =
+              stats.sources[sourceId];
+            onSource?.({ id: sourceId, status, attempts, downloadDurationMs, failures,
+              sizeStatus, previousValidRules, validRules });
           }
         }
         inputs.push({ entry, prepared });
       }
       const filename = basename(profiles[id].output);
       const staged = join(outputDirectory, filename);
+      const duplicateInputRules = production ? await duplicateInputs(inputs) : undefined;
       stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusions, staged, production);
       if (production) {
         Object.assign(stats.profiles[id], {
-          filename, sourceIds, compilationDurationMs: Math.round(performance.now() - started),
+          filename, sourceIds, duplicateInputRules, compilationDurationMs: Math.round(performance.now() - started),
           rejectedRules: sourceIds.reduce((count, sourceId) => count + stats.sources[sourceId].rejectedRules, 0),
         });
       }
