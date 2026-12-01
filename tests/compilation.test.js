@@ -869,3 +869,57 @@ test('standalone feeds reject credentialed URLs and non-public resolved addresse
     '192.168.1.1', '168.63.129.16', '224.0.0.1', '::ffff:127.0.0.1']) assert(!isPublicIPv4(address));
   assert(isPublicIPv4('8.8.8.8'));
 });
+
+test('preserves narrow blocking, scoped exceptions, and adult-profile isolation', async (t) => {
+  const { root, options } = await setup(t, {
+    files: {
+      'custom/blacklist.txt': 'ads.example.com\n',
+      'custom/whitelist.txt': '@@||allowed.example.net^\n',
+      'custom/exclusions.txt': '@@||allowed.example.net^\n',
+    },
+    configure(registry, configuration) {
+      registry['adult-fixture'] = { ...registry.adblock, category: 'adult-content', source: 'https://fixture.example/adult' };
+      configuration.profiles.adult = { name: 'Adult fixture', description: 'Isolated adult feed',
+        sources: ['adult-fixture'], sharedSources: [], exclusionsSources: [], purpose: 'adult-content',
+        output: 'lists/unified-adult.txt' };
+    },
+    respond(request, response) {
+      if (request.url === '/adult') response.end('||adult.example.org^\n');
+      else if (request.url === '/adblock') response.end('||example.net^\n||allowed.example.net^$important\n');
+      else return false;
+      return true;
+    },
+  });
+  await buildLists({ ...options, profile: 'normal' });
+  assert.deepEqual(new Set(rules(await read(root, 'normal'))),
+    new Set(['|ads.example.com^', '||example.net^', '||allowed.example.net^$important', '@@||allowed.example.net^']));
+  await buildLists({ ...options, profile: 'adult' });
+  assert.deepEqual(rules(await read(root, 'adult')), ['||adult.example.org^']);
+});
+
+test('standalone feed proposal requires explicit confirmation and reviewed license bytes', async (t) => {
+  const directory = await temporary(t);
+  const approval = join(directory, 'approval.json');
+  const licenseFile = join(directory, 'LICENSE');
+  const license = await readFile(new URL('../LICENSE', import.meta.url));
+  const command = new URL('../scripts/propose-feed.js', import.meta.url).pathname;
+  const url = 'https://publisher.example/list.txt';
+  await writeFile(approval, JSON.stringify({
+    id: 'example-feed', kind: 'blocklist', name: 'Example feed', description: 'Fixture',
+    url, homepage: 'https://publisher.example/', license: 'GPL-3.0',
+    licenseUrl: 'https://publisher.example/license', licenseFile,
+    attribution: 'Example publisher', evidenceUrl: 'https://publisher.example/permission',
+  }));
+  await assert.rejects(exec(process.execPath, [command, approval]), /confirm-redistribution/);
+  const args = [command, approval, '--confirm-redistribution'];
+  await writeFile(licenseFile, 'Incorrect license');
+  await assert.rejects(exec(process.execPath, args), /must match/);
+  await writeFile(licenseFile, license);
+  const proposal = JSON.parse((await exec(process.execPath, args)).stdout);
+  assert.equal(proposal.registry['example-feed'].standaloneKind, 'blocklist');
+  assert.equal(proposal.preservation.allowStandalone, true);
+  assert.equal(proposal.preservation.licenseSha256, createHash('sha256').update(license).digest('hex'));
+  assert.deepEqual(proposal.preservation.references, { [url]: null });
+  assert.equal(proposal.sourceFile, 'custom/blocklist-sources.txt');
+  assert.equal(proposal.sourceLine, url);
+});

@@ -16,17 +16,25 @@ export function isComment(line) {
   return /^[!#]/.test(line) || /^\[Adblock(?: Plus)?(?: [\d.]+)?\]$/i.test(line);
 }
 
-export async function* textLines(chunks) {
+export async function* textLineBatches(chunks) {
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let pending = '';
   for await (const chunk of chunks) {
     const lines = (pending + decoder.decode(chunk, { stream: true })).split('\n');
     pending = lines.pop();
-    for (const line of lines) yield checkedLine(line);
+    yield checkedLines(lines);
     if (pending.length > 64 * 1024) throw new Error('Line exceeds 64 KiB');
   }
   pending += decoder.decode();
-  if (pending) yield checkedLine(pending);
+  if (pending) yield checkedLines([pending]);
+}
+
+export async function* textLines(chunks) {
+  for await (const lines of textLineBatches(chunks)) yield* lines;
+}
+
+function* checkedLines(lines) {
+  for (const line of lines) yield checkedLine(line);
 }
 
 function checkedLine(line) {

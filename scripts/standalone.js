@@ -40,7 +40,9 @@ export async function standaloneSourceIds(file, root, kind, sources, policy, lic
       const approval = policy.upstreams.find((entry) => entry.allowStandalone === true
         && Object.hasOwn(entry.references ?? {}, url) && entry.license === match?.[1].license
         && entry.licenseUrl === match?.[1].licenseUrl && entry.license === 'GPL-3.0');
-      if (!match || !approval) throw new Error('Feed requires a matching registry entry and explicit redistribution approval');
+      if (!match || !approval) {
+        throw new Error('Feed requires a matching registry entry and explicit redistribution approval. Keep the line commented until approved, then use npm run propose:feed to prepare the configuration');
+      }
       licenseSha256 ??= createHash('sha256').update(await readFile(new URL('LICENSE', licenseRoot))).digest('hex');
       if (approval.licenseSha256 !== licenseSha256) throw new Error('Feed approval must match the archived GPL-3.0 license');
       if (approval.git && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\.git$/.test(approval.git)) {

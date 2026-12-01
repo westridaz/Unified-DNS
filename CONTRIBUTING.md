@@ -17,7 +17,7 @@ Omit `-- --profile normal` to compile all configured development lists into `lis
 
 The development compiler stages and validates the selected profiles before replacing files. Each replacement is atomic and ordinary publication errors trigger rollback. After an interrupted build, confirm that no compiler is active, then inspect `lists/.compile-*` for `previous-*.txt` backups before clearing `lists/.compile-lock` and retrying.
 
-The compiler downloads each upstream URL once per build apart from retries. A failed required download, malformed input, or invalid custom rule stops the build. Logs report download attempts, validation counts, output bytes, and blocking and exception counts.
+The compiler downloads each upstream URL once per build apart from retries. A failed required download, malformed input, or invalid custom rule stops the build. Logs report download attempts, validation counts, output bytes, and blocking and exception counts. Use the [archived-input replay](docs/compilation-performance.md) to compare compiler changes against a production snapshot.
 
 ## Rules and sources
 

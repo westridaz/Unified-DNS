@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stageLists } from './compilation.js';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
-import { isComment, normalizeRule, normalizeStandaloneRule, textLines } from './filter-format.js';
+import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
 import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
 import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
@@ -57,17 +57,19 @@ export async function validateProfile(file, profile) {
   let exceptions = 0;
   let previous;
   let declaredCount;
-  for await (const line of textLines(stream)) {
-    if (line.startsWith('! Rule count: ') && declaredCount === undefined) {
-      declaredCount = Number(line.slice('! Rule count: '.length));
+  for await (const lines of textLineBatches(stream)) {
+    for (const line of lines) {
+      if (line.startsWith('! Rule count: ') && declaredCount === undefined) {
+        declaredCount = Number(line.slice('! Rule count: '.length));
+      }
+      if (!line || isComment(line)) continue;
+      if (previous !== undefined && previous >= line) throw new Error('Rules must be unique and sorted');
+      previous = line;
+      if (profile.kind) normalizeStandaloneRule(line, profile.kind);
+      else normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
+      if (line.startsWith('@@')) exceptions += 1;
+      else blocking += 1;
     }
-    if (!line || isComment(line)) continue;
-    if (previous !== undefined && previous >= line) throw new Error('Rules must be unique and sorted');
-    previous = line;
-    if (profile.kind) normalizeStandaloneRule(line, profile.kind);
-    else normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
-    if (line.startsWith('@@')) exceptions += 1;
-    else blocking += 1;
   }
 
   if ((!profile.kind && !blocking) || blocking !== profile.blockingRules || exceptions !== profile.exceptionRules
