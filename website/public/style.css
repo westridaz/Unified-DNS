@@ -137,8 +137,29 @@ footer { margin-top: 3rem; border-top: 1px solid var(--edge); background: var(--
 .history-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
 .history-controls label { display: flex; flex-direction: column; gap: .25rem; min-width: 8rem; }
 .history-controls select { min-height: 44px; padding: .35rem; border: 1px solid var(--edge); border-radius: .4rem; background: var(--surface); color: var(--ink); font: inherit; max-width: 100%; }
-#history-chart svg { display: block; width: 100%; max-height: 15rem; margin-block: .65rem; }
-.history-axis { stroke: var(--edge); }
-.history-line { stroke: var(--accent); stroke-width: 3; fill: none; }
-.history-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1; }
+#history-compare { margin-top: .8rem; }
+#history-compare summary { color: var(--accent); cursor: pointer; width: fit-content; padding-block: .4rem; }
+#history-comparisons, #history-legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+#history-comparisons { padding-block: .45rem; }
+#history-comparisons label { display: flex; align-items: center; gap: .4rem; min-height: 32px; }
+#history-legend { list-style: none; padding: 0; margin: .75rem 0 .25rem; }
+#history-legend li { display: flex; gap: .4rem; align-items: center; }
+#history-chart { min-width: 0; }
+#history-chart svg { display: block; width: 100%; margin-block: .6rem; }
+.history-gridline { stroke: var(--edge); }
+.history-axis { stroke: var(--muted); }
+.history-tick { fill: var(--ink); font-size: 12px; }
+.history-guide { stroke: var(--muted); stroke-dasharray: 4 3; }
+.history-line { stroke-width: 2.5; fill: none; }
+.history-dot { stroke: var(--surface); stroke-width: 1; }
+#history-chart-status { color: var(--muted); margin: .25rem 0 .65rem; }
+#history-inspect-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+#history-inspect { flex: 1 1 12rem; min-width: 0; min-height: 28px; accent-color: var(--accent); }
+#history-tooltip { background: var(--raised); border: 1px solid var(--edge); border-radius: .55rem; padding: .6rem .75rem; }
+#history-tooltip ul { margin: .2rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+#history [hidden] { display: none; }
+@media (max-width: 500px) {
+  .history-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .history-controls label { min-width: 0; }
+}
 #history-more { margin-top: .75rem; }
