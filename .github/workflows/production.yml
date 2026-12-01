@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main'
+    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main' && !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -47,8 +47,9 @@ jobs:
       - name: Fetch and verify the previous production release
         id: previous
         run: node scripts/publish-production.js prepare "$RUNNER_TEMP/unified-dns-release"
-      - name: Compile all five profiles
+      - name: Compile and preserve sources for all five profiles
         env:
+          PRODUCTION_PRESERVE_SOURCES: '1'
           PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}
         run: npm run build:production
       - name: Verify the snapshot and summarize the build

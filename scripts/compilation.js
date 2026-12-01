@@ -181,7 +181,7 @@ export async function stageLists({
       throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
     }
   }
-  return { stats, outputs };
+  return { stats, outputs, downloads };
 }
 
 export async function buildLists({ root = repositoryRoot, profile, log = console.log, transport } = {}) {

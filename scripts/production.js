@@ -3,11 +3,13 @@ import { createReadStream } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, readlink, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { basename, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stageLists } from './compilation.js';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { isComment, normalizeRule, textLines } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
+import { enabledSourceIds } from './resolve-profile.js';
+import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
 
 export async function loadProductionPolicy(ids, root = repositoryRoot) {
   const policy = JSON.parse(await readFile(new URL('config/production.json', root), 'utf8'));
@@ -78,12 +80,12 @@ export function minimumBlockingRules(policy, id, priorCount = 0) {
   return Math.max(policy.minBlockingRules[id], Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
 }
 
-export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource } = {}) {
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource, preservation } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
-  const configuration = await loadConfiguration(root, { checkLocalFiles: false });
+  let configuration = await loadConfiguration(root, { checkLocalFiles: false });
   const ids = Object.keys(configuration.profileConfig.profiles);
-  const policy = await loadProductionPolicy(ids, root);
+  let policy = await loadProductionPolicy(ids, root);
   if (baseline !== undefined) validateBaseline(baseline, ids);
   const directory = fileURLToPath(new URL('production/', root));
   await mkdir(directory, { recursive: true });
@@ -95,8 +97,22 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
     const previous = await currentSnapshot(directory, ids);
     work = await mkdtemp(join(directory, '.compile-'));
     snapshot = await mkdtemp(join(directory, '.snapshot-'));
-    const { stats } = await stageLists({
-      root, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
+    let buildRoot = root;
+    let archivedConfiguration;
+    const sourceArchive = join(snapshot, 'sources');
+    if (preservation) {
+      const { sources, profileConfig } = configuration;
+      const localInputs = ids.flatMap((id) => enabledSourceIds(sources, profileConfig, id))
+        .map((id) => sources[id].source).filter((source) => !source.startsWith('https://'));
+      archivedConfiguration = await stageSourceConfiguration(
+        root, sourceArchive, [...localInputs, ...profileConfig.exclusionsSources],
+      );
+      buildRoot = pathToFileURL(join(sourceArchive, 'configuration') + '/');
+      configuration = await loadConfiguration(buildRoot, { checkLocalFiles: false });
+      policy = await loadProductionPolicy(ids, buildRoot);
+    }
+    const { stats, downloads } = await stageLists({
+      root: buildRoot, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
       production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource,
     });
     const checksums = [];
@@ -119,6 +135,13 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       schemaVersion: 1, updatedAt, compilationDurationMs: Math.round(performance.now() - started),
       policy, exclusionsSources: configuration.profileConfig.exclusionsSources, ...stats,
     };
+    if (preservation) {
+      metadata.sourceManifestSha256 = await preserveSources({
+        root, directory: sourceArchive, configuration: archivedConfiguration, downloads,
+        sources: stats.sources, transport, log, resolve: preservation.resolve,
+      });
+      await verifySourceArchive(sourceArchive, metadata);
+    }
     const metadataText = `${JSON.stringify(metadata, null, 2)}\n`;
     const metadataHash = createHash('sha256').update(metadataText).digest('hex');
     checksums.push(`${metadataHash}  metadata.json\n`);

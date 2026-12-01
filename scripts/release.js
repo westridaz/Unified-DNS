@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { appendFile, copyFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { isComment, textLines } from './filter-format.js';
+import { hashFile, verifySourceArchive } from './source-preservation.js';
 import { productionStatistics, statisticsMarkdown, statisticsSchemaVersion } from './statistics.js';
 
 const exec = promisify(execFile);
@@ -35,14 +36,9 @@ async function optionalReleaseEntry(path) {
   }
 }
 
-async function hashFile(file) {
-  const hash = createHash('sha256');
-  for await (const chunk of createReadStream(file)) hash.update(chunk);
-  return hash.digest('hex');
-}
-
-export async function verifySnapshot(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
+export async function verifySnapshot(directory, { stagedArchive = false } = {}) {
+  const entries = (await readdir(directory, { withFileTypes: true }))
+    .filter((entry) => !stagedArchive || entry.name !== 'sources' || !entry.isDirectory());
   if (entries.length !== snapshotFiles.length
       || entries.some((entry) => !entry.isFile() || !snapshotFiles.includes(entry.name))) {
     throw new Error('Expected exactly seven regular production files');
@@ -95,7 +91,8 @@ export async function prepareRelease(source, release) {
   await git(release, 'checkout', '--quiet', '--detach', 'FETCH_HEAD');
   const lists = join(release, 'lists');
   if (!(await lstat(lists)).isDirectory()) throw new Error('Previous release lists must be a directory');
-  await verifySnapshot(lists);
+  const metadata = await verifySnapshot(lists);
+  if (metadata.sourceManifestSha256 !== undefined) await verifySourceArchive(join(release, 'sources'), metadata);
   return join(lists, 'metadata.json');
 }
 
@@ -117,7 +114,11 @@ async function comparableList(file) {
 
 export async function publishRelease(source, release) {
   const snapshot = await realpath(join(source, 'production', 'lists'));
-  const metadata = await verifySnapshot(snapshot);
+  const metadata = await verifySnapshot(snapshot, { stagedArchive: true });
+  const sourceCommit = await git(source, 'rev-parse', 'HEAD');
+  const stagedSources = join(snapshot, 'sources');
+  const manifest = await verifySourceArchive(stagedSources, metadata);
+  if (manifest.sourceCommit !== sourceCommit) throw new Error('Source archive was built from a different commit');
   const base = await git(release, 'rev-parse', '--verify', '--quiet', 'HEAD').catch((error) => {
     if (error.code !== 1) throw error;
     return '';
@@ -126,7 +127,8 @@ export async function publishRelease(source, release) {
   let prior;
   if (base) {
     prior = await verifySnapshot(lists);
-    let unchanged = true;
+    let unchanged = prior.sourceManifestSha256 !== undefined;
+    if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
       const minimum = Math.ceil(prior.profiles[id].blockingRules * (1 - metadata.policy.maxBlockingRuleDropFraction));
       if (profile.blockingRules < minimum) throw new Error(`Profile ${id}: blocking rule count below release minimum ${minimum}`);
@@ -156,7 +158,10 @@ export async function publishRelease(source, release) {
   for (const file of snapshotFiles) await copyFile(join(snapshot, file), join(lists, file));
   for (const [file, original] of Object.entries(releaseDocs)) await copyFile(join(source, original), join(release, file));
   await verifySnapshot(lists);
-  const sourceCommit = await git(source, 'rev-parse', 'HEAD');
+  const sourceArchive = join(release, 'sources');
+  await rm(sourceArchive, { recursive: true, force: true });
+  await cp(stagedSources, sourceArchive, { recursive: true, errorOnExist: true, force: false });
+  await verifySourceArchive(sourceArchive, metadata);
   const statistics = productionStatistics(metadata, prior, {
     publishedAt: new Date().toISOString(), previousRelease: base || null, sourceCommit,
   });
@@ -167,7 +172,8 @@ export async function publishRelease(source, release) {
     await writeFile(path, reports[index], { flag: 'wx' });
   }
   await git(release, 'read-tree', '--empty');
-  await git(release, 'add', '--', ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles);
+  await git(release, '-c', 'core.autocrlf=false', 'add', '-f', '--',
+    ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles, 'sources');
   await git(release, '-c', 'user.name=github-actions[bot]', '-c',
     'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit',
     '-m', 'Publish Unified-DNS blocklists', '-m', `Compiler source: ${sourceCommit}`);
@@ -178,7 +184,9 @@ export async function publishRelease(source, release) {
 }
 
 export async function summarizeSnapshot(directory, baseline) {
-  return statisticsMarkdown(productionStatistics(await verifySnapshot(directory), baseline));
+  const metadata = await verifySnapshot(directory, { stagedArchive: true });
+  await verifySourceArchive(join(directory, 'sources'), metadata);
+  return statisticsMarkdown(productionStatistics(metadata, baseline));
 }
 
 export async function writeSummary(message) {

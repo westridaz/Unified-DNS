@@ -30,3 +30,10 @@ test('Hostlist Compiler deduplicates rules, preserves exceptions, and applies ex
   const rules = result.filter((line) => line && !line.startsWith('!'));
   assert.deepEqual(rules.sort(), [blocked, exception].sort());
 });
+
+test('Hostlist Compiler reports an invalid nested source type', async () => {
+  await assert.rejects(compile({
+    name: 'Unified-DNS validation test',
+    sources: [{ source: 'unused.txt', type: 'adbock' }],
+  }), { message: 'Failed to validate configuration' });
+});
