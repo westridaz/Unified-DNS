@@ -2,6 +2,8 @@
 
 ## 1.1.0 (unreleased)
 
+- Add checksummed publication history and interactive UTC charts for rule counts, list sizes, and build performance.
+
 - Add independent AdGuard Home Blocklist and Allowlist subscriptions and retain existing provider custom rules.
 
 - Enable four independent OISD profiles for production and separate adult-content filtering from shared custom rules.

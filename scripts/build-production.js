@@ -12,7 +12,7 @@ try {
   const baselinePath = process.env.PRODUCTION_BASELINE;
   const baseline = baselinePath ? JSON.parse(await readFile(baselinePath, 'utf8')) : undefined;
   const metadata = await buildProduction({
-    baseline, includeReview: process.env.PRODUCTION_INCLUDE_REVIEW === '1', onSource: (event) => events.push(event),
+    baseline, measurePeakMemory: true, includeReview: process.env.PRODUCTION_INCLUDE_REVIEW === '1', onSource: (event) => events.push(event),
     preservation: process.env.PRODUCTION_PRESERVE_SOURCES === '1' ? {} : undefined,
   });
   console.log(`Published production/lists in ${metadata.compilationDurationMs} ms`);

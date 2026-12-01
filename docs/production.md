@@ -36,6 +36,8 @@ The production workflow sets `PRODUCTION_PRESERVE_SOURCES=1` to stage the exact 
 
 ## Statistics and source health
 
+[Publication history](history.md) is staged and verified in the same commit as the lists, statistics, and source archive. The first changed publication backfills verifiable records from the existing branch.
+
 Each published release includes [STATISTICS.md](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md) and [statistics.json](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json) at the branch root. They include changes from the preceding release and the publication timestamp recorded immediately before the successful push. Rule-count badges read total rules, including exceptions, from that JSON. Missing reports or a statistics schema change trigger publication even if the filtering rules are unchanged. Monitoring-only runs with current reports keep the existing release timestamp, files, and checksums.
 
 An exact duplicate input is a repeated, identical normalized rule among a profile's valid inputs. The build counts excess occurrences before exclusions, deduplication, and compression. The count excludes differences in rule syntax or modifiers and cannot identify which compiler transformation removed a given occurrence. Downloads record total elapsed time including retries and backoff. Local sources have no download duration.

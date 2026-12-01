@@ -26,6 +26,7 @@ export function productionStatistics(metadata, previous, publication = {}) {
   }));
   return {
     schemaVersion: statisticsSchemaVersion, updatedAt: metadata.updatedAt, compilationDurationMs: metadata.compilationDurationMs,
+    ...(metadata.peakMemoryBytes !== undefined && { peakMemoryBytes: metadata.peakMemoryBytes }),
     ...publication, profiles, sources: metadata.sources,
   };
 }

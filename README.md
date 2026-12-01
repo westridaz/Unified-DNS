@@ -111,6 +111,8 @@ The [production report](https://github.com/westridaz/Unified-DNS/blob/production
 
 AdGuard Home may display a different count depending on how it processes rules and combines enabled lists. Scheduled runs can succeed without publishing a new release, so the timestamp in the report is the last publication time.
 
+The [publication history dashboard](https://westridaz.github.io/Unified-DNS/#history) offers UTC daily charts and publication-level details. See [history storage and verification](docs/history.md).
+
 ## Upstream sources
 
 The five HaGeZi profiles and four OISD profiles each use one independent provider feed in Adblock format. The [source registry](config/sources.json) records the feed URLs, enable flags, attribution, and licenses. The [profile configuration](config/profiles.json) defines the feed mappings and shared rules.

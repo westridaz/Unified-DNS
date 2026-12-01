@@ -82,7 +82,7 @@ export function minimumBlockingRules(policy, id, priorCount = 0) {
   return Math.max(policy.minBlockingRules[id], Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
 }
 
-export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource, preservation, includeReview = false } = {}) {
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource, preservation, includeReview = false, measurePeakMemory = false } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
   let configuration = await loadConfiguration(root, { checkLocalFiles: false });
@@ -145,6 +145,9 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
         sources: stats.sources, transport, log, resolve: preservation.resolve,
       });
       await verifySourceArchive(sourceArchive, metadata);
+    }
+    if (measurePeakMemory && process.platform === 'linux') {
+      metadata.peakMemoryBytes = process.resourceUsage().maxRSS * 1024;
     }
     const metadataText = `${JSON.stringify(metadata, null, 2)}\n`;
     const metadataHash = createHash('sha256').update(metadataText).digest('hex');
