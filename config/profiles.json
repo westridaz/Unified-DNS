@@ -4,7 +4,7 @@
   "profiles": {
     "light": {
       "name": "Light",
-      "description": "Conservative ad and tracker blocking.",
+      "description": "Essential ad and tracker protection with minimal breakage.",
       "sources": ["hagezi-light"],
       "output": "lists/light.txt"
     },
@@ -16,7 +16,7 @@
     },
     "pro": {
       "name": "Pro",
-      "description": "Broader ad and tracker coverage for stricter filtering.",
+      "description": "Extended privacy and telemetry protection.",
       "sources": ["hagezi-pro"],
       "output": "lists/pro.txt"
     },
@@ -28,7 +28,7 @@
     },
     "security": {
       "name": "Security",
-      "description": "Threat intelligence focused on malicious domains.",
+      "description": "Threat intelligence focused on malware, phishing, and other malicious domains.",
       "sources": ["hagezi-threat-intelligence"],
       "output": "lists/security.txt"
     }
