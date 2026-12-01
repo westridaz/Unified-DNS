@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T22:16:18.157Z",
-  "compilationDurationMs": 17200,
+  "updatedAt": "2026-12-01T22:29:51.503Z",
+  "compilationDurationMs": 30499,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -44,7 +44,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 712,
+      "downloadDurationMs": 224,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 80882
@@ -111,7 +111,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 41,
+      "downloadDurationMs": 42,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 180155
@@ -134,7 +134,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 41,
+      "downloadDurationMs": 35,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 225121
@@ -157,7 +157,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 1,
-      "downloadDurationMs": 46,
+      "downloadDurationMs": 468,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 275346
@@ -180,10 +180,102 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 5,
-      "downloadDurationMs": 95,
+      "downloadDurationMs": 119,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 850174
+    },
+    "oisd-big": {
+      "bytes": 4778262,
+      "attempts": 1,
+      "inputRules": 212137,
+      "validRules": 212137,
+      "name": "OISD Big",
+      "description": "OISD Big AdGuard Home feed.",
+      "source": "https://big.oisd.nl/",
+      "homepage": "https://oisd.nl/setup/adguardhome",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+      "category": "general",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "OISD, Stephan van Ruth",
+      "provider": "oisd",
+      "downloadStatus": "downloaded",
+      "rejectedRules": 0,
+      "downloadDurationMs": 1392,
+      "failures": [],
+      "sizeStatus": "no baseline",
+      "previousValidRules": null
+    },
+    "oisd-small": {
+      "bytes": 1439669,
+      "attempts": 1,
+      "inputRules": 63466,
+      "validRules": 63466,
+      "name": "OISD Small",
+      "description": "OISD Small AdGuard Home feed.",
+      "source": "https://small.oisd.nl/",
+      "homepage": "https://oisd.nl/setup/adguardhome",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+      "category": "general",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "OISD, Stephan van Ruth",
+      "provider": "oisd",
+      "downloadStatus": "downloaded",
+      "rejectedRules": 0,
+      "downloadDurationMs": 1254,
+      "failures": [],
+      "sizeStatus": "no baseline",
+      "previousValidRules": null
+    },
+    "oisd-nsfw": {
+      "bytes": 8986681,
+      "attempts": 1,
+      "inputRules": 439371,
+      "validRules": 439367,
+      "name": "OISD NSFW",
+      "description": "OISD NSFW AdGuard Home feed.",
+      "source": "https://nsfw.oisd.nl/",
+      "homepage": "https://oisd.nl/setup/adguardhome",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+      "category": "adult-content",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "OISD, Stephan van Ruth",
+      "provider": "oisd",
+      "downloadStatus": "downloaded",
+      "rejectedRules": 4,
+      "downloadDurationMs": 1508,
+      "failures": [],
+      "sizeStatus": "no baseline",
+      "previousValidRules": null
+    },
+    "oisd-nsfw-small": {
+      "bytes": 286189,
+      "attempts": 1,
+      "inputRules": 16470,
+      "validRules": 16466,
+      "name": "OISD NSFW Small",
+      "description": "OISD NSFW Small AdGuard Home feed.",
+      "source": "https://nsfw-small.oisd.nl/",
+      "homepage": "https://oisd.nl/setup/adguardhome",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+      "category": "adult-content",
+      "type": "adblock",
+      "enabled": true,
+      "attribution": "OISD, Stephan van Ruth",
+      "provider": "oisd",
+      "downloadStatus": "downloaded",
+      "rejectedRules": 4,
+      "downloadDurationMs": 693,
+      "failures": [],
+      "sizeStatus": "no baseline",
+      "previousValidRules": null
     },
     "blocklist": {
       "bytes": 86,
@@ -247,9 +339,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1554,
+      "compilationDurationMs": 1085,
       "rejectedRules": 0,
-      "sha256": "8b3305c41e234e9268435c3281ccceada9ea878969fc042c318b5d3a0174ddc2"
+      "sha256": "4ef4aceb733fbf7a313672b7f09ae141e45332a55347d9f7fb33b3faf18cdc75"
     },
     "normal": {
       "inputRules": 180155,
@@ -265,9 +357,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1620,
+      "compilationDurationMs": 1653,
       "rejectedRules": 0,
-      "sha256": "e1c5db0ae6c38c8677759f0e2a2435f9727932718b63d3b50e6744107beb91cb"
+      "sha256": "1a03be86a889b5582431cdca5ab008e98bf54dc3128c3f9b739736bf0b1a1b37"
     },
     "pro": {
       "inputRules": 225121,
@@ -283,9 +375,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2074,
+      "compilationDurationMs": 2106,
       "rejectedRules": 0,
-      "sha256": "03170474b5ee039b0b93567850dc36c994e639b717d8df6ea1ae26680f19dfe4"
+      "sha256": "3c39f0ced07513c78059babbcf1ca9b45520a1b3b4a5dd30501348c418e77194"
     },
     "ultimate": {
       "inputRules": 275346,
@@ -301,9 +393,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2519,
+      "compilationDurationMs": 3080,
       "rejectedRules": 1,
-      "sha256": "132884f8e54ab0037bfe3a83d6f97e8077a0593616e5032cfa5fec9ff486d31a"
+      "sha256": "6425f0e98e5b920ac177c47452c485816a9e5f73a38bb70476bea755bdbfb9ff"
     },
     "security": {
       "inputRules": 850174,
@@ -319,9 +411,77 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 7265,
+      "compilationDurationMs": 7769,
       "rejectedRules": 5,
-      "sha256": "4d925a7212704790d83daff6e0cf0aaba4a114a6eaf6f918a84f85e8fb87c824"
+      "sha256": "083b5e5bab33a5209d4e9d4aa860adc29e66101f414d01f5ad2bd4c0d980ef50"
+    },
+    "oisd-big": {
+      "inputRules": 212137,
+      "blockingRules": 212137,
+      "exceptionRules": 0,
+      "outputRules": 212137,
+      "outputBytes": 4779545,
+      "compression": true,
+      "filename": "unified-oisd-big.txt",
+      "sourceIds": [
+        "oisd-big",
+        "custom-blacklist",
+        "custom-whitelist"
+      ],
+      "duplicateInputRules": 0,
+      "compilationDurationMs": 3481,
+      "rejectedRules": 0,
+      "sha256": "a7cab335e370143b0419d8bee9dcd7b26ddd0ca6104324b563af3a01963f6559"
+    },
+    "oisd-small": {
+      "inputRules": 63466,
+      "blockingRules": 63466,
+      "exceptionRules": 0,
+      "outputRules": 63466,
+      "outputBytes": 1440942,
+      "compression": true,
+      "filename": "unified-oisd-small.txt",
+      "sourceIds": [
+        "oisd-small",
+        "custom-blacklist",
+        "custom-whitelist"
+      ],
+      "duplicateInputRules": 0,
+      "compilationDurationMs": 1843,
+      "rejectedRules": 0,
+      "sha256": "f4bd332b55b2bf3d6825bf3d4b639d10b25a15435c13e5e2c1ae392b383804c0"
+    },
+    "oisd-nsfw": {
+      "inputRules": 439367,
+      "blockingRules": 438987,
+      "exceptionRules": 0,
+      "outputRules": 438987,
+      "outputBytes": 8975814,
+      "compression": true,
+      "filename": "unified-oisd-nsfw.txt",
+      "sourceIds": [
+        "oisd-nsfw"
+      ],
+      "duplicateInputRules": 0,
+      "compilationDurationMs": 5614,
+      "rejectedRules": 4,
+      "sha256": "9d75e54f3dbe1f062aac962e527bcab9e8409d020a08a6a30fa731fde7e69d5e"
+    },
+    "oisd-nsfw-small": {
+      "inputRules": 16466,
+      "blockingRules": 16466,
+      "exceptionRules": 0,
+      "outputRules": 16466,
+      "outputBytes": 286983,
+      "compression": true,
+      "filename": "unified-oisd-nsfw-small.txt",
+      "sourceIds": [
+        "oisd-nsfw-small"
+      ],
+      "duplicateInputRules": 0,
+      "compilationDurationMs": 839,
+      "rejectedRules": 4,
+      "sha256": "2d379d0bca29ee764e1d58a6031108c40e69ea5bfd5e4fc5f19688fde76fe1b3"
     },
     "blocklist": {
       "inputRules": 0,
@@ -337,9 +497,9 @@
       "duplicateInputRules": 0,
       "kind": "blocklist",
       "sourcesFile": "custom/blocklist-sources.txt",
-      "compilationDurationMs": 2,
+      "compilationDurationMs": 1,
       "rejectedRules": 0,
-      "sha256": "4c194e515da5dd97836b7c4a9e18e76300d3e55b326f801155ee178b4a3d4a79"
+      "sha256": "6b21bf3961182cd3204eecb3c2b8dfd046c52e32fabe5e881ba1fb4ac655c4fe"
     },
     "allowlist": {
       "inputRules": 0,
@@ -357,8 +517,8 @@
       "sourcesFile": "custom/allowlist-sources.txt",
       "compilationDurationMs": 1,
       "rejectedRules": 0,
-      "sha256": "7c03da1e6c9c9ddc20febc5a85b54700e4f860f497d463a56f7893e385958d1f"
+      "sha256": "19a95ae3a737777d12f682607ce2ab0a99bec4ede968a13024b98979bcfd383a"
     }
   },
-  "sourceManifestSha256": "ea6f6f650a12ff2f5c4184173ed035a1b41bbc720cb3218968107ab04936bde3"
+  "sourceManifestSha256": "aa3518edfbb97002903aac9f65d71014af2b1a41a18cfb61cbcbfcb154af867c"
 }
