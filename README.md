@@ -4,6 +4,12 @@ This branch contains the current verified AdGuard Home DNS blocklists. Each rele
 
 See [STATISTICS.md](STATISTICS.md) for rule counts, release changes, and source health, or download [statistics.json](statistics.json).
 
+## Matching sources
+
+[Source manifest](sources/manifest.json) · [Archived inputs and configuration](sources/) · [GPL-3.0](sources/GPL-3.0.txt)
+
+Use the same production commit for the lists and these source files. The manifest records the compiler source commit and hashes of the exact archived inputs. Use the archive paths when upstream mirrors are unavailable. [Verification and retention guide](https://github.com/westridaz/Unified-DNS/blob/main/docs/source-preservation.md)
+
 ## Subscribe in AdGuard Home
 
 Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Enter a name, paste the URL for the profile you want, and save. Start with one general-purpose profile. Security is the threat-focused profile.

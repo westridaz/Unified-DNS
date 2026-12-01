@@ -44,3 +44,5 @@ Each HaGeZi edition can differ from a neighboring tier even for domains in the l
 Unified-DNS and its local rules retain the [project GPL-3.0 license](https://github.com/westridaz/Unified-DNS/blob/main/LICENSE). The project records source URLs and attribution in the registry.
 
 For any future distribution of HaGeZi-derived lists, credit **HaGeZi, HaGeZi DNS Blocklists**, identify the specific feed and version, and retain applicable copyright, license, and warranty notices. Accompany redistribution with the GPL-3.0 license and mark changes and their dates for modified versions. Review and satisfy GPL-3.0 corresponding-source obligations for any non-source distribution. HaGeZi's permission covers its published lists. Direct reuse of any constituent feed requires checking that provider's terms. [HaGeZi redistribution terms](https://github.com/hagezi/dns-blocklists#disclaimer), [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)
+
+See [source preservation](source-preservation.md) for the audited production snapshot’s immutable input references and future source archive procedure.

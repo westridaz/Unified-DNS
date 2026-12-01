@@ -1,0 +1,11 @@
+{
+  "upstreams": [{
+    "prefix": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/",
+    "git": "https://github.com/hagezi/dns-blocklists.git",
+    "ref": "refs/heads/main",
+    "immutablePrefix": "https://raw.githubusercontent.com/hagezi/dns-blocklists/{commit}/adblock/",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
+    "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }]
+}

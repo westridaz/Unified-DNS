@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T20:29:27.313Z",
-  "compilationDurationMs": 17286,
+  "updatedAt": "2026-12-01T21:12:58.310Z",
+  "compilationDurationMs": 21711,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -37,7 +37,7 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 297,
+      "downloadDurationMs": 294,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 80882
@@ -103,7 +103,7 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 30,
+      "downloadDurationMs": 340,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 180155
@@ -125,7 +125,7 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 38,
+      "downloadDurationMs": 308,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 225121
@@ -147,7 +147,7 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "downloadStatus": "downloaded",
       "rejectedRules": 1,
-      "downloadDurationMs": 532,
+      "downloadDurationMs": 2067,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 275346
@@ -169,7 +169,7 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "downloadStatus": "downloaded",
       "rejectedRules": 5,
-      "downloadDurationMs": 88,
+      "downloadDurationMs": 1799,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 850174
@@ -190,9 +190,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1110,
+      "compilationDurationMs": 1126,
       "rejectedRules": 0,
-      "sha256": "6c13e1e4d11e2f95bb1ba12641f0c4073721231b089786620f13a1475e26ed28"
+      "sha256": "56f2855fba691e88d3b98d0873bd7e13f552a209a0e838e9121cc1fc4623063e"
     },
     "normal": {
       "inputRules": 180155,
@@ -208,9 +208,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1545,
+      "compilationDurationMs": 1872,
       "rejectedRules": 0,
-      "sha256": "bf5a8a73279a8f6f1a47860e29df75f4060453ee610a383dd1ef81d2a9ea50d9"
+      "sha256": "94b84f83da0e29a23255d59e1a5fb09bd7802af3388ebecf5b6ec67026c26636"
     },
     "pro": {
       "inputRules": 225121,
@@ -226,9 +226,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1975,
+      "compilationDurationMs": 2324,
       "rejectedRules": 0,
-      "sha256": "6364e35a732c4ef885e0b1667170bdae978ba719c972369b2bae8b1ecb28b268"
+      "sha256": "64379ff9488d161e0b15cc4de00fa64515d8136d5664b26ee57c73f268a4b18d"
     },
     "ultimate": {
       "inputRules": 275346,
@@ -244,9 +244,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2982,
+      "compilationDurationMs": 4576,
       "rejectedRules": 1,
-      "sha256": "77ab16347d543faf2d3540dc79f4869c237373ced25110ba3a85f5060f5ef1bb"
+      "sha256": "5c32edfb3a878a56c4a5855d0c4a192bc7b8428661cdd18ebafec01cb0a415ff"
     },
     "security": {
       "inputRules": 850174,
@@ -262,9 +262,10 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 7411,
+      "compilationDurationMs": 9524,
       "rejectedRules": 5,
-      "sha256": "e37955aded9dfb7ace02454a28e6ff4406bc71c170ba1121acb7d219aecd0529"
+      "sha256": "b9cc585d5a44c86286865f2614cebb53811bd59df4670d84cf414764c88f5a99"
     }
-  }
+  },
+  "sourceManifestSha256": "ece18b885421bcdd08cebbd66a1162bd3251f86f4b5aaeb97125f4023338c973"
 }
