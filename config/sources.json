@@ -165,5 +165,18 @@
     "enabled": true,
     "attribution": "Unified-DNS contributors",
     "standaloneKind": "allowlist"
+  },
+  "politie-dns": {
+    "name": "Politie NL - Bekende malafide handelspartijen",
+    "description": "Politie DNS blocklist input served by Fournine for the standalone Blocklist.",
+    "source": "https://politie-dns.fournine.nl/politie-adguard.txt",
+    "homepage": "https://politie-dns.fournine.nl/",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "category": "security",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "Politie NL - Bekende malafide handelspartijen (served by Fournine)",
+    "standaloneKind": "blocklist"
   }
 }
