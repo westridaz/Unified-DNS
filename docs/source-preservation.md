@@ -6,9 +6,9 @@ GPL-3.0 sections 4 and 5 address conveying source and modified source. Preserve 
 
 GPL-3.0 section 1 defines source as the preferred form for modification. Text format alone leaves that classification open when a file is generated. Unified-DNS maintains its preferences in the compiler inputs, profile settings, and custom rules. If the generated form is conveyed as non-source under section 6, Corresponding Source must be provided through a permitted method. For an online distribution under section 6(d), provide clear directions next to the generated files for obtaining equivalent access to the matching source at no additional charge. Third-party hosting still leaves the distributor responsible for continued availability. For Unified-DNS, a conservative source set includes the exact five input files, applicable notices and licenses, the compiler source revision, configuration, custom rules and exclusions, and locked build dependencies and instructions. Assessment of any separately distributed asset remains a maintainer decision. [GPL-3.0 sections 1 and 4–6](https://www.gnu.org/licenses/gpl-3.0.html#section1)
 
-## Verified reconstruction of the current production snapshot
+## Historical reconstruction of the pre-preservation snapshot
 
-The live production commit `2e200e965591fc55a79faf43dc6fe42af2b3d447` records compiler revision `f97539a3655de11fa642a2601c423494b7872e6a`. Phase 8B also rebuilt it using this PR’s compiler checkout and the following immutable HaGeZi inputs. All five generated files matched the published files after removing only the generated `Last updated` line. The hashes describe the upstream bytes used in the Phase 8B reconstruction. Production did not record its original raw input digests, so this reconstruction verifies the generated result and leaves original input identity unproven.
+The pre-preservation production commit `2e200e965591fc55a79faf43dc6fe42af2b3d447` records compiler revision `f97539a3655de11fa642a2601c423494b7872e6a`. Phase 8B reconstructed its filtering output using the release candidate compiler and the following immutable HaGeZi inputs. All five generated files matched the published files after removing only the generated `Last updated` line. The hashes describe the upstream bytes used in the Phase 8B reconstruction. Production did not record its original raw input digests, so this reconstruction verifies the generated result and leaves original input identity unproven.
 
 | Profile | Immutable upstream input | SHA-256 of reconstructed input |
 | --- | --- | --- |
@@ -17,6 +17,10 @@ The live production commit `2e200e965591fc55a79faf43dc6fe42af2b3d447` records co
 | Pro | [pro.txt](https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/pro.txt) | `831284ab46319d85aa89b7917a19439ee2ec6724c8af1b2ed68a48880ba4aa57` |
 | Ultimate | [ultimate.txt](https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/ultimate.txt) | `791f41c7b66ef1bf0087dc61e18ba8e836efb787774ae18952a9121525f2db22` |
 | Security | [tif.txt](https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/tif.txt) | `c6f41a72c46eca862a06965cd4a3b3c052c917835019960a81b05e6b734cbbe3` |
+
+## Verified preservation-enabled production snapshot
+
+Production commit [`263d3a63897a9e5b5303c0d7e22b04bf6a9be7c8`](https://github.com/westridaz/Unified-DNS/tree/263d3a63897a9e5b5303c0d7e22b04bf6a9be7c8) is the first preservation-enabled publication. Verification confirmed public access to the matching archive and notices. All five input hashes, five immutable copies, nine archived configuration hashes, and the manifest checksum passed. Rebuilding from the public archived inputs reproduced all five lists apart from the generated build timestamp. [Source manifest](https://github.com/westridaz/Unified-DNS/blob/263d3a63897a9e5b5303c0d7e22b04bf6a9be7c8/sources/manifest.json)
 
 ## Automated preservation for new publications
 
@@ -37,4 +41,4 @@ Git stores identical content once and can delta-compress related inputs. An unch
 
 Historical production releases used mutable upstream URLs and retained upstream notices, generated checksums, and the Unified-DNS compiler commit. Those records do not establish original input identity. The tested reconstruction above remains separate from the new automatically recorded manifests.
 
-Prepare v1.0.0 as a source-only GitHub release. Attach generated blocklists only after verifying public access to the matching archive and notices. Confirm that the first preservation-enabled snapshot is publicly accessible before approving the tag.
+Prepare v1.0.0 as a source-only GitHub release. Attach generated blocklists only after verifying public access to the matching archive and notices.
