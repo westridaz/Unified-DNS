@@ -9,7 +9,7 @@ import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
 import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
-import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
+import { hashFile, preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
 
 export async function loadProductionPolicy(ids, root = repositoryRoot, profiles = {}) {
   const policy = JSON.parse(await readFile(new URL('config/production.json', root), 'utf8'));
@@ -117,9 +117,12 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       configuration = await loadConfiguration(buildRoot, { checkLocalFiles: false, licenseRoot: root });
       policy = await loadProductionPolicy(allIds, buildRoot, configuration.profileConfig.profiles);
     }
+    const standalone = ids.map((id) => configuration.profileConfig.profiles[id].kind).filter(Boolean);
+    const attributionDirectory = standalone.length ? join(snapshot, 'attribution') : undefined;
+    if (attributionDirectory) await mkdir(attributionDirectory);
     const { stats, downloads, usedExclusions } = await stageLists({
       root: buildRoot, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
-      production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource,
+      production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource, attributionDirectory,
     });
     const checksums = [];
     for (const id of ids) {
@@ -141,6 +144,12 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       schemaVersion: 1, updatedAt, compilationDurationMs: Math.round(performance.now() - started),
       policy, exclusionsSources: usedExclusions, ...stats,
     };
+    if (attributionDirectory) {
+      metadata.attributionSha256 = Object.fromEntries(await Promise.all(standalone.map(async (kind) => {
+        const name = `${kind}.txt`;
+        return [name, await hashFile(join(attributionDirectory, name))];
+      })));
+    }
     if (preservation) {
       metadata.sourceManifestSha256 = await preserveSources({
         root, directory: sourceArchive, configuration: archivedConfiguration, downloads,

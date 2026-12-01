@@ -13,15 +13,7 @@ import { enabledSourceIds } from './resolve-profile.js';
 import { publicFeedFetch } from './standalone.js';
 import { sourceSize } from './statistics.js';
 
-function attribution(entry, notices) {
-  return [
-    `! Source: ${entry.name} (${entry.source})`,
-    `! Attribution: ${entry.attribution}`,
-    `! Homepage: ${entry.homepage}`,
-    `! License: ${entry.license} (${entry.licenseUrl})`,
-    ...notices.map((line) => `! Upstream: ${line}`),
-  ].join('\n');
-}
+import { attributionReport, sourceAttribution, standaloneHeader } from './standalone-attribution.js';
 
 async function duplicateInputs(inputs) {
   const seen = new Set();
@@ -35,7 +27,7 @@ async function duplicateInputs(inputs) {
   return duplicates;
 }
 
-async function compileProfile(id, profile, inputs, exclusions, staged, production) {
+async function compileProfile(id, profile, inputs, exclusions, staged, production, attributionDirectory) {
   if (!inputs.length) throw new Error('No enabled sources');
   const compression = !profile.kind && inputs.every(({ entry, prepared }) => entry.type !== 'hosts' && !prepared.hasModifiers);
   const exceptions = new Set();
@@ -71,10 +63,17 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
   for (const line of exceptions) rules.push(line);
   if (production) rules.sort();
 
+  const compact = profile.kind && attributionDirectory;
+  if (compact) {
+    await pipeline(attributionReport(profile, inputs), createWriteStream(join(attributionDirectory, `${profile.kind}.txt`)));
+  }
+
   let blockingRules = 0;
   let exceptionRules = 0;
   await pipeline(async function* () {
-    if (production) {
+    if (compact) {
+      yield* standaloneHeader(profile, inputs, production, rules.length);
+    } else if (production) {
       yield [
         `! Title: ${profile.kind ? profile.name : `Unified-DNS ${profile.name}`}`,
         `! Description: ${profile.description}`,
@@ -92,9 +91,11 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
         if (line) yield `${line}\n`;
       }
     }
-    yield '! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.\n';
-    for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
-    yield '!\n';
+    if (!compact) {
+      yield '! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.\n';
+      for (const { entry, prepared } of inputs) yield `!\n${sourceAttribution(entry, prepared.notices)}\n`;
+      yield '!\n';
+    }
 
     let batch = '';
     for (const line of rules) {
@@ -117,7 +118,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
 
 export async function stageLists({
   root, configuration, ids, directory, outputDirectory, log, transport, production,
-  baseline, sourceRuleRatio, onSource,
+  baseline, sourceRuleRatio, onSource, attributionDirectory,
 }) {
   const { sources, profileConfig } = configuration;
   const { profiles, exclusionsSources } = profileConfig;
@@ -201,7 +202,7 @@ export async function stageLists({
       const filename = basename(profiles[id].output);
       const staged = join(outputDirectory, filename);
       const duplicateInputRules = production ? await duplicateInputs(inputs) : undefined;
-      stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusionCache.get(key), staged, production);
+      stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusionCache.get(key), staged, production, attributionDirectory);
       if (production) {
         Object.assign(stats.profiles[id], {
           filename, sourceIds, duplicateInputRules,

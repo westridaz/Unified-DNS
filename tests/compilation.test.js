@@ -851,6 +851,10 @@ test('standalone subscriptions migrate atomically and preserve approved external
   await publishRelease(directory, retry);
   const published = await tip();
   const metadata = await verifySnapshot(join(retry, 'lists'));
+  const detail = await git(remote, 'show', `${published}:attribution/blocklist.txt`);
+  assert(detail.includes(url));
+  await writeFile(join(retry, 'attribution/blocklist.txt'), 'tampered attribution');
+  await assert.rejects(verifySnapshot(join(retry, 'lists')), /Checksum mismatch for attribution\/blocklist.txt/);
   assert.equal(Object.keys(metadata.profiles).length, 7);
   assert.deepEqual(rules(await readFile(join(retry, 'lists/unified-light.txt'), 'utf8')), rules(firstRules));
   const manifest = JSON.parse(await git(remote, 'show', `${published}:sources/manifest.json`));
