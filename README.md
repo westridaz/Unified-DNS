@@ -1,32 +1,55 @@
 # Unified-DNS
 
-Unified-DNS is the foundation for compiling DNS blocklists for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome). It uses the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler) and keeps upstream sources, profile settings, and local rules in version control.
+Unified-DNS compiles DNS blocklists for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome). It uses the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler) and keeps upstream sources, profile settings, and local rules in version control.
 
 ## Profiles
 
-| Profile | Intended use | Upstream list |
-| --- | --- | --- |
-| Light | Conservative ad and tracker blocking | HaGeZi Multi Light |
-| Normal | Balanced filtering for everyday use | HaGeZi Multi Normal |
-| Pro | Extended privacy and telemetry protection | HaGeZi Multi Pro |
-| Ultimate | The most aggressive general-purpose filtering | HaGeZi Multi Ultimate |
-| Security | Malware, phishing, and malicious-domain filtering | HaGeZi Threat Intelligence Feeds |
+| Profile | Intended use | Upstream list | Generated file |
+| --- | --- | --- | --- |
+| Light | Conservative ad and tracker blocking | HaGeZi Multi Light | `lists/unified-light.txt` |
+| Normal | Balanced filtering for everyday use | HaGeZi Multi Normal | `lists/unified-normal.txt` |
+| Pro | Extended privacy and telemetry protection | HaGeZi Multi Pro | `lists/unified-pro.txt` |
+| Ultimate | The most aggressive general-purpose filtering | HaGeZi Multi Ultimate | `lists/unified-ultimate.txt` |
+| Security | Malware, phishing, and malicious-domain filtering | HaGeZi Threat Intelligence Feeds | `lists/unified-security.txt` |
 
 Each profile references one HaGeZi DNS feed in the [source registry](config/sources.json). The registry records source format, purpose, license, and attribution. All five profiles also reference the same local blacklist, whitelist, and compilation exclusions. See the [upstream source review](docs/upstream-sources.md) for all ten candidates, availability checks, measured overlap, and redistribution terms.
 
 Set a registry entry's `enabled` field to `false` to omit that source from every profile that references it. Set it back to `true` to restore it. Source IDs remain in the profile definitions, and exclusions apply independently of source toggles. Run `npm run validate` to see the enabled source count for each profile.
 
-## Development
+## Compile lists
 
-Use Node.js 24 LTS and npm. From the repository root, run:
+Use Node.js 24 LTS and npm. Run these commands from the repository root.
 
 ```sh
 npm ci --cache .npm --ignore-scripts --no-audit --no-fund
+npm run compile
+npm run compile -- --profile light
+npm run compile -- --profile normal
+npm run compile -- --profile pro
+npm run compile -- --profile ultimate
+npm run compile -- --profile security
+```
+
+The default command compiles all five profiles. A profile selection updates only its own output. Compilation needs HTTPS access to enabled upstream feeds referenced by the selected profiles. For a network that requires a proxy, configure `HTTPS_PROXY` and `NO_PROXY` as appropriate. On Node.js 24 versions without the programmatic proxy API, enable environment proxy support at startup with `NODE_USE_ENV_PROXY=1` where available.
+
+The compiler processes upstream downloads sequentially, with a 45-second timeout per attempt including the response body and up to three attempts for transient failures. The same URL is downloaded once per build apart from retries. Each enabled upstream must return a non-empty UTF-8 list with usable DNS rules. A malformed input row fails the build. Hostlist Compiler validation can reject individual syntactically recognized upstream rules, and the source totals show how many passed. Invalid custom rules fail the build.
+
+Add blocking rules to `custom/blacklist.txt` and AdGuard exceptions to `custom/whitelist.txt`. Bare domains become exact-match AdGuard rules. Hosts inputs retain their address and exact hostname, and multi-host rows are split. Compile-time exclusions use the Hostlist Compiler's wildcard syntax and match normalized rule text. The custom whitelist survives matching exclusions. The compiler deduplicates all profiles and compresses redundant parent and child Adblock rules for profiles without hosts inputs or DNS modifiers. These formats can depend on exact matching or individual rules, so those profiles use deduplication alone.
+
+The output keeps upstream source URLs, license links, and notices in comments, along with a compilation timestamp. Rule order is deterministic for unchanged input and configuration. Logs report source bytes, validation counts, and download attempts, plus each profile's output bytes, non-exception rules, and exceptions.
+
+All selected profiles are staged and validated before replacement begins. Each file is replaced atomically, and a publication error triggers rollback. A build lock prevents overlapping compiler runs. Abrupt termination or machine failure during replacement can leave a mix of complete old and new files and leave staging files or the lock behind. If the lock remains after an interruption, confirm that no build is active and inspect the `lists/.compile-*` staging directory for `previous-*.txt` backups before clearing `lists/.compile-lock` and rerunning compilation. Hostlist Compiler holds the current profile's rules in memory, so Security typically needs more memory than the smaller profiles.
+
+Generated lists are Git-ignored. To redistribute the lists, follow the upstream licensing and corresponding-source requirements in the [upstream source review](docs/upstream-sources.md#attribution-and-redistribution).
+
+## Development checks
+
+```sh
 npm run validate
 npm test
 ```
 
-Validation checks registry metadata, profile references, input file paths, and output paths. The offline tests cover source toggles and profile resolution, plus compiler deduplication, exceptions, and exclusions. GitHub Actions runs the same checks.
+Validation checks registry metadata, profile references, input file paths, and output paths. The offline tests exercise the compiler with local multi-source fixtures and cover download failures, exclusions, custom rules, attribution, and output rollback. GitHub Actions runs the same checks.
 
 ## Project layout
 
@@ -41,8 +64,6 @@ Validation checks registry metadata, profile references, input file paths, and o
 | `tests/` | Offline compiler verification |
 | `lists/` | Git-ignored output directory for generated profiles |
 | `.github/workflows/` | Continuous integration |
-
-Profile compilation and publication to an AdGuard Home subscription URL are future work.
 
 ## License
 

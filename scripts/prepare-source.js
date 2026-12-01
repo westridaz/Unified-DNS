@@ -1,0 +1,85 @@
+import { createReadStream, createWriteStream } from 'node:fs';
+import { rm, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import compile from '@adguard/hostlist-compiler';
+import { isComment, normalizeRule, textLines } from './filter-format.js';
+
+async function localInput(path, root) {
+  const raw = new URL(path, root);
+  const info = await stat(raw);
+  if (!info.isFile()) throw new Error('Local source must be a regular file');
+  return { raw, bytes: info.size, attempts: 0 };
+}
+
+export async function prepareSource(entry, root, directory, index, download) {
+  const remote = entry.source.startsWith('https://');
+  const normalized = join(directory, `normalized-${index}.txt`);
+  const filename = join(directory, `source-${index}.txt`);
+  const { raw, ...transfer } = remote ? await download(entry.source) : await localInput(entry.source, root);
+  const notices = [];
+  let noticeBytes = 0;
+  let lineNumber = 0;
+  let inputRules = 0;
+
+  await pipeline(createReadStream(raw), async function* (chunks) {
+    for await (const line of textLines(chunks)) {
+      lineNumber += 1;
+      if (!line) continue;
+      if (isComment(line)) {
+        if (remote) {
+          noticeBytes += Buffer.byteLength(line) + 1;
+          if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
+          notices.push(line);
+        }
+        continue;
+      }
+
+      try {
+        for (const rule of normalizeRule(line, entry.type)) {
+          inputRules += 1;
+          yield `${rule}\n`;
+        }
+      } catch (error) {
+        throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+      }
+    }
+  }, createWriteStream(normalized));
+  if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
+
+  const validated = inputRules ? await compile({
+    name: entry.name,
+    sources: [{ source: normalized, type: entry.type, transformations: ['Validate'] }],
+  }) : [];
+
+  let validRules = 0;
+  let hasModifiers = false;
+  await pipeline(async function* () {
+    for (const line of validated) {
+      if (!line || isComment(line)) continue;
+      validRules += 1;
+      hasModifiers ||= line.includes('$');
+      yield `${line}\n`;
+    }
+  }, createWriteStream(filename));
+
+  if ((remote && validRules === 0) || (!remote && validRules !== inputRules)) {
+    throw new Error(`Hostlist Compiler accepted ${validRules} of ${inputRules} rules`);
+  }
+  await rm(normalized);
+  return { filename, notices, inputRules, validRules, hasModifiers, ...transfer };
+}
+
+export async function prepareExclusions(paths, root, directory) {
+  const files = [];
+  for (const path of new Set(paths)) {
+    const filename = join(directory, `exclusions-${files.length}.txt`);
+    await pipeline(createReadStream(new URL(path, root)), async function* (chunks) {
+      for await (const line of textLines(chunks)) {
+        if (line && !isComment(line)) yield `${line}\n`;
+      }
+    }, createWriteStream(filename));
+    files.push(filename);
+  }
+  return files;
+}
