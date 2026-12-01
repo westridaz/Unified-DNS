@@ -9,6 +9,12 @@ Both subscriptions are for AdGuard Home and run independently of provider feeds.
 
 The URLs become available after the first expanded production publication. **Input files, archived feeds, and published rules are public.** Keep internal hostnames, private URLs, tokens, and credentials out of them.
 
+## Source attribution
+
+The published headers link to [Blocklist attribution](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/blocklist.txt) and [Allowlist attribution](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/allowlist.txt). These files list sources, licenses, and upstream comments in their original language. Required notices and unclassified comments remain in the lists. The matching source archive retains exact upstream bytes.
+
+Production verifies each attribution file against its SHA-256 digest in `lists/metadata.json`, which is itself covered by `lists/checksums.sha256`. It publishes attribution with the lists, historical statistics, and source archive in the same commit.
+
 ## Syntax
 
 Use one domain or native AdGuard Home DNS rule per line. Blank lines and comments are accepted. A plain domain becomes an exact-host block such as `|example.com^` or an exact-host exception such as `@@|example.com^`. Use native `||example.com^` or `@@||example.com^` when subdomains should match too. Use exceptions only in Allowlist and blocking rules only in Blocklist. Supported native DNS patterns include regex and wildcard rules accepted by Hostlist Compiler. Scoped DNS modifiers `client`, `ctag`, `dnstype`, and `denyallow`, plus `important`, are supported. Rule-disabling and response-rewriting modifiers are rejected.
