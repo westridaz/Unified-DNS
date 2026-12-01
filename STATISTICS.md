@@ -1,8 +1,8 @@
 ### Production statistics
 
-Last successful publication (timestamp recorded before push): 2026-12-01T22:30:30.488Z
+Last successful publication (timestamp recorded before push): 2026-12-01T22:41:31.016Z
 
-Build duration: 30499 ms
+Build duration: 35194 ms
 
 | Profile | Blocking | Exceptions | Rejected inputs | Exact duplicate inputs | Bytes | Rule change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -11,25 +11,25 @@ Build duration: 30499 ms
 | pro | 225121 | 0 | 0 | 0 | 5238882 | 0 |
 | ultimate | 275346 | 0 | 1 | 0 | 6433205 | 0 |
 | security | 850174 | 0 | 5 | 0 | 17822067 | 0 |
-| oisd-big | 212137 | 0 | 0 | 0 | 4779545 | — |
-| oisd-small | 63466 | 0 | 0 | 0 | 1440942 | — |
-| oisd-nsfw | 438987 | 0 | 4 | 0 | 8975814 | — |
-| oisd-nsfw-small | 16466 | 0 | 4 | 0 | 286983 | — |
+| oisd-big | 212137 | 0 | 0 | 0 | 4779545 | 0 |
+| oisd-small | 63466 | 0 | 0 | 0 | 1440942 | 0 |
+| oisd-nsfw | 439057 | 0 | 4 | 0 | 8977163 | 70 |
+| oisd-nsfw-small | 16467 | 0 | 4 | 0 | 286998 | 1 |
 | blocklist | 0 | 0 | 0 | 0 | 634 | 0 |
 | allowlist | 0 | 0 | 0 | 0 | 634 | 0 |
 
 | Source | Availability | Attempts | Download ms | Valid inputs | Rejected inputs | Size check |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| hagezi-light | downloaded | 1 | 224 | 80882 | 0 | normal |
+| hagezi-light | downloaded | 1 | 963 | 80882 | 0 | normal |
 | custom-blacklist | local | 0 | — | 0 | 0 | local |
 | custom-whitelist | local | 0 | — | 0 | 0 | local |
-| hagezi-normal | downloaded | 1 | 42 | 180155 | 0 | normal |
-| hagezi-pro | downloaded | 1 | 35 | 225121 | 0 | normal |
-| hagezi-ultimate | downloaded | 1 | 468 | 275346 | 1 | normal |
-| hagezi-threat-intelligence | downloaded | 1 | 119 | 850174 | 5 | normal |
-| oisd-big | downloaded | 1 | 1392 | 212137 | 0 | no baseline |
-| oisd-small | downloaded | 1 | 1254 | 63466 | 0 | no baseline |
-| oisd-nsfw | downloaded | 1 | 1508 | 439367 | 4 | no baseline |
-| oisd-nsfw-small | downloaded | 1 | 693 | 16466 | 4 | no baseline |
+| hagezi-normal | downloaded | 1 | 1256 | 180155 | 0 | normal |
+| hagezi-pro | downloaded | 1 | 647 | 225121 | 0 | normal |
+| hagezi-ultimate | downloaded | 1 | 619 | 275346 | 1 | normal |
+| hagezi-threat-intelligence | downloaded | 1 | 90 | 850174 | 5 | normal |
+| oisd-big | downloaded | 1 | 2174 | 212137 | 0 | normal |
+| oisd-small | downloaded | 1 | 1491 | 63466 | 0 | normal |
+| oisd-nsfw | downloaded | 1 | 2306 | 439437 | 4 | normal |
+| oisd-nsfw-small | downloaded | 1 | 976 | 16467 | 4 | normal |
 | blocklist | local | 0 | — | 0 | 0 | local |
 | allowlist | local | 0 | — | 0 | 0 | local |

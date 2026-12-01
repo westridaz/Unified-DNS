@@ -2,8 +2,8 @@
 ! Description: Adult-content filtering limited by OISD to names in the Tranco top million.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-01T22:29:51.503Z
-! Rule count: 16466
+! Last updated: 2026-12-01T22:40:46.196Z
+! Rule count: 16467
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612012143
+! Upstream: ! Version: 202612012239
 ! Upstream: ! Title: oisd nsfw_small
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 16470
-! Upstream: ! Last modified: 2026-12-01T21:43:03+0000
+! Upstream: ! Entries: 16471
+! Upstream: ! Last modified: 2026-12-01T22:39:39+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -6563,6 +6563,7 @@
 ||ijavtorrent.com^
 ||ijjjxsw.com^
 ||ikisoda.com^
+||ikiss88.com^
 ||iknowthatgirl.com^
 ||ikugay.com^
 ||ikuhentai.net^
