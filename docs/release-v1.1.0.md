@@ -3,7 +3,8 @@
 Unified-DNS now provides eleven independent AdGuard Home subscriptions. The five existing HaGeZi URLs are preserved. OISD Big and Small offer alternative general-purpose lists. OISD NSFW and NSFW Small provide separate adult-content filtering.
 
 - Subscribe to Blocklist under DNS blocklists and to Allowlist under DNS allowlists. Blocklist includes the approved Politie DNS feed. Both standalone lists have compact English headers and links to original-language attribution and notices.
-- Use the website to browse subscriptions by provider or list type and inspect checksummed publication history and UTC charts.
+- Use the website to browse subscriptions by provider or list type and inspect checksummed publication history. The 24-hour and 7-day views show each publication by default. Longer ranges default to the last publication of each UTC day. Use the aggregation selector to switch views and compare profiles with labeled axes, legends, and keyboard, pointer, or touch inspection.
+- The charts cover rules, rule-count changes, build time, peak memory, list sizes, and source archive size. Zero values remain visible, and missing measurements leave gaps. Chromium desktop and mobile checks used all nine verified production publications. See the [readiness report](v1.1.0-readiness.md#website) for verification and the remaining release gate.
 - Production publishes lists, matching source archives, attribution, statistics, and history together. Unchanged builds keep the previous publication. Identical archived inputs produce the same filtering rules.
 - Compilation batches file processing. Archived-input benchmarks measured a speed improvement with variable peak memory. See the [benchmark details](compilation-performance.md).
 
