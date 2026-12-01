@@ -1,5 +1,7 @@
 # Unified-DNS
 
+[![Publish production blocklists](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml/badge.svg?branch=main)](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml)
+
 Unified-DNS compiles DNS blocklists for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome). It uses the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler) and keeps upstream sources, profile settings, and local rules in version control.
 
 ## Profiles
@@ -44,7 +46,7 @@ Generated lists are Git-ignored. To redistribute the lists, follow the upstream 
 
 ## Production builds
 
-Run `npm run build:production` to compile and validate all five profiles. The current snapshot is available under `production/lists/`, with a SHA-256 manifest and JSON metadata. See the [production guide](docs/production.md) for the planned subscription URLs, rule-count policy, and rollback procedure.
+Run `npm run build:production` to compile and validate all five profiles. The current snapshot is available under `production/lists/`, with a SHA-256 manifest and JSON metadata. See the [production guide](docs/production.md) for the publication schedule, manual runs, subscription URLs, and rollback procedure.
 
 ## Development checks
 
