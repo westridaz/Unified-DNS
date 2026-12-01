@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Choose a Unified-DNS blocklist for AdGuard Home and explore published production statistics and upstream sources.">
+  <title>Unified-DNS · DNS blocklists for AdGuard Home</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="shell header-layout">
+      <a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="34" height="34"> Unified-DNS</a>
+      <nav aria-label="Main navigation">
+        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#sources">Sources</a><a href="#install">Install</a><a href="#documentation">Docs</a>
+      </nav>
+      <button id="theme" class="button quiet" type="button" hidden>Switch theme</button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">Unified protection.<br><span>Simplified DNS.</span></h1>
+        <p>Five open-source DNS filtering profiles for AdGuard Home, compiled from HaGeZi feeds and shared custom rules.</p>
+        <div class="actions">
+          <a class="button primary" href="#profiles">Browse profiles</a>
+          <a class="button" href="https://github.com/westridaz/Unified-DNS">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <img class="mark-dark" src="./assets/logo-dark.svg" alt="" width="128" height="128">
+        <img class="mark-light" src="./assets/logo-light.svg" alt="" width="128" height="128">
+      </div>
+      <dl class="release-strip">
+        <div><dt>Production status</dt><dd id="release-state" role="status">Release data pending</dd></div>
+        <div><dt>Last successful publication</dt><dd id="published">Unavailable</dd></div>
+        <div><dt>Scheduled build interval</dt><dd>Every 6 hours</dd></div>
+        <div><dt>Workflow history</dt><dd><a href="https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml">View production runs</a></dd></div>
+      </dl>
+    </section>
+
+    <noscript><p class="shell notice">Enable JavaScript to load release data and copy subscriptions, or <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">get subscription links on GitHub</a>.</p></noscript>
+
+    <section class="shell section" id="profiles" aria-labelledby="profiles-title">
+      <div class="section-heading">
+        <h2 id="profiles-title">Filtering profiles</h2>
+        <p>Start with one general-purpose profile, or choose Security for threat-focused filtering.</p>
+      </div>
+      <p id="config-error" class="notice" hidden>Profile configuration could not be loaded. <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">Get the subscription URLs on GitHub</a>.</p>
+      <div id="profile-cards" class="card-grid"></div>
+      <p id="clipboard-status" class="visually-hidden" role="status"></p>
+    </section>
+
+    <section class="shell section" id="statistics" aria-labelledby="stats-title">
+      <div class="section-heading">
+        <h2 id="stats-title">Live statistics</h2>
+        <p>Data from the last successful publication.</p>
+      </div>
+      <div class="panel notice" id="stats-status" role="status">Waiting for published statistics.</div>
+      <div id="stats-content" hidden>
+        <div class="stats-grid">
+          <div class="panel"><h3>Blocking rules by profile</h3><ul id="chart" class="chart"></ul></div>
+          <div class="panel"><h3>Build details</h3><dl id="build-details" class="details"></dl></div>
+        </div>
+        <div class="panel report">
+          <h3>Profile metrics</h3>
+          <p>Duplicates are excess identical inputs counted before exclusions and compression. The publisher does not measure transformation-specific removals.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Profile metrics table">
+            <table><thead><tr><th scope="col">Profile</th><th scope="col">Total rules</th><th scope="col">Rejected inputs</th><th scope="col">Exact duplicate inputs</th><th scope="col">Total rule change</th></tr></thead><tbody id="metrics"></tbody></table>
+          </div>
+        </div>
+        <div class="panel report">
+          <h3>Source downloads at publication</h3>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Source download results table">
+            <table><thead><tr><th scope="col">Source</th><th scope="col">Result</th><th scope="col">Attempts</th><th scope="col">Download time</th></tr></thead><tbody id="downloads"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <p class="report-links"><a href="https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md">Published report</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json">Statistics JSON</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/metadata.json">Build metadata</a></p>
+    </section>
+
+    <section class="shell section" id="sources" aria-labelledby="sources-title">
+      <div class="section-heading"><h2 id="sources-title">Source transparency</h2><p>Enabled upstream feeds and their profile assignments from the project configuration.</p></div>
+      <p id="source-error" class="notice" hidden>Source configuration could not be loaded. <a href="https://github.com/westridaz/Unified-DNS/blob/main/config/sources.json">View the source registry on GitHub</a>.</p>
+      <div class="panel table-wrap" tabindex="0" role="region" aria-label="Enabled upstream sources table">
+        <table><thead><tr><th scope="col">Upstream project</th><th scope="col">Attribution</th><th scope="col">Category</th><th scope="col">Profiles</th><th scope="col">License</th></tr></thead><tbody id="source-list"></tbody></table>
+      </div>
+    </section>
+
+    <section class="shell section" id="install" aria-labelledby="install-title">
+      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Choose a profile and add its subscription URL.</p></div>
+      <div class="install-grid">
+        <div class="panel">
+          <h3>Choose a profile</h3>
+          <p>Start with <strong>Normal</strong> for everyday filtering or <strong>Light</strong> for a conservative setup. Try <strong>Pro</strong> or <strong>Ultimate</strong> if you want stricter general-purpose filtering.</p>
+          <p>Enable <strong>Security</strong> when you want a dedicated feed for malicious domains. It has a different scope and can overlap with the general-purpose lists.</p>
+        </div>
+        <div class="panel">
+          <h3>Add a custom list</h3>
+          <ol>
+            <li>Open <strong>Filters → DNS blocklists</strong> in AdGuard Home.</li>
+            <li>Choose <strong>Add blocklist → Add a custom list</strong>.</li>
+            <li>Enter a name, paste the subscription URL, and save.</li>
+            <li>Confirm the list is enabled and check the <strong>Query Log</strong> to verify filtering for your devices.</li>
+          </ol>
+          <a href="#profiles">Copy a subscription URL</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="documentation" aria-labelledby="docs-title">
+      <div class="section-heading"><h2 id="docs-title">Documentation</h2></div>
+      <ul class="doc-links">
+        <li><a href="https://github.com/westridaz/Unified-DNS#readme">README</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/production.md">Production documentation</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/source-analysis.md">Source analysis</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/CONTRIBUTING.md">Contribution guidelines</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/SECURITY.md">Security policy</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/blob/main/SUPPORT.md">Support</a></li>
+        <li><a href="https://github.com/westridaz/Unified-DNS/issues">GitHub issues</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer><div class="shell footer-layout"><a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="28" height="28"> Unified-DNS</a><a href="./LICENSE">GNU GPL-3.0</a></div></footer>
+</body>
+</html>
