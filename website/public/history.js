@@ -1,72 +1,35 @@
+import { renderHistoryChart } from './history-chart.js';
+
 const dayMs = 86_400_000;
-const dateFormat = new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', dateStyle: 'medium' });
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' });
 const numbers = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero', maximumFractionDigits: 2 });
 const bigBytes = (value) => value < 1024 ? `${numbers.format(value)} B`
   : value < 1048576 ? `${numbers.format(value / 1024)} KiB` : `${numbers.format(value / 1048576)} MiB`;
+const axisBytes = (value) => `${value < 0 ? '−' : ''}${bigBytes(Math.abs(value))}`;
+const exactBytes = (value) => value < 1024 ? bigBytes(value) : `${bigBytes(value)} (${numbers.format(value)} B)`;
+const exactSeconds = (value) => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 3 })} s`;
 const seconds = (value) => `${numbers.format(value / 1000)} s`;
 const valueOf = (value, format = numbers.format) => Number.isFinite(value) ? format(value) : '—';
 const providers = { hagezi: 'HaGeZi', oisd: 'OISD', blocklist: 'Blocklist', allowlist: 'Allowlist' };
 const metrics = {
   rules: { label: 'Rules', get: (_record, p) => p ? p.blockingRules + p.exceptionRules : null, format: numbers.format },
   change: { label: 'Rule-count change', get: (_record, p) => p?.ruleChange, format: signed.format },
-  bytes: { label: 'Generated file size', get: (_record, p) => p?.bytes, format: bigBytes },
-  build: { label: 'Build duration', get: (record) => record.compilationDurationMs, format: seconds },
-  memory: { label: 'Peak build memory', get: (record) => record.peakMemoryBytes, format: bigBytes },
-  archive: { label: 'Source archive size', get: (record) => record.archiveBytes, format: bigBytes },
+  bytes: { label: 'Generated file size', get: (_record, p) => p?.bytes, format: exactBytes, axis: axisBytes, axisUnit: ' B' },
+  build: { label: 'Build duration', global: true, get: (record) => record.compilationDurationMs, format: exactSeconds, axis: seconds, axisUnit: ' ms' },
+  memory: { label: 'Peak build memory', global: true, get: (record) => record.peakMemoryBytes, format: exactBytes, axis: axisBytes, axisUnit: ' B' },
+  archive: { label: 'Source archive size', global: true, get: (record) => record.archiveBytes, format: exactBytes, axis: axisBytes, axisUnit: ' B' },
 };
 const byId = (id) => document.getElementById(id);
-const svg = (name, attributes = {}) => {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  return node;
-};
-
 export function dailyPublications(records) {
   return [...new Map(records.map((record) => [record.publishedAt.slice(0, 10), record])).values()];
 }
 
-function chart(records, id, metric) {
-  const holder = byId('history-chart');
-  const status = byId('history-chart-status');
-  const points = dailyPublications(records).map((record) => ({
-    time: Date.parse(record.publishedAt), value: metric.get(record, record.profiles[id]),
-  }));
-  const measured = points.filter(({ value }) => Number.isFinite(value));
-  holder.replaceChildren();
-  if (!measured.length) {
-    status.textContent = 'No measurements for this metric in the selected range.';
-    return;
-  }
-  const min = Math.min(0, ...measured.map(({ value }) => value));
-  const max = Math.max(0, ...measured.map(({ value }) => value));
-  const start = points[0].time;
-  const end = points.at(-1).time;
-  const x = (time) => end === start ? 320 : 12 + 616 * (time - start) / (end - start);
-  const y = (value) => 151 - 139 * (value - min) / (max - min || 1);
-  const figure = svg('svg', { viewBox: '0 0 640 164', role: 'img', 'aria-label': `${metric.label} by UTC publication day. Data also appears in the table.` });
-  figure.append(svg('line', { x1: 12, x2: 628, y1: y(0), y2: y(0), class: 'history-axis' }));
-  let path = '';
-  let previous = false;
-  for (const { time, value } of points) {
-    if (!Number.isFinite(value)) {
-      previous = false;
-      continue;
-    }
-    path += `${previous ? 'L' : 'M'}${x(time)},${y(value)} `;
-    previous = true;
-  }
-  figure.append(svg('path', { d: path, class: 'history-line' }));
-  for (const { time, value } of measured) {
-    const dot = svg('circle', { cx: x(time), cy: y(value), r: 4, class: 'history-dot' });
-    const title = svg('title');
-    title.textContent = `${dateFormat.format(time)} · ${metric.format(value)}`;
-    dot.append(title);
-    figure.append(dot);
-  }
-  holder.append(figure);
-  status.textContent = `${metric.label} · ${measured.length} UTC day${measured.length === 1 ? '' : 's'} · Latest: ${metric.format(measured.at(-1).value)} on ${dateFormat.format(measured.at(-1).time)} UTC.`;
+export function publicationsInRange(records, days, now = Date.now()) {
+  return records.filter(({ publishedAt }) => {
+    const time = Date.parse(publishedAt);
+    return time >= now - days * dayMs && time <= now;
+  });
 }
 
 function table(records, profileId, repository, limit) {
@@ -114,23 +77,42 @@ function bindHistory(records, configProfiles, repository) {
     if (id) provider.add(new Option(providers[id] ?? id, id));
   }
 
+  const aggregation = byId('history-aggregation');
+  const compare = byId('history-compare');
+  const comparisons = byId('history-comparisons');
+  const selected = new Set();
+  const label = (id) => names.get(id)?.name ?? id;
   let limit = 20;
+  let disposeChart = () => {};
   const selectProfiles = () => {
     const before = profile.value;
     profile.replaceChildren(...[...available].filter(([, id]) =>
-      provider.value === 'all' || provider.value === id).map(([id]) => new Option(names.get(id)?.name ?? id, id)));
+      provider.value === 'all' || provider.value === id).map(([id]) => new Option(label(id), id)));
     if ([...profile.options].some((option) => option.value === before)) profile.value = before;
   };
+  const comparisonOptions = () => {
+    comparisons.replaceChildren(...[...profile.options].filter((option) => option.value !== profile.value).map((option) => {
+      const item = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.value = option.value;
+      check.checked = selected.has(option.value);
+      item.append(check, option.text);
+      return item;
+    }));
+  };
   const render = () => {
-    const today = Date.parse(new Date().toISOString().slice(0, 10));
-    const first = today - (Number(range.value) - 1) * dayMs;
-    const recordsInRange = records.filter((record) => {
-      const time = Date.parse(record.publishedAt);
-      return time >= first && time < today + dayMs;
-    });
-    chart(recordsInRange, profile.value, metrics[metric.value]);
-    table(recordsInRange, profile.value, repository, limit);
-    more.hidden = recordsInRange.length <= limit;
+    const subset = publicationsInRange(records, Number(range.value));
+    const daily = aggregation.value === 'daily';
+    const currentMetric = metrics[metric.value];
+    const profileIds = [profile.value, ...[...comparisons.querySelectorAll('input:checked')].map((check) => check.value)];
+    compare.hidden = currentMetric.global || profile.options.length < 2;
+    const series = currentMetric.global ? [{ name: currentMetric.label }]
+      : profileIds.map((id) => ({ id, name: label(id) }));
+    disposeChart();
+    disposeChart = renderHistoryChart(daily ? dailyPublications(subset) : subset, series, currentMetric, daily);
+    table(subset, profile.value, repository, limit);
+    more.hidden = subset.length <= limit;
   };
   const reset = () => {
     limit = 20;
@@ -138,15 +120,30 @@ function bindHistory(records, configProfiles, repository) {
   };
   provider.addEventListener('change', () => {
     selectProfiles();
+    comparisonOptions();
     reset();
   });
-  for (const control of [profile, range, metric]) control.addEventListener('change', reset);
+  profile.addEventListener('change', () => {
+    comparisonOptions();
+    reset();
+  });
+  range.addEventListener('change', () => {
+    aggregation.value = Number(range.value) <= 7 ? 'publication' : 'daily';
+    reset();
+  });
+  comparisons.addEventListener('change', ({ target }) => {
+    if (target.checked) selected.add(target.value);
+    else selected.delete(target.value);
+    render();
+  });
+  for (const control of [aggregation, metric]) control.addEventListener('change', reset);
   more.addEventListener('click', () => {
     limit += 20;
     render();
     if (more.hidden) byId('history-rows').closest('[tabindex]').focus();
   });
   selectProfiles();
+  comparisonOptions();
   render();
 }
 

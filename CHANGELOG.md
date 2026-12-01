@@ -6,6 +6,7 @@
 - Add independent AdGuard Home Blocklist and Allowlist subscriptions and retain existing provider custom rules. Include the approved Politie DNS feed in Blocklist.
 - Publish compact standalone headers with source counts and links to checksummed attribution files that retain original-language notices.
 - Publish checksummed history and add website provider filters, UTC charts, and publication tables for rule counts, list sizes, and build performance.
+- Show every publication in the 24-hour and 7-day chart views. Add daily aggregation, labeled axes, profile comparison, and keyboard, pointer, and touch inspection. Keep zero, missing, and unchanged values distinct.
 - Batch compilation I/O, add filtering regression coverage, and provide a standalone feed configuration proposal command that requires explicit redistribution confirmation.
 - Keep the accessible names of copy and download controls aligned with their visible status text.
 

@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { appendPublication, publicationRecord, readHistory, validateHistory, writeHistory } from '../scripts/history.js';
-import { dailyPublications } from '../website/public/history.js';
+import { axisTicks } from '../website/public/history-chart.js';
+import { dailyPublications, publicationsInRange } from '../website/public/history.js';
 
 const sourceCommit = 'a'.repeat(40);
 const providers = ['light', 'normal', 'pro', 'ultimate', 'security'];
@@ -78,4 +79,23 @@ test('checksums history and binds it to the published statistics report', async 
   await assert.rejects(readHistory(release), /checksum mismatch/);
   await rm(join(release, 'history'), { recursive: true });
   await assert.rejects(readHistory(release), /Missing production history directory/);
+});
+
+test('rolling ranges include separate same-day publications and exclude future records', () => {
+  const records = ['2026-12-01T22:59:59Z', '2026-12-01T23:00:00Z', '2026-12-02T03:00:00Z',
+    '2026-12-02T07:00:00Z', '2026-12-03T00:00:00Z'].map((publishedAt) => ({ publishedAt }));
+  const now = Date.parse('2026-12-02T23:00:00Z');
+  assert.deepEqual(publicationsInRange(records, 1, now), records.slice(1, 4));
+  assert.deepEqual(publicationsInRange(records, 7, now), records.slice(0, 4));
+  assert.deepEqual(dailyPublications(publicationsInRange(records, 7, now)), [records[1], records[3]]);
+});
+
+test('history grid keeps a nonzero plotting span for flat and zero values', () => {
+  for (const measurement of [0, 163, 850174]) {
+    const ticks = axisTicks(measurement, measurement);
+    assert(ticks[0] < measurement && ticks.at(-1) > measurement);
+  }
+  const changes = axisTicks(-250, 163);
+  assert(changes[0] <= -250 && changes.at(-1) >= 163);
+  assert(changes.includes(0));
 });
