@@ -1,7 +1,7 @@
 # v1.0.0 release checklist
 
-- [ ] Review the [readiness report](v1.0.0-readiness.md) and record the disposition of the high and moderate dependency advisories. Re-run the audit on the final lockfile.
-- [ ] Confirm the corresponding-source and notice obligations for any blocklist assets distributed with the release. The source tag and ongoing subscription branch serve different purposes.
+- [ ] Review the [readiness report](v1.0.0-readiness.md) and re-run `npm audit --json` on the final lockfile, and review any new findings.
+- [ ] Record the corresponding-source and notice decision for production. Confirm the archive or verified immutable references before distributing generated blocklist assets with the release. See [source preservation](source-preservation.md).
 - [ ] Verify the GitHub Pages URL in a browser with access to the site, including live data and the accessibility fix after deployment.
 - [ ] Review and merge the release preparation PR. Confirm the final `main` SHA and wait for its required checks.
 - [ ] Confirm `package.json` and `package-lock.json` both specify `1.0.0`, and finalize the date in [CHANGELOG.md](../CHANGELOG.md).

@@ -13,7 +13,7 @@ Unified-DNS v1.0.0 is the first planned stable source release. It packages five 
 
 - Aggressive profiles can block legitimate services. See the [troubleshooting guide](../README.md#troubleshooting).
 - Published statistics describe the last successful publication. An unchanged build retains its previous timestamp, and the site may show statistics as unavailable if the reports cannot be fetched or disagree.
-- The current Hostlist Compiler dependency tree has open npm audit findings. The [readiness report](v1.0.0-readiness.md#security-and-reliability) records their severity and the remaining release decisions.
+- The original npm advisories were cleared in the release candidate. See the [dependency security review](v1.0.0-security-review.md) and [readiness report](v1.0.0-readiness.md) for verification scope and remaining release decisions.
 - The release review verified AdGuard Home v1.0.0 in an isolated Linux instance. Other client versions and platforms were outside that test.
 
 Use the [release checklist](release-checklist.md) before tagging or publishing.
