@@ -22,7 +22,7 @@ jobs:
           import { publicFeedFetch } from './scripts/standalone.js';
           const url = 'https://politie-dns.fournine.nl/politie-adguard.txt';
           const response = await publicFeedFetch(url, { signal: AbortSignal.timeout(20000) });
-          console.log('HTTP status:', response.status, 'Content-Type:', response.headers.get('content-type'));
+          console.log('::notice title=Public HTTPS::HTTP ' + response.status);
           assert.equal(response.status, 200);
           const reader = response.body.getReader();
           const first = await reader.read();
@@ -30,7 +30,7 @@ jobs:
           const lines = new TextDecoder().decode(first.value).split('\n').slice(0, 40);
           for (const line of lines) {
             if (/^[!#]\s*(title|licen[cs]e|copyright|attribution|homepage|author)\s*:/i.test(line)) {
-              console.log('Feed notice:', JSON.stringify(line.slice(0, 300)));
+              console.log('::notice title=Feed notice::' + line.slice(0, 300).replaceAll('%', '%25').replaceAll('\r', '%0D'));
             }
           }
           await reader.cancel();
@@ -44,4 +44,4 @@ jobs:
           npm ci --cache .npm --ignore-scripts --no-audit --no-fund
           npm run validate
           npm run compile -- --profile blocklist
-          awk 'NF && !/^[!#]/ { count++ } END { print "Standalone rule count:", count; exit !(count > 0) }' lists/blocklist.txt
+          awk 'NF && !/^[!#]/ { count++ } END { printf "::notice title=Standalone rule count::%d\n", count; exit !(count > 0) }' lists/blocklist.txt
