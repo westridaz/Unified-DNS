@@ -1,6 +1,6 @@
-# OISD profile integration review
+# OISD profile integration
 
-Unified-DNS supports four independent AdGuard Home candidates. Big and Small use the shared blacklist, whitelist, and exclusions. NSFW and NSFW Small use only their respective OISD feeds. None combines OISD with HaGeZi. [OISD setup](https://oisd.nl/setup/adguardhome) · [OISD FAQ](https://oisd.nl/faq)
+Unified-DNS supports four independent AdGuard Home profiles. Big and Small use the shared blacklist, whitelist, and exclusions. NSFW and NSFW Small use only their respective OISD feeds. None combines OISD with HaGeZi. [OISD setup](https://oisd.nl/setup/adguardhome) · [OISD FAQ](https://oisd.nl/faq)
 
 | Profile ID | Canonical feed | Local output | First-build floor |
 | --- | --- | --- | ---: |
@@ -9,7 +9,7 @@ Unified-DNS supports four independent AdGuard Home candidates. Big and Small use
 | `oisd-nsfw` | [NSFW](https://nsfw.oisd.nl/) | `lists/unified-oisd-nsfw.txt` | 100,000 |
 | `oisd-nsfw-small` | [NSFW Small](https://nsfw-small.oisd.nl/) | `lists/unified-oisd-nsfw-small.txt` | 3,000 |
 
-Use `npm run compile -- --profile oisd-big` to compile one profile. Use `npm run compile` to compile all configured development profiles. Use `PRODUCTION_INCLUDE_REVIEW=1 npm run build:production` for local checks of the complete snapshot. The publisher rejects candidate snapshots while the profile flags remain `publish: false`.
+Use `npm run compile -- --profile oisd-big` to compile one profile. Use `npm run compile` to compile all configured development profiles. Use `PRODUCTION_PRESERVE_SOURCES=1 npm run build:production` to validate and stage the full production snapshot locally. This command leaves publication to the separate publisher.
 
 ## License and matching-source evidence
 
@@ -24,9 +24,9 @@ The Cloud proxy denied direct downloads from all four canonical domains. A separ
 | `abp_nsfw.txt` | `2aa873fadcd85a684bb8560448dc1ac50c0a39abf243359da4a911e33a339b8d` |
 | `abp_nsfw_small.txt` | `820860277de9acf166dae844c0b64133266c95e3bcdcdd6b28ade61070efde3f` |
 
-Before enabling publication, retrieve all four canonical files from a network that permits access and compare their exact bytes with the matching commit-pinned publisher files. The OISD archive policy requires that equality at build time as well. To exercise the full check before changing any publication flags, run `PRODUCTION_PRESERVE_SOURCES=1 PRODUCTION_INCLUDE_REVIEW=1 npm run build:production` from that network. If the check or any first-build floor fails, the existing production release stays in place. Once approved, the archive stores exact input bytes and notices beside the lists and records their immutable references. [Source preservation](source-preservation.md)
+The maintainer approved production enablement after the [GitHub-hosted verification run](https://github.com/westridaz/Unified-DNS/actions/runs/46757464611) matched all four canonical feeds byte-for-byte against [publisher commit `a3e262e999ee2ea0a1e49f656c7ce7d0f72f26df`](https://github.com/sjhgvr/oisd/tree/a3e262e999ee2ea0a1e49f656c7ce7d0f72f26df). The production archive policy still requires exact matching at build time. It preserves the input bytes, notices, attribution, and GPL-3.0 license alongside the lists. A failed transfer, mismatch, or failed first-build floor leaves the preceding release in place. [Source preservation](source-preservation.md)
 
-## Local review results
+## Historical candidate build
 
 The production-format build used the published HaGeZi archive and the four pinned OISD copies. It took **50.05 seconds wall time** and peaked at **1,113,944 KiB RSS** (about 1.06 GiB). The archived inputs and all ten manifest checksums verified. All five HaGeZi list files matched their published equivalents apart from the generated build timestamp.
 

@@ -4,7 +4,7 @@
 
 **Unified protection. Simplified DNS.**
 
-Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). HaGeZi profiles and two standalone subscriptions serve different filtering needs. Four OISD profiles remain in local review.
+Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). The production configuration includes five HaGeZi profiles, four OISD profiles, and two standalone subscriptions.
 
 ## Live status
 
@@ -56,7 +56,7 @@ Start with **Normal** for everyday use or **Light** if you prefer a conservative
 | Unified OISD NSFW | Adult-content filtering | [NSFW](https://nsfw.oisd.nl/) |
 | Unified OISD NSFW Small | Adult-content filtering scoped to domains in the Tranco top million | [NSFW Small](https://nsfw-small.oisd.nl/) |
 
-Choose one general-purpose profile. The OISD adult-content profiles serve a separate purpose and use only their respective upstream lists. The OISD candidates have no Unified-DNS subscription URLs until publication is approved. For direct use, follow [OISD’s AdGuard Home setup](https://oisd.nl/setup/adguardhome). See the [integration and verification report](docs/oisd-integration.md).
+Choose one general-purpose profile. The OISD adult-content profiles serve a separate purpose and use only their respective upstream lists. The four OISD subscription URLs become usable after their first verified production publication. For direct upstream use, follow [OISD’s AdGuard Home setup](https://oisd.nl/setup/adguardhome). See the [integration and verification report](docs/oisd-integration.md).
 
 ## Subscription URLs
 
@@ -69,6 +69,17 @@ Copy the link for your chosen profile. These URLs follow the `production` branch
 | Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
 | Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
 | Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
+
+### OISD subscriptions
+
+These links will resolve after the first successful OISD production publication. The website shows download and copy controls once it verifies the published snapshot.
+
+| Profile | Subscription |
+| --- | --- |
+| Unified OISD Big | [unified-oisd-big.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-big.txt) |
+| Unified OISD Small | [unified-oisd-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-small.txt) |
+| Unified OISD NSFW | [unified-oisd-nsfw.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw.txt) |
+| Unified OISD NSFW Small | [unified-oisd-nsfw-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw-small.txt) |
 
 ### Blocklist
 
@@ -102,7 +113,7 @@ AdGuard Home may display a different count depending on how it processes rules a
 
 ## Upstream sources
 
-The five published profiles use HaGeZi feeds in Adblock format. OISD candidates each use one independent OISD feed. The [source registry](config/sources.json) records the feed URLs, enable flags, attribution, and licenses. The [profile configuration](config/profiles.json) defines the feed mappings and shared rules.
+The five HaGeZi profiles and four OISD profiles each use one independent provider feed in Adblock format. The [source registry](config/sources.json) records the feed URLs, enable flags, attribution, and licenses. The [profile configuration](config/profiles.json) defines the feed mappings and shared rules.
 
 | Profile | Feed download | Upstream license |
 | --- | --- | --- |

@@ -4,7 +4,7 @@
 
 - Add independent AdGuard Home Blocklist and Allowlist subscriptions and retain existing provider custom rules.
 
-- Add four independent OISD profiles for local review and separate adult-content filtering from shared custom rules.
+- Enable four independent OISD profiles for production and separate adult-content filtering from shared custom rules.
 - Add a website provider filter and support expanding production snapshots after source review.
 
 ## 1.0.0

@@ -184,12 +184,15 @@ function renderProfiles(profiles, config, sources) {
         link('Edit rules on GitHub', `${repository}/edit/main/custom/${profile.kind}.txt`),
         link('Edit source URLs on GitHub', `${repository}/edit/main/${profile.sourcesFile}`),
       );
+      card.append(edit);
+    } else {
+      card.append(upstream);
+    }
+    if (profile.kind || profile.provider === 'oisd') {
       const pending = element('p', 'Awaiting the first verified production publication.', 'notice');
       metrics.hidden = actions.hidden = subscription.hidden = true;
       Object.assign(metricFields.get(id), { pending, bulk: [metrics, actions, subscription] });
-      card.append(edit, pending);
-    } else {
-      card.append(upstream);
+      card.append(pending);
     }
     card.append(metrics, delta, actions, subscription);
     return card;
