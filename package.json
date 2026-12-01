@@ -9,6 +9,7 @@
     "node": "^24.0.0"
   },
   "scripts": {
+    "compile": "node scripts/compile.js",
     "validate": "node scripts/validate-config.js",
     "test": "node --test"
   },

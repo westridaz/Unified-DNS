@@ -6,31 +6,31 @@
       "name": "Light",
       "description": "Essential ad and tracker protection with minimal breakage.",
       "sources": ["hagezi-light"],
-      "output": "lists/light.txt"
+      "output": "lists/unified-light.txt"
     },
     "normal": {
       "name": "Normal",
       "description": "Balanced ad, tracker, and threat blocking for everyday use.",
       "sources": ["hagezi-normal"],
-      "output": "lists/normal.txt"
+      "output": "lists/unified-normal.txt"
     },
     "pro": {
       "name": "Pro",
       "description": "Extended privacy and telemetry protection.",
       "sources": ["hagezi-pro"],
-      "output": "lists/pro.txt"
+      "output": "lists/unified-pro.txt"
     },
     "ultimate": {
       "name": "Ultimate",
       "description": "The most aggressive general-purpose filtering profile.",
       "sources": ["hagezi-ultimate"],
-      "output": "lists/ultimate.txt"
+      "output": "lists/unified-ultimate.txt"
     },
     "security": {
       "name": "Security",
       "description": "Threat intelligence focused on malware, phishing, and other malicious domains.",
       "sources": ["hagezi-threat-intelligence"],
-      "output": "lists/security.txt"
+      "output": "lists/unified-security.txt"
     }
   }
 }

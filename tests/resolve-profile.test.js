@@ -16,7 +16,7 @@ test('profile resolution includes the selected upstream and both shared local in
         const { name, type, source } = sources[sourceId];
         return { name, type, source };
       }));
-    assert.equal(resolved.output, `lists/${id}.txt`);
+    assert.equal(resolved.output, `lists/unified-${id}.txt`);
     assert.deepEqual(resolved.exclusionsSources, ['custom/exclusions.txt']);
   }
 });

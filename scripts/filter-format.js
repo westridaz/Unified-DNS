@@ -1,0 +1,68 @@
+import { isIP } from 'node:net';
+import { domainToASCII } from 'node:url';
+
+const HOSTNAME = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const LOCAL_HOSTS = new Set(['localhost', 'localhost.localdomain', 'broadcasthost',
+  'ip6-localhost', 'ip6-loopback', 'ip6-localnet', 'ip6-mcastprefix', 'ip6-allnodes', 'ip6-allrouters']);
+
+function domain(value) {
+  // Reject URL delimiters before conversion, which uses WHATWG URL parsing.
+  if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(value)) return null;
+  const ascii = domainToASCII(value).replace(/\.$/, '').toLowerCase();
+  return HOSTNAME.test(ascii) && !isIP(ascii) ? ascii : null;
+}
+
+export function isComment(line) {
+  return /^[!#]/.test(line) || /^\[Adblock(?: Plus)?(?: [\d.]+)?\]$/i.test(line);
+}
+
+export async function* textLines(chunks) {
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let pending = '';
+  for await (const chunk of chunks) {
+    const lines = (pending + decoder.decode(chunk, { stream: true })).split('\n');
+    pending = lines.pop();
+    for (const line of lines) yield checkedLine(line);
+    if (pending.length > 64 * 1024) throw new Error('Line exceeds 64 KiB');
+  }
+  pending += decoder.decode();
+  if (pending) yield checkedLine(pending);
+}
+
+function checkedLine(line) {
+  if (line.length > 64 * 1024 || line.replace(/\r$/, '').includes('\r') || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line)) {
+    throw new Error('Oversized line or invalid control character');
+  }
+  return line.trim();
+}
+
+export function normalizeRule(line, type) {
+  if (type === 'hosts') {
+    const [address, ...names] = line.split('#', 1)[0].trim().split(/\s+/);
+    if (isIP(address) && names.length) {
+      return names.filter((name) => !LOCAL_HOSTS.has(name.toLowerCase())).map((name) => {
+        const hostname = domain(name);
+        if (!hostname) throw new Error('Invalid hosts hostname');
+        return `${address.toLowerCase()} ${hostname}`;
+      });
+    }
+  }
+
+  const hostname = domain(line);
+  if (hostname) return [`|${hostname}^`];
+
+  if (type === 'adblock') {
+    const simple = /^(@@)?(\|{1,2})([^|^$]+)\^(\|?)(\$.*)?$/.exec(line);
+    if (simple) {
+      const [, exception = '', anchor, value, end, modifiers = ''] = simple;
+      const canonical = domain(value);
+      if (canonical && /^[a-zA-Z0-9.-]+$/.test(value)) return [line];
+      if (canonical) return [`${exception}${anchor}${canonical}^${end}${modifiers}`];
+    }
+    const pattern = line.replace(/^@@/, '').split('$', 1)[0];
+    if (/^\/(?:[^/\\]|\\.)+\/(?:\$[^\s]+)?$/.test(line.replace(/^@@/, ''))) return [line];
+    if (/^(?:\|{1,2})?[a-zA-Z0-9.*-]+\^?\|?$/.test(pattern)
+        && /[.*^|]/.test(pattern) && !/\s/.test(line)) return [line];
+  }
+  throw new Error('Invalid or unsupported DNS filtering rule');
+}
