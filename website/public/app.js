@@ -182,11 +182,14 @@ function renderProfiles(profiles, config, sources) {
     card.append(element('h4', profile.name), element('p', profile.description));
     if (profile.kind) {
       const edit = element('p', undefined, 'actions');
+      const attribution = link('Source attribution and notices', `${production}attribution/${id}.txt`);
+      attribution.hidden = true;
+      metricFields.get(id).attribution = attribution;
       edit.append(
         link('Edit rules on GitHub', `${repository}/edit/main/custom/${profile.kind}.txt`),
         link('Edit source URLs on GitHub', `${repository}/edit/main/${profile.sourcesFile}`),
       );
-      card.append(edit);
+      card.append(edit, attribution);
     } else {
       card.append(upstream);
     }
@@ -261,7 +264,7 @@ function assertRelease(statistics, metadata, profiles) {
 }
 
 function renderRelease(profiles, sources, { statistics, metadata }, metricFields) {
-  for (const [id, { blocking, exceptions, bytes, delta, pending, bulk }] of metricFields) {
+  for (const [id, { blocking, exceptions, bytes, delta, pending, bulk, attribution }] of metricFields) {
     const profile = metadata.profiles[id];
     if (!profile) continue;
     if (pending) {
@@ -269,6 +272,7 @@ function renderRelease(profiles, sources, { statistics, metadata }, metricFields
       pending.textContent = 'This list is empty. Add it in AdGuard Home after it contains a rule.';
       for (const item of bulk) item.hidden = false;
     }
+    if (attribution) attribution.hidden = !/^[a-f0-9]{64}$/.test(profile.attributionSha256);
     blocking.lastElementChild.textContent = displayCount(profile.blockingRules);
     exceptions.lastElementChild.textContent = displayCount(profile.exceptionRules);
     bytes.lastElementChild.textContent = size(profile.outputBytes);

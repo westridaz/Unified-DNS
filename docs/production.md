@@ -2,13 +2,15 @@
 
 From the repository root with Node.js 24, run `npm ci` and `npm run build:production`. The command builds every profile approved for publication in the central profile configuration. The development CLI writes to `lists/`. The production CLI writes to `production/lists/`.
 
-The production output contains one `unified-<profile>.txt` file per selected profile, `metadata.json`, and `checksums.sha256`. Each list includes project and upstream attribution, retained upstream notices, its build timestamp, and the actual rule count. Rule bodies use ascending JavaScript string order and have no duplicates. Identical inputs and configuration produce identical rule bodies. Build timestamps, durations, and checksums can change between runs.
+The production output contains one `unified-<profile>.txt` file per selected profile, `metadata.json`, and `checksums.sha256`. Each list includes project attribution, its build timestamp, and the actual rule count. Provider lists retain their inline upstream notices. Standalone Blocklist and Allowlist link to separate attribution files that retain upstream metadata and notices in the original language. Rule bodies use ascending JavaScript string order and have no duplicates. Identical inputs and configuration produce identical rule bodies. Build timestamps, durations, and checksums can change between runs.
 
 Verify the files from the repository root.
 
 ```sh
 (cd production/lists && sha256sum -c checksums.sha256)
 ```
+
+Standalone attribution files are staged under `production/lists/attribution/` and published under `attribution/` on the production branch. The snapshot verifier checks each attribution file against its `attributionSha256` in `metadata.json`, which is itself covered by `checksums.sha256`. Missing or corrupt attribution aborts publication. The list headers count distinct enabled external feed URLs. A change to attribution can trigger publication even when the rules are identical.
 
 The versioned JSON metadata records output sizes, SHA-256 digests, rule counts split into blocking rules and exceptions, source IDs, upstream attribution and download status, and compilation durations in milliseconds. Blocking counts include every non-exception rule, including address mappings and rules with DNS modifiers. Rejected counts measure normalized rule candidates removed by Hostlist Compiler's input validation. They exclude comments, duplicates removed later, compression, and local exclusions. Invalid input lines and required download failures abort the build and are reported by the command. Per-profile duration includes preparing inputs first used by that profile. Total duration includes staged list validation, measured before writing the manifest and switching the snapshot.
 

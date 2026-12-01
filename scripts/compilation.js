@@ -1,6 +1,6 @@
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import compile from '@adguard/hostlist-compiler';
@@ -71,6 +71,19 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
   for (const line of exceptions) rules.push(line);
   if (production) rules.sort();
 
+  const standalone = production && profile.kind;
+  const externalSourceCount = standalone ? new Set(inputs.map(({ entry }) => entry.source)
+    .filter((source) => source.startsWith('https://'))).size : undefined;
+  const modificationNotice = '! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.';
+  if (standalone) {
+    const directory = join(dirname(staged), 'attribution');
+    await mkdir(directory, { recursive: true });
+    await pipeline(async function* () {
+      yield `! Unified-DNS ${profile.name} source attribution\n${modificationNotice}\n`;
+      for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
+    }, createWriteStream(join(directory, `${id}.txt`)));
+  }
+
   let blockingRules = 0;
   let exceptionRules = 0;
   await pipeline(async function* () {
@@ -82,6 +95,10 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
         '! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)',
         `! Last updated: ${production}`,
         `! Rule count: ${rules.length}`,
+        ...(standalone ? [
+          `! External source count: ${externalSourceCount}`,
+          `! Source attribution and notices: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/${id}.txt`,
+        ] : []),
         '! Format: AdGuard Home DNS filtering rules',
         '',
       ].join('\n');
@@ -92,8 +109,10 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
         if (line) yield `${line}\n`;
       }
     }
-    yield '! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.\n';
-    for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
+    yield `${modificationNotice}\n`;
+    if (!standalone) {
+      for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
+    }
     yield '!\n';
 
     let batch = '';
@@ -112,7 +131,7 @@ async function compileProfile(id, profile, inputs, exclusions, staged, productio
 
   const inputRules = inputs.reduce((total, { prepared }) => total + prepared.validRules, 0);
   return { inputRules, blockingRules, exceptionRules, outputRules: blockingRules + exceptionRules,
-    outputBytes: (await stat(staged)).size, compression };
+    outputBytes: (await stat(staged)).size, compression, ...(standalone && { externalSourceCount }) };
 }
 
 export async function stageLists({

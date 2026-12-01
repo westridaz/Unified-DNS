@@ -9,7 +9,7 @@ import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
 import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
-import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
+import { hashFile, preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
 
 export async function loadProductionPolicy(ids, root = repositoryRoot, profiles = {}) {
   const policy = JSON.parse(await readFile(new URL('config/production.json', root), 'utf8'));
@@ -134,6 +134,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       } catch (error) {
         throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
       }
+      if (profile.kind) profile.attributionSha256 = await hashFile(join(snapshot, 'attribution', profile.filename));
       checksums.push(`${profile.sha256}  ${profile.filename}\n`);
     }
 

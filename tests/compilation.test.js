@@ -741,9 +741,16 @@ test('production reports an upstream growth warning using the existing release b
 
 test('standalone subscriptions migrate atomically and preserve approved external source bytes', async (t) => {
   let feedStatus = 200;
-  const external = 'outside.example.com\n||inside.example.com^\n';
+  const notice = '! Auteursrecht © Voorbeeld. Licentie GPL-3.0. Gewijzigd door de uitgever.';
+  const external = `${notice}\n! Gegenereerd: voorbeeld\noutside.example.com\n||inside.example.com^\n`;
   const { directory, root, options } = await setup(t, {
     respond(request, response) {
+      const numbered = /^\/(blocklist|allowlist)-(\d+)$/.exec(request.url);
+      if (numbered) {
+        const [, kind, index] = numbered;
+        response.end(`${notice} ${index}\n! Gegenereerd: voorbeeld\n${kind === 'allowlist' ? '@@' : ''}||feed-${index}.example.org^\n`);
+        return true;
+      }
       if (request.url !== '/external') return false;
       response.writeHead(feedStatus, feedStatus === 302 ? { Location: 'https://127.0.0.1/' } : {});
       response.end(external);
@@ -799,6 +806,10 @@ test('standalone subscriptions migrate atomically and preserve approved external
   const empty = await build(original);
   assert.equal(empty.profiles.blocklist.outputRules, 0);
   assert.equal(empty.profiles.allowlist.outputRules, 0);
+  for (const kind of ['blocklist', 'allowlist']) {
+    assert.equal(empty.profiles[kind].externalSourceCount, 0);
+    assert.match(await readFile(new URL(`production/lists/${kind}.txt`, root), 'utf8'), /^! External source count: 0$/m);
+  }
 
   await write('custom/blocklist.txt', 'BLOCKED.EXAMPLE.COM\n|blocked.example.com^\n||native.example.com^$important\n');
   await write('custom/allowlist.txt', 'ALLOWED.EXAMPLE.COM\n@@|allowed.example.com^\n@@||native.example.com^\n');
@@ -838,6 +849,15 @@ test('standalone subscriptions migrate atomically and preserve approved external
   assert.deepEqual(complete.profiles.allowlist.sourceIds, ['allowlist']);
   const block = await readFile(new URL('production/lists/blocklist.txt', root), 'utf8');
   assert.match(block, /^! Title: Blocklist$/m);
+  assert.match(block, /^! External source count: 1$/m);
+  assert.doesNotMatch(block, /Gegenereerd|Auteursrecht/);
+  const stagedNotice = new URL('production/lists/attribution/blocklist.txt', root);
+  const attributionText = await readFile(stagedNotice, 'utf8');
+  assert(attributionText.includes(notice));
+  await writeFile(stagedNotice, 'corrupted');
+  await assert.rejects(publishRelease(directory, migration), /corrupt production attribution/);
+  assert.equal(await tip(), prior);
+  await writeFile(stagedNotice, attributionText);
   assert.deepEqual(rules(block), ['|blocked.example.com^', '|outside.example.com^',
     '||inside.example.com^', '||native.example.com^$important']);
   const hook = join(remote, 'hooks/pre-receive');
@@ -857,6 +877,46 @@ test('standalone subscriptions migrate atomically and preserve approved external
   assert(Object.hasOwn(manifest.configuration, 'custom/blocklist-sources.txt'));
   assert.equal(manifest.upstreamInputs.external.url, url);
   assert.equal(manifest.upstreamInputs.external.sha256, createHash('sha256').update(external).digest('hex'));
+  assert.equal(await readFile(join(retry, 'attribution/blocklist.txt'), 'utf8'), attributionText);
+  const unchanged = join(work, 'unchanged');
+  await prepareRelease(directory, unchanged);
+  await build(metadata);
+  assert.match(await publishRelease(directory, unchanged), /^Unchanged/);
+  assert.equal(await tip(), published);
+
+  for (const count of [1, 5, 100]) {
+    const references = {};
+    for (const kind of ['blocklist', 'allowlist']) {
+      const urls = [];
+      for (let index = 0; index < count; index += 1) {
+        const id = `${kind}-${index}`;
+        const url = `https://feeds.example.org/${id}`;
+        registry[id] = { ...registry.adblock, source: url, standaloneKind: kind };
+        references[url] = null;
+        urls.push(url);
+      }
+      await write(`custom/${kind}-sources.txt`, urls.join('\n') + '\n');
+    }
+    await put('config/sources.json', registry);
+    archive.upstreams[1].references = references;
+    await put('config/source-preservation.json', archive);
+    const compiled = await build(metadata);
+    for (const kind of ['blocklist', 'allowlist']) {
+      const file = await readFile(new URL(`production/lists/${kind}.txt`, root), 'utf8');
+      const notices = await readFile(new URL(`production/lists/attribution/${kind}.txt`, root), 'utf8');
+      const header = file.split('\n').filter((line) => line.startsWith('!'));
+      assert.equal(header.length, 11);
+      assert(header.includes(`! External source count: ${count}`));
+      assert(header.some((line) => line.endsWith(`/production/attribution/${kind}.txt`)));
+      assert(!file.includes(notice));
+      assert.equal(notices.split(notice).length - 1, count);
+      assert.equal(notices.split('Gegenereerd: voorbeeld').length - 1, count);
+      assert.equal(compiled.profiles[kind].attributionSha256, createHash('sha256').update(notices).digest('hex'));
+      const prefix = kind === 'allowlist' ? '@@' : '';
+      assert.deepEqual(rules(file).filter((rule) => rule.includes('feed-')),
+        Array.from({ length: count }, (_, index) => `${prefix}||feed-${index}.example.org^`).sort());
+    }
+  }
 });
 
 test('standalone feeds reject credentialed URLs and non-public resolved addresses', () => {

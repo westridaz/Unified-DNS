@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { loadConfiguration } from './configuration.js';
@@ -39,7 +39,7 @@ async function optionalReleaseEntry(path) {
 
 export async function verifySnapshot(directory, { stagedArchive = false } = {}) {
   const entries = (await readdir(directory, { withFileTypes: true }))
-    .filter((entry) => !stagedArchive || entry.name !== 'sources' || !entry.isDirectory());
+    .filter((entry) => !stagedArchive || !['sources', 'attribution'].includes(entry.name) || !entry.isDirectory());
   if (!entries.some((entry) => entry.name === 'metadata.json' && entry.isFile())) {
     throw new Error('Missing regular production metadata file');
   }
@@ -82,6 +82,25 @@ export async function verifySnapshot(directory, { stagedArchive = false } = {}) 
         || profile.outputRules !== profile.blockingRules + profile.exceptionRules
         || profile.outputBytes !== (await lstat(join(directory, filename))).size) {
       throw new Error(`Invalid production metadata for ${id}`);
+    }
+  }
+  const standalone = ids.map((id) => metadata.profiles[id]).filter(({ kind }) => kind);
+  const attribution = join(stagedArchive ? directory : dirname(directory), 'attribution');
+  const attributionEntry = await optionalReleaseEntry(attribution);
+  if ((stagedArchive && standalone.length) || attributionEntry
+      || Object.values(metadata.profiles).some(({ attributionSha256 }) => attributionSha256 !== undefined)) {
+    if (!attributionEntry?.isDirectory() || !standalone.length) {
+      throw new Error('Missing or invalid production attribution directory');
+    }
+    const notices = await readdir(attribution, { withFileTypes: true });
+    if (notices.length !== standalone.length) throw new Error('Unexpected production attribution files');
+    for (const { filename, attributionSha256, externalSourceCount } of standalone) {
+      if (!Number.isSafeInteger(externalSourceCount) || externalSourceCount < 0
+          || typeof attributionSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(attributionSha256)
+          || !notices.some((entry) => entry.name === filename && entry.isFile())
+          || await hashFile(join(attribution, filename)) !== attributionSha256) {
+        throw new Error(`Invalid or corrupt production attribution for ${filename}`);
+      }
     }
   }
   return metadata;
@@ -151,6 +170,8 @@ export async function publishRelease(source, release) {
   }
   const sourceCommit = await git(source, 'rev-parse', 'HEAD');
   const stagedSources = join(snapshot, 'sources');
+  const attributionFiles = Object.values(metadata.profiles).filter(({ kind }) => kind)
+    .map(({ filename }) => join('attribution', filename));
   const manifest = await verifySourceArchive(stagedSources, metadata);
   if (manifest.sourceCommit !== sourceCommit) throw new Error('Source archive was built from a different commit');
   const base = await git(release, 'rev-parse', '--verify', '--quiet', 'HEAD').catch((error) => {
@@ -172,7 +193,8 @@ export async function publishRelease(source, release) {
     unchanged = prior.sourceManifestSha256 !== undefined;
     if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
-      if (!prior.profiles[id] || await comparableList(join(snapshot, profile.filename))
+      if (!prior.profiles[id] || prior.profiles[id].attributionSha256 !== profile.attributionSha256
+          || await comparableList(join(snapshot, profile.filename))
           !== await comparableList(join(lists, profile.filename))) unchanged = false;
     }
     for (const [file, content] of docs) {
@@ -202,6 +224,8 @@ export async function publishRelease(source, release) {
   const snapshotFiles = [...Object.values(metadata.profiles).map(({ filename }) => filename), 'metadata.json', 'checksums.sha256'];
   await mkdir(lists, { recursive: true });
   for (const file of snapshotFiles) await copyFile(join(snapshot, file), join(lists, file));
+  if (attributionFiles.length) await mkdir(join(release, 'attribution'), { recursive: true });
+  for (const file of attributionFiles) await copyFile(join(snapshot, file), join(release, file));
   for (const [file, content] of docs) await writeFile(join(release, file), content);
   await verifySnapshot(lists);
   const sourceArchive = join(release, 'sources');
@@ -223,7 +247,7 @@ export async function publishRelease(source, release) {
   await readHistory(release);
   await git(release, 'read-tree', '--empty');
   await git(release, '-c', 'core.autocrlf=false', 'add', '-f', '--',
-    ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles, 'sources', 'history');
+    ...snapshotFiles.map((file) => `lists/${file}`), ...attributionFiles, ...Object.keys(releaseDocs), ...statisticsFiles, 'sources', 'history');
   await git(release, '-c', 'user.name=github-actions[bot]', '-c',
     'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit',
     '-m', 'Publish Unified-DNS blocklists', '-m', `Compiler source: ${sourceCommit}`);
