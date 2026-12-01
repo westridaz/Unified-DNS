@@ -1,8 +1,8 @@
 ### Production statistics
 
-Last successful publication (timestamp recorded before push): 2026-12-01T21:13:26.016Z
+Last successful publication (timestamp recorded before push): 2026-12-01T22:03:46.706Z
 
-Build duration: 21711 ms
+Build duration: 27081 ms
 
 | Profile | Blocking | Exceptions | Rejected inputs | Exact duplicate inputs | Bytes | Rule change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,10 +14,10 @@ Build duration: 21711 ms
 
 | Source | Availability | Attempts | Download ms | Valid inputs | Rejected inputs | Size check |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| hagezi-light | downloaded | 1 | 294 | 80882 | 0 | normal |
+| hagezi-light | downloaded | 1 | 99 | 80882 | 0 | normal |
 | custom-blacklist | local | 0 | — | 0 | 0 | local |
 | custom-whitelist | local | 0 | — | 0 | 0 | local |
-| hagezi-normal | downloaded | 1 | 340 | 180155 | 0 | normal |
-| hagezi-pro | downloaded | 1 | 308 | 225121 | 0 | normal |
-| hagezi-ultimate | downloaded | 1 | 2067 | 275346 | 1 | normal |
-| hagezi-threat-intelligence | downloaded | 1 | 1799 | 850174 | 5 | normal |
+| hagezi-normal | downloaded | 1 | 97 | 180155 | 0 | normal |
+| hagezi-pro | downloaded | 1 | 47 | 225121 | 0 | normal |
+| hagezi-ultimate | downloaded | 1 | 65 | 275346 | 1 | normal |
+| hagezi-threat-intelligence | downloaded | 1 | 130 | 850174 | 5 | normal |

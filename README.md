@@ -1,6 +1,6 @@
 # Unified-DNS production blocklists
 
-This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the five profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
+This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the approved profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
 
 See [STATISTICS.md](STATISTICS.md) for rule counts, release changes, and source health, or download [statistics.json](statistics.json).
 

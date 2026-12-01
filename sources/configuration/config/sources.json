@@ -9,7 +9,8 @@
     "category": "general",
     "type": "adblock",
     "enabled": true,
-    "attribution": "HaGeZi, HaGeZi DNS Blocklists"
+    "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+    "provider": "hagezi"
   },
   "hagezi-normal": {
     "name": "HaGeZi Multi Normal",
@@ -21,7 +22,8 @@
     "category": "general",
     "type": "adblock",
     "enabled": true,
-    "attribution": "HaGeZi, HaGeZi DNS Blocklists"
+    "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+    "provider": "hagezi"
   },
   "hagezi-pro": {
     "name": "HaGeZi Multi Pro",
@@ -33,7 +35,8 @@
     "category": "general",
     "type": "adblock",
     "enabled": true,
-    "attribution": "HaGeZi, HaGeZi DNS Blocklists"
+    "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+    "provider": "hagezi"
   },
   "hagezi-ultimate": {
     "name": "HaGeZi Multi Ultimate",
@@ -45,7 +48,8 @@
     "category": "general",
     "type": "adblock",
     "enabled": true,
-    "attribution": "HaGeZi, HaGeZi DNS Blocklists"
+    "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+    "provider": "hagezi"
   },
   "hagezi-threat-intelligence": {
     "name": "HaGeZi Threat Intelligence Feeds",
@@ -57,7 +61,8 @@
     "category": "security",
     "type": "adblock",
     "enabled": true,
-    "attribution": "HaGeZi, HaGeZi DNS Blocklists"
+    "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+    "provider": "hagezi"
   },
   "custom-blacklist": {
     "name": "Unified-DNS custom blacklist",
@@ -82,5 +87,57 @@
     "type": "adblock",
     "enabled": true,
     "attribution": "Unified-DNS contributors"
+  },
+  "oisd-big": {
+    "name": "OISD Big",
+    "description": "OISD Big AdGuard Home feed.",
+    "source": "https://big.oisd.nl/",
+    "homepage": "https://oisd.nl/setup/adguardhome",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+    "category": "general",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "OISD, Stephan van Ruth",
+    "provider": "oisd"
+  },
+  "oisd-small": {
+    "name": "OISD Small",
+    "description": "OISD Small AdGuard Home feed.",
+    "source": "https://small.oisd.nl/",
+    "homepage": "https://oisd.nl/setup/adguardhome",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+    "category": "general",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "OISD, Stephan van Ruth",
+    "provider": "oisd"
+  },
+  "oisd-nsfw": {
+    "name": "OISD NSFW",
+    "description": "OISD NSFW AdGuard Home feed.",
+    "source": "https://nsfw.oisd.nl/",
+    "homepage": "https://oisd.nl/setup/adguardhome",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+    "category": "adult-content",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "OISD, Stephan van Ruth",
+    "provider": "oisd"
+  },
+  "oisd-nsfw-small": {
+    "name": "OISD NSFW Small",
+    "description": "OISD NSFW Small AdGuard Home feed.",
+    "source": "https://nsfw-small.oisd.nl/",
+    "homepage": "https://oisd.nl/setup/adguardhome",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
+    "category": "adult-content",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "OISD, Stephan van Ruth",
+    "provider": "oisd"
   }
 }

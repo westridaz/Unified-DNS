@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T21:12:58.310Z",
-  "compilationDurationMs": 21711,
+  "updatedAt": "2026-12-01T22:03:12.205Z",
+  "compilationDurationMs": 27081,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -9,7 +9,11 @@
       "normal": 90000,
       "pro": 110000,
       "ultimate": 135000,
-      "security": 420000
+      "security": 420000,
+      "oisd-big": 100000,
+      "oisd-small": 25000,
+      "oisd-nsfw": 100000,
+      "oisd-nsfw-small": 3000
     },
     "sourceRuleRatio": {
       "minimum": 0.5,
@@ -35,9 +39,10 @@
       "type": "adblock",
       "enabled": true,
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+      "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 294,
+      "downloadDurationMs": 99,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 80882
@@ -101,9 +106,10 @@
       "type": "adblock",
       "enabled": true,
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+      "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 340,
+      "downloadDurationMs": 97,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 180155
@@ -123,9 +129,10 @@
       "type": "adblock",
       "enabled": true,
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+      "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 308,
+      "downloadDurationMs": 47,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 225121
@@ -145,9 +152,10 @@
       "type": "adblock",
       "enabled": true,
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+      "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 1,
-      "downloadDurationMs": 2067,
+      "downloadDurationMs": 65,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 275346
@@ -167,9 +175,10 @@
       "type": "adblock",
       "enabled": true,
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
+      "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 5,
-      "downloadDurationMs": 1799,
+      "downloadDurationMs": 130,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 850174
@@ -190,9 +199,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1126,
+      "compilationDurationMs": 1466,
       "rejectedRules": 0,
-      "sha256": "56f2855fba691e88d3b98d0873bd7e13f552a209a0e838e9121cc1fc4623063e"
+      "sha256": "52fc5034d78ebd9c52e3bb85ce806e9ea79cdc2c41b03ac84a06087162a555c0"
     },
     "normal": {
       "inputRules": 180155,
@@ -208,9 +217,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1872,
+      "compilationDurationMs": 2646,
       "rejectedRules": 0,
-      "sha256": "94b84f83da0e29a23255d59e1a5fb09bd7802af3388ebecf5b6ec67026c26636"
+      "sha256": "8982b2cdec4b47da9e035cf4ae9c47f6e15c2c134dd6297aa02fb72587f8c83b"
     },
     "pro": {
       "inputRules": 225121,
@@ -226,9 +235,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2324,
+      "compilationDurationMs": 3257,
       "rejectedRules": 0,
-      "sha256": "64379ff9488d161e0b15cc4de00fa64515d8136d5664b26ee57c73f268a4b18d"
+      "sha256": "d2004e441962971801c65b632eb136fa951f11aae10bcdbd462c7f11e9c72d83"
     },
     "ultimate": {
       "inputRules": 275346,
@@ -244,9 +253,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 4576,
+      "compilationDurationMs": 4003,
       "rejectedRules": 1,
-      "sha256": "5c32edfb3a878a56c4a5855d0c4a192bc7b8428661cdd18ebafec01cb0a415ff"
+      "sha256": "4f311dae70ad30a3be69a647303d81e4aa37cea55ceba36867fc3a9a685dc521"
     },
     "security": {
       "inputRules": 850174,
@@ -262,10 +271,10 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 9524,
+      "compilationDurationMs": 11838,
       "rejectedRules": 5,
-      "sha256": "b9cc585d5a44c86286865f2614cebb53811bd59df4670d84cf414764c88f5a99"
+      "sha256": "6c162bc952ff45220b13fe1df89b76b4bdc8262d9e484c666704f928b0e731a8"
     }
   },
-  "sourceManifestSha256": "ece18b885421bcdd08cebbd66a1162bd3251f86f4b5aaeb97125f4023338c973"
+  "sourceManifestSha256": "26f538427d3989c1cf4912f8f04b475422962128635cab4cdcbaeeca650a7d63"
 }
