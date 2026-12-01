@@ -2,7 +2,7 @@
 ! Description: Threat intelligence focused on malware, phishing, and other malicious domains.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-01T19:54:37.263Z
+! Last updated: 2026-12-01T20:29:27.313Z
 ! Rule count: 850174
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
