@@ -5,7 +5,7 @@ import { appendFile, copyFile, lstat, mkdir, readFile, readdir, realpath, rm, wr
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { isComment, textLines } from './filter-format.js';
-import { productionStatistics, statisticsMarkdown } from './statistics.js';
+import { productionStatistics, statisticsMarkdown, statisticsSchemaVersion } from './statistics.js';
 
 const exec = promisify(execFile);
 const branch = 'refs/heads/production';
@@ -24,6 +24,15 @@ const releaseDocs = {
 async function git(cwd, ...args) {
   const { stdout } = await exec('git', args, { cwd, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
   return stdout.trim();
+}
+
+async function optionalReleaseEntry(path) {
+  try {
+    return await lstat(path);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return undefined;
+  }
 }
 
 async function hashFile(file) {
@@ -126,16 +135,21 @@ export async function publishRelease(source, release) {
     }
     for (const [file, original] of Object.entries(releaseDocs)) {
       const path = join(release, file);
-      const entry = await lstat(path, { throwIfNoEntry: false });
+      const entry = await optionalReleaseEntry(path);
       if (entry && !entry.isFile()) throw new Error(`Previous release ${file} must be a regular file`);
       const existing = entry ? await hashFile(path) : '';
       if (await hashFile(join(source, original)) !== existing) unchanged = false;
     }
     for (const file of statisticsFiles) {
-      const entry = await lstat(join(release, file), { throwIfNoEntry: false });
+      const entry = await optionalReleaseEntry(join(release, file));
       if (!entry?.isFile()) unchanged = false;
     }
-    if (unchanged) return 'Unchanged. The previous release and its metadata remain current.';
+    if (unchanged) {
+      const currentStatistics = JSON.parse(await readFile(join(release, 'statistics.json'), 'utf8'));
+      if (currentStatistics?.schemaVersion === statisticsSchemaVersion) {
+        return 'Unchanged. The previous release and its metadata remain current.';
+      }
+    }
   }
 
   await mkdir(lists, { recursive: true });

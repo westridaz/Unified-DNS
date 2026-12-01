@@ -479,6 +479,16 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   assert(tree.every((entry) => entry.startsWith('100644 blob ')));
   assert.match(await git(remote, 'show', `${published}:lists/metadata.json`), /"schemaVersion": 1/);
 
+  const firstStats = JSON.parse(await git(remote, 'show', `${published}:statistics.json`));
+  assert.equal(firstStats.previousRelease, null);
+  assert.equal(firstStats.updatedAt, metadata.updatedAt);
+  for (const id of ids) {
+    assert.equal(firstStats.profiles[id].changes, null);
+    assert.equal(firstStats.profiles[id].sha256, metadata.profiles[id].sha256);
+    assert(tree.some((entry) => entry.endsWith(`\tlists/unified-${id}.txt`)));
+  }
+  assert.match(await git(remote, 'show', `${published}:STATISTICS.md`), /Last successful publication/);
+
   const unchanged = await prepare('unchanged');
   assert.deepEqual(unchanged.baseline, metadata);
   const current = new URL('production/lists/', root);
@@ -525,4 +535,49 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   await buildProduction({ ...options, baseline: stale.baseline });
   await assert.rejects(publishRelease(directory, stale.release), /stale info/);
   assert.equal(await tip(), updated);
+
+  // Seed the pre-PR #8 release layout with unchanged rules and current docs.
+  await git(unchanged.release, 'rm', 'statistics.json', 'STATISTICS.md');
+  await git(unchanged.release, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'Legacy release');
+  await git(unchanged.release, 'push', 'origin', 'HEAD:refs/heads/production');
+  const legacyTip = await tip();
+  const legacy = await prepare('legacy');
+  await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||new.example.com^\n');
+  const upgrade = await buildProduction({ ...options, baseline: legacy.baseline });
+
+  // Prevent the JSON report from being written. Publication must fail before pushing.
+  const statisticsPath = join(legacy.release, 'statistics.json');
+  await mkdir(statisticsPath);
+  await assert.rejects(publishRelease(directory, legacy.release), { code: 'ERR_FS_EISDIR' });
+  assert.equal(await tip(), legacyTip);
+  await rm(statisticsPath, { recursive: true });
+
+  assert.match(await publishRelease(directory, legacy.release), /Published production commit/);
+  const upgraded = await tip();
+  assert.equal(await git(remote, 'rev-parse', `${upgraded}^`), legacyTip);
+  assert.deepEqual(await verifySnapshot(join(legacy.release, 'lists')), upgrade);
+  const upgradedStats = JSON.parse(await git(remote, 'show', `${upgraded}:statistics.json`));
+  assert.equal(upgradedStats.previousRelease, legacyTip);
+  assert.equal(upgradedStats.updatedAt, upgrade.updatedAt);
+  assert.deepEqual(upgradedStats.sources, upgrade.sources);
+  for (const id of ids) {
+    assert.equal(upgradedStats.profiles[id].changes.outputRules, 0);
+    assert.equal(upgradedStats.profiles[id].sha256, upgrade.profiles[id].sha256);
+  }
+  assert.match(await git(remote, 'show', `${upgraded}:STATISTICS.md`), /Last successful publication/);
+
+  await writeFile(statisticsPath, JSON.stringify({ ...upgradedStats, schemaVersion: 0 }));
+  await git(legacy.release, 'add', 'statistics.json');
+  await git(legacy.release, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'Older statistics schema');
+  await git(legacy.release, 'push', 'origin', 'HEAD:refs/heads/production');
+  const oldSchema = await prepare('old-schema');
+  assert.match(await publishRelease(directory, oldSchema.release), /Published production commit/);
+  const refreshed = await tip();
+  const refreshedStats = JSON.parse(await git(remote, 'show', `${refreshed}:statistics.json`));
+  assert.equal(refreshedStats.previousRelease, await git(remote, 'rev-parse', `${refreshed}^`));
+  assert.equal(refreshedStats.schemaVersion, upgradedStats.schemaVersion);
+
+  const currentStatistics = await prepare('current-statistics');
+  assert.match(await publishRelease(directory, currentStatistics.release), /Unchanged/);
+  assert.equal(await tip(), refreshed);
 });
