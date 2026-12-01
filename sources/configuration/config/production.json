@@ -9,7 +9,9 @@
     "oisd-big": 100000,
     "oisd-small": 25000,
     "oisd-nsfw": 100000,
-    "oisd-nsfw-small": 3000
+    "oisd-nsfw-small": 3000,
+    "blocklist": 0,
+    "allowlist": 0
   },
   "sourceRuleRatio": {
     "minimum": 0.5,

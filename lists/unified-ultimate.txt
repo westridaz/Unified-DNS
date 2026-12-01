@@ -2,7 +2,7 @@
 ! Description: The most aggressive general-purpose filtering profile.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-01T22:03:12.205Z
+! Last updated: 2026-12-01T22:16:18.157Z
 ! Rule count: 275346
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.

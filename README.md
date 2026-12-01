@@ -21,6 +21,8 @@ Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Ent
 | Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
 | Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
 | Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
+| Blocklist | [blocklist.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/blocklist.txt) |
+| Allowlist | [allowlist.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) |
 
 Verify a downloaded snapshot from its `lists/` directory with `sha256sum -c checksums.sha256`. Use a commit-pinned raw URL when retrieving several files from the same snapshot.
 
