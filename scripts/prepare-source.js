@@ -12,15 +12,17 @@ async function localInput(path, root) {
   return { raw, bytes: info.size, attempts: 0 };
 }
 
-export async function prepareSource(entry, root, directory, index, download) {
+export async function prepareSource(entry, root, directory, index, download, { allowMalformed = false, onDownload } = {}) {
   const remote = entry.source.startsWith('https://');
   const normalized = join(directory, `normalized-${index}.txt`);
   const filename = join(directory, `source-${index}.txt`);
   const { raw, ...transfer } = remote ? await download(entry.source) : await localInput(entry.source, root);
+  onDownload?.(transfer);
   const notices = [];
   let noticeBytes = 0;
   let lineNumber = 0;
   let inputRules = 0;
+  let malformedLines = 0;
 
   await pipeline(createReadStream(raw), async function* (chunks) {
     for await (const line of textLines(chunks)) {
@@ -41,17 +43,20 @@ export async function prepareSource(entry, root, directory, index, download) {
           yield `${rule}\n`;
         }
       } catch (error) {
-        throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+        if (!allowMalformed) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+        malformedLines += 1;
       }
     }
   }, createWriteStream(normalized));
   if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
 
+  const compilerStarted = performance.now();
   const validated = inputRules ? await compile({
     name: entry.name,
     sources: [{ source: normalized, type: entry.type, transformations: ['Validate'] }],
   }) : [];
 
+  const compilerDurationMs = inputRules ? performance.now() - compilerStarted : 0;
   let validRules = 0;
   let hasModifiers = false;
   await pipeline(async function* () {
@@ -63,11 +68,11 @@ export async function prepareSource(entry, root, directory, index, download) {
     }
   }, createWriteStream(filename));
 
-  if ((remote && validRules === 0) || (!remote && validRules !== inputRules)) {
+  if ((remote && validRules === 0) || (!remote && !allowMalformed && validRules !== inputRules)) {
     throw new Error(`Hostlist Compiler accepted ${validRules} of ${inputRules} rules`);
   }
   await rm(normalized);
-  return { filename, notices, inputRules, validRules, hasModifiers, ...transfer };
+  return { filename, notices, inputRules, validRules, malformedLines, hasModifiers, compilerDurationMs, ...transfer };
 }
 
 export async function prepareExclusions(paths, root, directory) {

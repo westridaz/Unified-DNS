@@ -19,7 +19,12 @@ export async function loadProductionPolicy(ids, root = repositoryRoot) {
       || ids.some((id) => !Number.isSafeInteger(minimum[id]) || minimum[id] < 1)) {
     throw new Error('minBlockingRules must specify a positive integer for each profile');
   }
-  return policy;
+  const ratio = policy.sourceRuleRatio ?? { minimum: 0.5, maximum: 1.5 };
+  if (!Number.isFinite(ratio.minimum) || ratio.minimum <= 0 || ratio.minimum >= 1
+      || !Number.isFinite(ratio.maximum) || ratio.maximum <= 1) {
+    throw new Error('sourceRuleRatio requires a minimum between 0 and 1 and a maximum above 1');
+  }
+  return { ...policy, sourceRuleRatio: ratio };
 }
 
 async function currentSnapshot(directory, ids) {
@@ -69,7 +74,7 @@ async function validateProfile(file, profile) {
   return hash.digest('hex');
 }
 
-export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline } = {}) {
+export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
   const configuration = await loadConfiguration(root, { checkLocalFiles: false });
@@ -88,7 +93,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
     snapshot = await mkdtemp(join(directory, '.snapshot-'));
     const { stats } = await stageLists({
       root, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
-      production: updatedAt,
+      production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource,
     });
     const checksums = [];
     for (const id of ids) {

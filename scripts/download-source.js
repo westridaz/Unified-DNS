@@ -31,6 +31,8 @@ export async function downloadSource(url, destination, {
   fetch = globalThis.fetch, timeoutMs = 45_000, attempts = 3, retryDelayMs = 500,
   log = console.log,
 } = {}) {
+  const started = performance.now();
+  const failures = [];
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
@@ -54,12 +56,15 @@ export async function downloadSource(url, destination, {
         }
       }, createWriteStream(destination), { signal });
       if (bytes === 0) throw new DownloadError('Empty response');
-      return { bytes, attempts: attempt };
+      return { bytes, attempts: attempt, downloadDurationMs: Math.round(performance.now() - started), failures };
     } catch (error) {
       const reason = signal.aborted ? `timed out after ${timeoutMs} ms`
         : [error.message, error.cause?.code].filter(Boolean).join(' ');
+      failures.push({ attempt, reason });
       if (attempt === attempts || error.retryable === false) {
-        throw new Error(`${reason} (attempt ${attempt}/${attempts})`, { cause: error });
+        const failure = new Error(`${reason} (attempt ${attempt}/${attempts})`, { cause: error });
+        failure.download = { attempts: attempt, downloadDurationMs: Math.round(performance.now() - started), failures };
+        throw failure;
       }
       log(`Retrying ${url} after attempt ${attempt}/${attempts}: ${reason}`);
       await delay(retryDelayMs * attempt);
