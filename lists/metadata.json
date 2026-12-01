@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T23:05:27.824Z",
-  "compilationDurationMs": 45777,
+  "updatedAt": "2026-12-01T23:12:13.324Z",
+  "compilationDurationMs": 39169,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -44,7 +44,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 242,
+      "downloadDurationMs": 189,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 80882
@@ -111,7 +111,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 43,
+      "downloadDurationMs": 46,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 180155
@@ -134,7 +134,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 44,
+      "downloadDurationMs": 42,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 225121
@@ -157,7 +157,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 1,
-      "downloadDurationMs": 447,
+      "downloadDurationMs": 496,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 275346
@@ -180,16 +180,16 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 5,
-      "downloadDurationMs": 1474,
+      "downloadDurationMs": 135,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 850174
     },
     "oisd-big": {
-      "bytes": 4778262,
+      "bytes": 4779490,
       "attempts": 1,
-      "inputRules": 212137,
-      "validRules": 212137,
+      "inputRules": 212189,
+      "validRules": 212189,
       "name": "OISD Big",
       "description": "OISD Big AdGuard Home feed.",
       "source": "https://big.oisd.nl/",
@@ -203,7 +203,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 1058,
+      "downloadDurationMs": 1188,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 212137
@@ -226,7 +226,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 945,
+      "downloadDurationMs": 950,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 63466
@@ -249,7 +249,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 4,
-      "downloadDurationMs": 1335,
+      "downloadDurationMs": 1166,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 439437
@@ -272,7 +272,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 4,
-      "downloadDurationMs": 639,
+      "downloadDurationMs": 627,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 16467
@@ -318,10 +318,10 @@
       "standaloneKind": "blocklist",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 981,
+      "downloadDurationMs": 1239,
       "failures": [],
-      "sizeStatus": "no baseline",
-      "previousValidRules": null
+      "sizeStatus": "normal",
+      "previousValidRules": 163
     },
     "allowlist": {
       "bytes": 86,
@@ -362,9 +362,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1624,
+      "compilationDurationMs": 1364,
       "rejectedRules": 0,
-      "sha256": "96e435b0aa0b37749d979b418c22ba612d44f74d2352cd2d733dbab824e62dbf"
+      "sha256": "8bde29faf51f877b8c980057c7152b4c01f9dd7008da05264ac3b5c32b6bf2f8"
     },
     "normal": {
       "inputRules": 180155,
@@ -380,9 +380,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2713,
+      "compilationDurationMs": 2221,
       "rejectedRules": 0,
-      "sha256": "96c4e302c46fd623a80a9db68a3b0f3c9d83a38f843e4fa2a27aa1c6c1b2d6d0"
+      "sha256": "4b5b0a82f017b931781355e45bf64386a5e2f0405baa3d8810f7dace3496e1d2"
     },
     "pro": {
       "inputRules": 225121,
@@ -398,9 +398,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 3331,
+      "compilationDurationMs": 2700,
       "rejectedRules": 0,
-      "sha256": "8ac4ef048511ddb861c8a4a066b54c11419223ffe15a8cea1246379f1ec996b1"
+      "sha256": "00e26fcb6c20981f0a6e3b2852ac3e0ed51d5ae9b44ec3483261396b90fe7071"
     },
     "ultimate": {
       "inputRules": 275346,
@@ -416,9 +416,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 4358,
+      "compilationDurationMs": 3934,
       "rejectedRules": 1,
-      "sha256": "d38f9af9c6a1a40cbd997bdf846b77ed3ffbdd5a6e4076970898ab006df035c2"
+      "sha256": "cd9617284925c1b729e4c70026b218cdac56799fee48e2d451fd0fed9455ce12"
     },
     "security": {
       "inputRules": 850174,
@@ -434,16 +434,16 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 13040,
+      "compilationDurationMs": 10242,
       "rejectedRules": 5,
-      "sha256": "b169acaf73273a91925a269617b92169c247e6da641050417fa4e05c6ebe38a9"
+      "sha256": "6e2df4304201d2c96e1d24a5c3f0c584658d3bb915b0d0a3049025e23de31332"
     },
     "oisd-big": {
-      "inputRules": 212137,
-      "blockingRules": 212137,
+      "inputRules": 212189,
+      "blockingRules": 212189,
       "exceptionRules": 0,
-      "outputRules": 212137,
-      "outputBytes": 4779545,
+      "outputRules": 212189,
+      "outputBytes": 4780773,
       "compression": true,
       "filename": "unified-oisd-big.txt",
       "sourceIds": [
@@ -452,9 +452,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 4159,
+      "compilationDurationMs": 3704,
       "rejectedRules": 0,
-      "sha256": "2a4d6a012251f4d12d486e460cb257e48ad783839c0abc8cb6936fff6c5aa2f7"
+      "sha256": "f45d86ffea406466b9b40f11ef9925c8247be0aa15ad18a4332f05891e13bec3"
     },
     "oisd-small": {
       "inputRules": 63466,
@@ -470,9 +470,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1845,
+      "compilationDurationMs": 1665,
       "rejectedRules": 0,
-      "sha256": "12b256b2ed59b985be9cac0684ca3abe82ec615590582a069785dfa053e337b3"
+      "sha256": "1375202a58ca018bc441c47a90a63e0e28abc2ff54432d4bde6e86923a175e7a"
     },
     "oisd-nsfw": {
       "inputRules": 439437,
@@ -486,9 +486,9 @@
         "oisd-nsfw"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 7376,
+      "compilationDurationMs": 6252,
       "rejectedRules": 4,
-      "sha256": "c7aa5b90e14d41a0c59b4916b3e28343aa5ec7209b0c40694f26a8ce15974817"
+      "sha256": "f4a3bbb3876f89bbf9df78fb51b3f631c043cd8dcdc2f566fe8c395e93c04d45"
     },
     "oisd-nsfw-small": {
       "inputRules": 16467,
@@ -502,9 +502,9 @@
         "oisd-nsfw-small"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 855,
+      "compilationDurationMs": 813,
       "rejectedRules": 4,
-      "sha256": "a666d49c21fe1b8f5b3220cee49d852cfe061057aa9aefaa7efbfc0afabcd0f8"
+      "sha256": "87ab2a377c90b995c8c6ebd17dae0c7df6434e9f316d59541ec46872faf27096"
     },
     "blocklist": {
       "inputRules": 163,
@@ -521,9 +521,9 @@
       "duplicateInputRules": 0,
       "kind": "blocklist",
       "sourcesFile": "custom/blocklist-sources.txt",
-      "compilationDurationMs": 991,
+      "compilationDurationMs": 1248,
       "rejectedRules": 0,
-      "sha256": "d1d7077a1afc89032048a38b039277bf2a295c674d77e143deb6ee8d8c382b0f"
+      "sha256": "31b3c95859c511b636a9e07ef475f9f20c7ff9650acc7beb9dbc4662a2ad3a76"
     },
     "allowlist": {
       "inputRules": 0,
@@ -539,11 +539,11 @@
       "duplicateInputRules": 0,
       "kind": "allowlist",
       "sourcesFile": "custom/allowlist-sources.txt",
-      "compilationDurationMs": 1,
+      "compilationDurationMs": 2,
       "rejectedRules": 0,
-      "sha256": "dcb63dc08b74ca66158e5e4f78a66cc68df2830db6f4a9e9c49f5b1da48fb30c"
+      "sha256": "54749e5d3b9e9cac041ebfbbfb31e5f1ba33ab3a59bc0dd3ca800a8352335669"
     }
   },
-  "sourceManifestSha256": "e1f5c1e3d16558b8b84ee87a4414c4ca631540ad23ca7c169bffa36484f3bb47",
-  "peakMemoryBytes": 1080086528
+  "sourceManifestSha256": "d21ac5728b9f2b3ffcef943e937404e596f6b364a5c265273a393c80724f34fc",
+  "peakMemoryBytes": 1253289984
 }
