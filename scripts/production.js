@@ -46,7 +46,7 @@ function validateBaseline(metadata, ids) {
   return metadata;
 }
 
-async function validateProfile(file, profile) {
+export async function validateProfile(file, profile) {
   const hash = createHash('sha256');
   const stream = createReadStream(file);
   stream.on('data', (chunk) => hash.update(chunk));
@@ -74,6 +74,10 @@ async function validateProfile(file, profile) {
   return hash.digest('hex');
 }
 
+export function minimumBlockingRules(policy, id, priorCount = 0) {
+  return Math.max(policy.minBlockingRules[id], Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
+}
+
 export async function buildProduction({ root = repositoryRoot, log = console.log, transport, baseline, onSource } = {}) {
   const started = performance.now();
   const updatedAt = new Date().toISOString();
@@ -99,8 +103,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
     for (const id of ids) {
       const profile = stats.profiles[id];
       const priorCount = (baseline ?? previous.metadata)?.profiles[id].blockingRules ?? 0;
-      const minimum = Math.max(policy.minBlockingRules[id],
-        Math.ceil(priorCount * (1 - policy.maxBlockingRuleDropFraction)));
+      const minimum = minimumBlockingRules(policy, id, priorCount);
       if (profile.blockingRules < minimum) {
         throw new Error(`Profile ${id}: ${profile.blockingRules} blocking rules below minimum ${minimum}`);
       }
