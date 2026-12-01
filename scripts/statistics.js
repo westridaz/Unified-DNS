@@ -1,3 +1,5 @@
+export const statisticsSchemaVersion = 1;
+
 export function sourceSize(location, count, previous, ratio) {
   if (!location.startsWith('https://')) return { sizeStatus: 'local', previousValidRules: null };
   if (previous?.source !== location || !Number.isSafeInteger(previous.validRules) || previous.validRules < 1) {
@@ -23,7 +25,7 @@ export function productionStatistics(metadata, previous, publication = {}) {
     }];
   }));
   return {
-    schemaVersion: 1, updatedAt: metadata.updatedAt, compilationDurationMs: metadata.compilationDurationMs,
+    schemaVersion: statisticsSchemaVersion, updatedAt: metadata.updatedAt, compilationDurationMs: metadata.compilationDurationMs,
     ...publication, profiles, sources: metadata.sources,
   };
 }
