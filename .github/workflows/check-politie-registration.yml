@@ -27,6 +27,12 @@ jobs:
           const reader = response.body.getReader();
           const first = await reader.read();
           assert(first.value?.length > 0, 'Feed must have a body');
+          const lines = new TextDecoder().decode(first.value).split('\n').slice(0, 40);
+          for (const line of lines) {
+            if (/^[!#]\s*(title|licen[cs]e|copyright|attribution|homepage|author)\s*:/i.test(line)) {
+              console.log('Feed notice:', JSON.stringify(line.slice(0, 300)));
+            }
+          }
           await reader.cancel();
           JS
       - name: Verify the activated Blocklist
@@ -38,4 +44,4 @@ jobs:
           npm ci --cache .npm --ignore-scripts --no-audit --no-fund
           npm run validate
           npm run compile -- --profile blocklist
-          awk '/^! Rule count: / { count = $NF } END { print "Standalone rule count:", count; exit !(count > 0) }' lists/blocklist.txt
+          awk 'NF && !/^[!#]/ { count++ } END { print "Standalone rule count:", count; exit !(count > 0) }' lists/blocklist.txt
