@@ -1,0 +1,19 @@
+# Unified-DNS v1.0.0 release notes
+
+**Draft for maintainer approval**
+
+Unified-DNS v1.0.0 is the first planned stable source release. It packages five AdGuard Home filtering profiles backed by HaGeZi feeds and shared custom rules. Use the existing [subscription URLs](../README.md#subscription-urls) for ongoing updates.
+
+- **Choose a profile.** Light, Normal, Pro, and Ultimate cover different general-purpose filtering needs. Security uses a dedicated threat feed.
+- **Verify production.** Each published snapshot has a SHA-256 manifest, build metadata, and a statistics report. Publication applies blocking-rule safeguards and retains the previous release on failure.
+- **Use the site and documentation.** The GitHub Pages site presents subscription links, published statistics, source attribution, and AdGuard Home setup. The project includes contribution, support, and security guides.
+- **Review source trials.** OISD Big and ShadowWhisperer Malware remain experimental. The production registry continues to use the five enabled HaGeZi feeds.
+
+## Known limitations
+
+- Aggressive profiles can block legitimate services. See the [troubleshooting guide](../README.md#troubleshooting).
+- Published statistics describe the last successful publication. An unchanged build retains its previous timestamp, and the site may show statistics as unavailable if the reports cannot be fetched or disagree.
+- The current Hostlist Compiler dependency tree has open npm audit findings. The [readiness report](v1.0.0-readiness.md#security-and-reliability) records their severity and the remaining release decisions.
+- The release review verified AdGuard Home v1.0.0 in an isolated Linux instance. Other client versions and platforms were outside that test.
+
+Use the [release checklist](release-checklist.md) before tagging or publishing.

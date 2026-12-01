@@ -109,6 +109,10 @@ For other questions and safe reporting guidance, see [Support](SUPPORT.md) and t
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local builds, tests, rule changes, and source proposals. The [issue forms](https://github.com/westridaz/Unified-DNS/issues/new/choose) cover false positives, missed blocking, source suggestions, and bugs.
 
+## Releases
+
+Unified-DNS versions the source project using [Semantic Versioning](https://semver.org/). GitHub Releases identify source versions. Blocklist subscriptions continue to follow the `production` branch and update on its own schedule. See the [changelog](CHANGELOG.md) and [release checklist](docs/release-checklist.md).
+
 ## Credits and licensing
 
 Unified-DNS and its custom rules are licensed under the [GNU General Public License v3.0](LICENSE). HaGeZi maintains the upstream [DNS Blocklists](https://github.com/hagezi/dns-blocklists) under [GPL-3.0](https://raw.githubusercontent.com/hagezi/dns-blocklists/main/LICENSE). AdGuard maintains the [GPL-3.0 Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler/blob/v3.0.0/LICENSE).
