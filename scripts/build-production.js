@@ -11,7 +11,10 @@ try {
   if (process.env.NODE_USE_ENV_PROXY !== '0') http.setGlobalProxyFromEnv?.();
   const baselinePath = process.env.PRODUCTION_BASELINE;
   const baseline = baselinePath ? JSON.parse(await readFile(baselinePath, 'utf8')) : undefined;
-  const metadata = await buildProduction({ baseline, onSource: (event) => events.push(event) });
+  const metadata = await buildProduction({
+    baseline, onSource: (event) => events.push(event),
+    preservation: process.env.PRODUCTION_PRESERVE_SOURCES === '1' ? {} : undefined,
+  });
   console.log(`Published production/lists in ${metadata.compilationDurationMs} ms`);
   for (const [id, profile] of Object.entries(metadata.profiles)) {
     console.log(`${id}: ${profile.outputRules} rules (${profile.blockingRules} blocking, ${profile.exceptionRules} exceptions), ${profile.rejectedRules} rejected at input validation, ${profile.outputBytes} bytes`);

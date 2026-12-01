@@ -444,8 +444,14 @@ test('interruption after staging four profiles leaves the production pointer int
 test('publishes atomically to a new Git branch, skips unchanged builds and rejects stale pushes', async (t) => {
   const adblock = await fixture('adblock');
   let stamp = '1508';
+  const revision = 'a'.repeat(40);
+  const fixtureLicense = 'Fixture license';
   const { directory, root, options } = await setup(t, {
     respond(request, response) {
+      if (request.url === `/${revision}/adblock`) {
+        response.end(`! Last modified: 01 Dec 2026 15:08 UTC\n! Version: 2026.1201.1508.16\n${adblock}`);
+        return true;
+      }
       if (request.url !== '/adblock') return false;
       response.end(`! Last modified: 01 Dec 2026 15:${stamp.slice(-2)} UTC\n! Version: 2026.1201.${stamp}.16\n${adblock}`);
       return true;
@@ -467,17 +473,38 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   await git(directory, 'remote', 'add', 'origin', pathToFileURL(remote).href);
   await git(directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'source');
   await mkdir(join(directory, 'docs'));
-  await writeFile(join(directory, 'LICENSE'), 'Fixture license');
+  await writeFile(join(directory, 'LICENSE'), fixtureLicense);
+  await writeFile(join(directory, 'package.json'), '{}');
+  await writeFile(join(directory, 'package-lock.json'), '{}');
+  await writeFile(join(directory, 'config/source-preservation.json'), JSON.stringify({ upstreams: [{
+    prefix: 'https://fixture.example/',
+    git: 'https://fixture.example/upstream.git',
+    ref: 'refs/heads/main',
+    immutablePrefix: 'https://fixture.example/{commit}/',
+    license: 'GPL-3.0',
+    licenseUrl: 'https://fixture.example/license',
+    licenseSha256: createHash('sha256').update(fixtureLicense).digest('hex'),
+  }] }));
+  const build = (extra = {}) => buildProduction({ ...options, preservation: { resolve: () => revision }, ...extra });
   await writeFile(join(directory, 'docs', 'upstream-sources.md'), 'Fixture attribution');
   await writeFile(join(directory, 'docs', 'release-readme.md'), 'Fixture README');
 
   const first = await prepare('first');
   assert.equal(first.baseline, '');
-  const metadata = await buildProduction(options);
+  const metadata = await build();
   assert.match(await publishRelease(directory, first.release), /Published production commit/);
   const published = await tip();
   const tree = (await git(remote, 'ls-tree', '-r', published)).split('\n');
-  assert.equal(tree.length, 12);
+  const sourceManifest = JSON.parse(await git(remote, 'show', `${published}:sources/manifest.json`));
+  assert.equal(sourceManifest.sourceCommit, await git(directory, 'rev-parse', 'HEAD'));
+  assert.equal(sourceManifest.compilerVersion, '3.0.0');
+  assert.equal(sourceManifest.upstreamInputs.adblock.immutableUrl, `https://fixture.example/${revision}/adblock`);
+  assert.equal(sourceManifest.upstreamInputs.hosts.immutableUrl, null);
+  const archivedHosts = await git(remote, 'show', `${published}:sources/${sourceManifest.upstreamInputs.hosts.archive}`);
+  assert.equal(archivedHosts, (await fixture('hosts')).trim());
+  assert.equal(sourceManifest.upstreamInputs.adblock.sha256, sourceManifest.upstreamInputs.alias.sha256);
+  assert.equal(tree.filter((entry) => entry.includes('sources/inputs/')).length, 2);
+  assert.equal(tree.filter((entry) => entry.includes('lists/')).length, 7);
   assert(tree.every((entry) => entry.startsWith('100644 blob ')));
   assert.match(await git(remote, 'show', `${published}:lists/metadata.json`), /"schemaVersion": 1/);
 
@@ -498,30 +525,44 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   await rm(new URL('production/', root), { recursive: true });
   await new Promise((resolve) => setTimeout(resolve, 5));
   stamp = '1509';
-  const later = await buildProduction({ ...options, baseline: unchanged.baseline });
+  const later = await build({ baseline: unchanged.baseline });
   assert.notEqual(later.updatedAt, metadata.updatedAt);
+  const pointer = await readlink(new URL('production/lists', root));
+  await writeFile(join(directory, 'LICENSE'), 'Unreviewed license');
+  await assert.rejects(build({ baseline: unchanged.baseline }), /no approved redistribution terms/);
+  assert.equal(await readlink(new URL('production/lists', root)), pointer);
+  assert.equal(await tip(), published);
+  await writeFile(join(directory, 'LICENSE'), fixtureLicense);
+  const currentManifest = JSON.parse(await readFile(new URL('sources/manifest.json', current)));
+  assert.equal(currentManifest.upstreamInputs.adblock.immutableUrl, null);
+  const archived = new URL(`sources/${currentManifest.upstreamInputs.adblock.archive}`, current);
+  const archiveBytes = await readFile(archived);
+  await writeFile(archived, 'corrupted input');
+  await assert.rejects(publishRelease(directory, unchanged.release), /corrupt source archive/);
+  assert.equal(await tip(), published);
+  await writeFile(archived, archiveBytes);
   assert.match(await publishRelease(directory, unchanged.release), /Unchanged/);
   assert.equal(await tip(), published);
   assert.equal((await verifySnapshot(join(unchanged.release, 'lists'))).updatedAt, metadata.updatedAt);
 
   await writeFile(new URL('custom/exclusions.txt', root), '*\n');
-  await assert.rejects(buildProduction({ ...options, baseline: unchanged.baseline }), /no blocking rules/);
+  await assert.rejects(build({ baseline: unchanged.baseline }), /no blocking rules/);
   assert.equal(await tip(), published);
   await writeFile(new URL('custom/exclusions.txt', root), originalExclusions);
   await writeFile(new URL('custom/blacklist.txt', root), '');
   await rm(new URL('production/', root), { recursive: true });
-  await assert.rejects(buildProduction({ ...options, baseline: unchanged.baseline }), /below minimum/);
+  await assert.rejects(build({ baseline: unchanged.baseline }), /below minimum/);
   assert.equal(await tip(), published);
 
   const stale = await prepare('stale');
   await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||new.example.com^\n');
-  await buildProduction({ ...options, baseline: unchanged.baseline });
+  await build({ baseline: unchanged.baseline });
   await assert.rejects(async () => {
     await writeFile(new URL('unified-light.txt', current), 'corrupted');
     await publishRelease(directory, unchanged.release);
   }, /Checksum mismatch for unified-light.txt/);
   assert.equal(await tip(), published);
-  await buildProduction({ ...options, baseline: unchanged.baseline });
+  await build({ baseline: unchanged.baseline });
   await publishRelease(directory, unchanged.release);
   const updated = await tip();
   assert.notEqual(updated, published);
@@ -534,7 +575,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   assert.match(await git(remote, 'show', `${updated}:STATISTICS.md`), /Last successful publication/);
   assert.equal(await git(remote, 'rev-parse', `${updated}^`), published);
   await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||other.example.com^\n');
-  await buildProduction({ ...options, baseline: stale.baseline });
+  await build({ baseline: stale.baseline });
   await assert.rejects(publishRelease(directory, stale.release), /stale info/);
   assert.equal(await tip(), updated);
 
@@ -545,7 +586,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   const legacyTip = await tip();
   const legacy = await prepare('legacy');
   await writeFile(new URL('custom/blacklist.txt', root), '||local.example.com^\n||new.example.com^\n');
-  const upgrade = await buildProduction({ ...options, baseline: legacy.baseline });
+  const upgrade = await build({ baseline: legacy.baseline });
 
   // Prevent the JSON report from being written. Publication must fail before pushing.
   const statisticsPath = join(legacy.release, 'statistics.json');
