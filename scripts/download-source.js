@@ -12,12 +12,13 @@ class DownloadError extends Error {
   }
 }
 
-async function request(url, fetch, signal) {
+async function request(url, fetch, signal, allowRedirects) {
   for (let redirects = 0; redirects < 5; redirects += 1) {
     const response = await fetch(url, { signal, redirect: 'manual' });
     if (!REDIRECTS.has(response.status)) return response;
     const location = response.headers.get('location');
     await response.body?.cancel();
+    if (!allowRedirects) throw new DownloadError('External feed redirects are not allowed');
     if (!location) throw new DownloadError('Redirect has no Location header');
     url = new URL(location, url);
     if (url.protocol !== 'https:' || url.username || url.password) {
@@ -29,14 +30,14 @@ async function request(url, fetch, signal) {
 
 export async function downloadSource(url, destination, {
   fetch = globalThis.fetch, timeoutMs = 45_000, attempts = 3, retryDelayMs = 500,
-  log = console.log,
+  log = console.log, allowRedirects = true,
 } = {}) {
   const started = performance.now();
   const failures = [];
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const signal = AbortSignal.timeout(timeoutMs);
     try {
-      const response = await request(url, fetch, signal);
+      const response = await request(url, fetch, signal, allowRedirects);
       const contentType = response.headers.get('content-type') ?? '';
       if (response.status !== 200 || !response.body || response.headers.has('content-range') || /html|json|xml/i.test(contentType)) {
         await response.body?.cancel();

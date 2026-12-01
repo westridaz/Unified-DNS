@@ -1,0 +1,37 @@
+name: Verify OISD canonical inputs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-oisd.yml'
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare canonical input and pinned publisher file
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(git ls-remote --exit-code https://github.com/sjhgvr/oisd.git refs/heads/main | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          success=true
+          for profile in big small nsfw nsfw-small; do
+            file=${profile//-/_}
+            if canonical_status=$(curl --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 104857600 -w '%{http_code}' "https://$profile.oisd.nl/" -o "$work/canonical") &&
+               pinned_status=$(curl --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 104857600 -w '%{http_code}' "https://raw.githubusercontent.com/sjhgvr/oisd/$revision/abp_$file.txt" -o "$work/pinned") &&
+               [[ "$canonical_status" == 200 && "$pinned_status" == 200 && -s "$work/canonical" ]] &&
+               cmp -s "$work/canonical" "$work/pinned"; then
+              echo "$profile matches $revision"
+            else
+              echo "::error::$profile could not be verified against $revision"
+              success=false
+            fi
+          done
+          "$success"

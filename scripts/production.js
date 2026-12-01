@@ -6,19 +6,19 @@ import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stageLists } from './compilation.js';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
-import { isComment, normalizeRule, textLines } from './filter-format.js';
+import { isComment, normalizeRule, normalizeStandaloneRule, textLines } from './filter-format.js';
 import { acquireBuildLock } from './publish-lists.js';
 import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
 import { preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
 
-export async function loadProductionPolicy(ids, root = repositoryRoot) {
+export async function loadProductionPolicy(ids, root = repositoryRoot, profiles = {}) {
   const policy = JSON.parse(await readFile(new URL('config/production.json', root), 'utf8'));
   const { maxBlockingRuleDropFraction: drop, minBlockingRules: minimum } = policy;
   if (!Number.isFinite(drop) || drop < 0 || drop > 1) {
     throw new Error('maxBlockingRuleDropFraction must be between 0 and 1');
   }
   if (!minimum || Object.keys(minimum).length !== ids.length
-      || ids.some((id) => !Number.isSafeInteger(minimum[id]) || minimum[id] < 1)) {
+      || ids.some((id) => !Number.isSafeInteger(minimum[id]) || minimum[id] < (profiles[id]?.kind ? 0 : 1))) {
     throw new Error('minBlockingRules must specify a positive integer for each profile');
   }
   const ratio = policy.sourceRuleRatio ?? { minimum: 0.5, maximum: 1.5 };
@@ -43,7 +43,7 @@ async function currentSnapshot(directory) {
 function validateBaseline(metadata) {
   const counts = Object.values(metadata?.profiles ?? {});
   if (metadata?.schemaVersion !== 1 || !counts.length
-      || counts.some(({ blockingRules }) => !Number.isSafeInteger(blockingRules) || blockingRules < 1)) {
+      || counts.some(({ blockingRules, kind }) => !Number.isSafeInteger(blockingRules) || blockingRules < (kind ? 0 : 1))) {
     throw new Error('Invalid previous production metadata');
   }
   return metadata;
@@ -64,12 +64,13 @@ export async function validateProfile(file, profile) {
     if (!line || isComment(line)) continue;
     if (previous !== undefined && previous >= line) throw new Error('Rules must be unique and sorted');
     previous = line;
-    normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
+    if (profile.kind) normalizeStandaloneRule(line, profile.kind);
+    else normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
     if (line.startsWith('@@')) exceptions += 1;
     else blocking += 1;
   }
 
-  if (!blocking || blocking !== profile.blockingRules || exceptions !== profile.exceptionRules
+  if ((!profile.kind && !blocking) || blocking !== profile.blockingRules || exceptions !== profile.exceptionRules
       || blocking + exceptions !== declaredCount || declaredCount !== profile.outputRules
       || (await stat(file)).size !== profile.outputBytes) {
     throw new Error('Staged file does not match rule counts or size');
@@ -87,7 +88,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
   let configuration = await loadConfiguration(root, { checkLocalFiles: false });
   const allIds = Object.keys(configuration.profileConfig.profiles);
   const ids = includeReview ? allIds : productionProfileIds(configuration.profileConfig);
-  let policy = await loadProductionPolicy(allIds, root);
+  let policy = await loadProductionPolicy(allIds, root, configuration.profileConfig.profiles);
   if (baseline !== undefined) validateBaseline(baseline);
   const directory = fileURLToPath(new URL('production/', root));
   await mkdir(directory, { recursive: true });
@@ -107,12 +108,12 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       const localInputs = ids.flatMap((id) => enabledSourceIds(sources, profileConfig, id))
         .map((id) => sources[id].source).filter((source) => !source.startsWith('https://'));
       archivedConfiguration = await stageSourceConfiguration(
-        root, sourceArchive, [...localInputs, ...ids.flatMap((id) =>
+        root, sourceArchive, [...localInputs, ...ids.map((id) => profileConfig.profiles[id].sourcesFile).filter(Boolean), ...ids.flatMap((id) =>
           profileConfig.profiles[id].exclusionsSources ?? profileConfig.exclusionsSources)],
       );
       buildRoot = pathToFileURL(join(sourceArchive, 'configuration') + '/');
-      configuration = await loadConfiguration(buildRoot, { checkLocalFiles: false });
-      policy = await loadProductionPolicy(allIds, buildRoot);
+      configuration = await loadConfiguration(buildRoot, { checkLocalFiles: false, licenseRoot: root });
+      policy = await loadProductionPolicy(allIds, buildRoot, configuration.profileConfig.profiles);
     }
     const { stats, downloads, usedExclusions } = await stageLists({
       root: buildRoot, configuration, ids, directory: work, outputDirectory: snapshot, log, transport,
@@ -122,7 +123,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
     for (const id of ids) {
       const profile = stats.profiles[id];
       const priorCount = (baseline ?? previous.metadata)?.profiles[id]?.blockingRules ?? 0;
-      const minimum = minimumBlockingRules(policy, id, priorCount);
+      const minimum = minimumBlockingRules(policy, id, profile.kind ? 0 : priorCount);
       if (profile.blockingRules < minimum) {
         throw new Error(`Profile ${id}: ${profile.blockingRules} blocking rules below minimum ${minimum}`);
       }

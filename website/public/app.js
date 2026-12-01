@@ -101,7 +101,7 @@ function renderProfiles(profiles, config, sources) {
     const feeds = upstreams(profile, config, sources);
     const url = new URL(profile.output, production).href;
     const card = element('article', undefined, 'card');
-    card.dataset.provider = profile.provider;
+    card.dataset.provider = profile.kind ?? profile.provider;
     card.dataset.category = profile.purpose;
     const upstream = element('p', 'Upstream: ', 'source');
     for (const [index, feed] of feeds.entries()) {
@@ -110,7 +110,7 @@ function renderProfiles(profiles, config, sources) {
     }
     if (!feeds.length) upstream.append('No enabled upstream feed');
     if (profile.publish === false) {
-      card.append(element('h3', profile.name), element('p', profile.description), upstream,
+      card.append(element('h4', profile.name), element('p', profile.description), upstream,
         element('p', 'Pending production review. Use the upstream feed for now.', 'notice'));
       return card;
     }
@@ -177,21 +177,40 @@ function renderProfiles(profiles, config, sources) {
 
     const actions = element('div', undefined, 'actions');
     actions.append(copy, download);
-    card.append(element('h3', profile.name), element('p', profile.description), upstream, metrics);
-    card.append(delta, actions, subscription);
+    card.append(element('h4', profile.name), element('p', profile.description));
+    if (profile.kind) {
+      const edit = element('p', undefined, 'actions');
+      edit.append(
+        link('Edit rules on GitHub', `${repository}/edit/main/custom/${profile.kind}.txt`),
+        link('Edit source URLs on GitHub', `${repository}/edit/main/${profile.sourcesFile}`),
+      );
+      const pending = element('p', 'Awaiting the first verified production publication.', 'notice');
+      metrics.hidden = actions.hidden = subscription.hidden = true;
+      Object.assign(metricFields.get(id), { pending, bulk: [metrics, actions, subscription] });
+      card.append(edit, pending);
+    } else {
+      card.append(upstream);
+    }
+    card.append(metrics, delta, actions, subscription);
     return card;
   });
   const groups = [
-    [byId('profile-cards'), cards.filter((card) => card.dataset.category !== 'adult-content')],
-    [byId('adult-profile-cards'), cards.filter((card) => card.dataset.category === 'adult-content')],
-  ];
+    ['profile-cards', (card) => card.dataset.provider === 'hagezi'],
+    ['oisd-profile-cards', (card) => card.dataset.provider === 'oisd' && card.dataset.category !== 'adult-content'],
+    ['adult-profile-cards', (card) => card.dataset.category === 'adult-content'],
+    ['blocklist-cards', (card) => card.dataset.provider === 'blocklist'],
+    ['allowlist-cards', (card) => card.dataset.provider === 'allowlist'],
+  ].map(([id, predicate]) => [byId(id), cards.filter(predicate)]);
   for (const [grid, items] of groups) grid.replaceChildren(...items);
   const provider = byId('provider-filter');
   const filterCards = () => {
+    const visible = new Set();
     for (const [grid, items] of groups) {
       for (const card of items) card.hidden = provider.value !== 'all' && card.dataset.provider !== provider.value;
       grid.parentElement.hidden = items.every((card) => card.hidden);
+      if (!grid.parentElement.hidden) visible.add(grid.closest('[data-profile-group]'));
     }
+    for (const section of document.querySelectorAll('[data-profile-group]')) section.hidden = !visible.has(section);
   };
   provider.addEventListener('change', filterCards);
   filterCards();
@@ -237,9 +256,14 @@ function assertRelease(statistics, metadata, profiles) {
 }
 
 function renderRelease(profiles, sources, { statistics, metadata }, metricFields) {
-  for (const [id, { blocking, exceptions, bytes, delta }] of metricFields) {
+  for (const [id, { blocking, exceptions, bytes, delta, pending, bulk }] of metricFields) {
     const profile = metadata.profiles[id];
     if (!profile) continue;
+    if (pending) {
+      pending.hidden = profile.outputRules !== 0;
+      pending.textContent = 'This list is empty. Add it in AdGuard Home after it contains a rule.';
+      for (const item of bulk) item.hidden = false;
+    }
     blocking.lastElementChild.textContent = displayCount(profile.blockingRules);
     exceptions.lastElementChild.textContent = displayCount(profile.exceptionRules);
     bytes.lastElementChild.textContent = size(profile.outputBytes);

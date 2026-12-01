@@ -57,16 +57,34 @@
           <option value="all">All profiles</option>
           <option value="hagezi">HaGeZi</option>
           <option value="oisd">OISD</option>
+          <option value="blocklist">Blocklist</option>
+          <option value="allowlist">Allowlist</option>
         </select>
       </div>
-      <section class="profile-group" aria-labelledby="standard-profiles">
-        <h3 id="standard-profiles">General-purpose and security</h3>
-        <div id="profile-cards" class="card-grid"></div>
+      <section class="profile-group" data-profile-group aria-labelledby="hagezi-profiles">
+        <h3 id="hagezi-profiles">HaGeZi</h3>
+        <div><div id="profile-cards" class="card-grid"></div></div>
       </section>
-      <section class="profile-group" aria-labelledby="adult-profiles">
-        <h3 id="adult-profiles">Adult-content filtering</h3>
-        <div id="adult-profile-cards" class="card-grid"></div>
+      <section class="profile-group" data-profile-group aria-labelledby="oisd-profiles">
+        <h3 id="oisd-profiles">OISD</h3>
+        <div>
+          <h4>General-purpose filtering</h4>
+          <div id="oisd-profile-cards" class="card-grid"></div>
+        </div>
+        <div>
+          <h4>Adult-content filtering</h4>
+          <div id="adult-profile-cards" class="card-grid"></div>
+        </div>
       </section>
+      <section class="profile-group" data-profile-group aria-labelledby="standalone-blocklist">
+        <h3 id="standalone-blocklist">Blocklist</h3>
+        <div><div id="blocklist-cards" class="card-grid"></div></div>
+      </section>
+      <section class="profile-group" data-profile-group aria-labelledby="standalone-allowlist">
+        <h3 id="standalone-allowlist">Allowlist</h3>
+        <div><div id="allowlist-cards" class="card-grid"></div></div>
+      </section>
+      <p class="notice">Standalone input files and published rules are public. Keep private hostnames and credentials out of these files.</p>
       <p id="clipboard-status" class="visually-hidden" role="status"></p>
     </section>
 
@@ -107,7 +125,7 @@
     </section>
 
     <section class="shell section" id="install" aria-labelledby="install-title">
-      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Choose a published profile and add its subscription URL.</p></div>
+      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Add Blocklist under DNS blocklists and Allowlist under DNS allowlists. Choose a published provider profile for general-purpose filtering.</p></div>
       <div class="install-grid">
         <div class="panel">
           <h3>Choose a profile</h3>

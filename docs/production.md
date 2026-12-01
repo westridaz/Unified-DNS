@@ -28,7 +28,7 @@ A fresh runner verifies the previous release before using its counts as the redu
 
 ## Adding approved profiles
 
-Development builds include all configured profiles. For a local full-snapshot review, run `PRODUCTION_INCLUDE_REVIEW=1 npm run build:production`. Candidate output is local. The publisher requires exactly the approved profile set, and rejects dropping any profile already present in the previous release. Historical snapshots remain valid against their own manifests. A new profile uses its configured absolute floor and has no release-to-release delta on first publication. Existing profiles keep both checks.
+Development builds include all configured profiles. For a local full-snapshot review, run `PRODUCTION_INCLUDE_REVIEW=1 npm run build:production`. Candidate output is local. The publisher requires exactly the approved profile set, and rejects dropping any profile already present in the previous release. Historical snapshots remain valid against their own manifests. A new provider profile uses its configured absolute floor and has no release-to-release delta on first publication. Existing provider profiles keep both checks. Standalone Blocklist and Allowlist allow zero rules and deliberate edits that remove any number of rules. See the [standalone guide](standalone-subscriptions.md).
 
 ## Matching source archive
 

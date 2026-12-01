@@ -139,5 +139,31 @@
     "enabled": true,
     "attribution": "OISD, Stephan van Ruth",
     "provider": "oisd"
+  },
+  "blocklist": {
+    "name": "Blocklist",
+    "description": "Unified-DNS blocklist rules.",
+    "source": "custom/blocklist.txt",
+    "homepage": "https://github.com/westridaz/Unified-DNS",
+    "license": "GPL-3.0-only",
+    "licenseUrl": "https://github.com/westridaz/Unified-DNS/blob/main/LICENSE",
+    "category": "custom",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "Unified-DNS contributors",
+    "standaloneKind": "blocklist"
+  },
+  "allowlist": {
+    "name": "Allowlist",
+    "description": "Unified-DNS allowlist rules.",
+    "source": "custom/allowlist.txt",
+    "homepage": "https://github.com/westridaz/Unified-DNS",
+    "license": "GPL-3.0-only",
+    "licenseUrl": "https://github.com/westridaz/Unified-DNS/blob/main/LICENSE",
+    "category": "custom",
+    "type": "adblock",
+    "enabled": true,
+    "attribution": "Unified-DNS contributors",
+    "standaloneKind": "allowlist"
   }
 }

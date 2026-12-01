@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { downloadSource } from './download-source.js';
+import { publicFeedFetch } from './standalone.js';
 
 const exec = promisify(execFile);
 const require = createRequire(import.meta.url);
@@ -73,6 +74,7 @@ export async function preserveSources({
     const approval = upstreams.find((rule) => (Object.hasOwn(rule.references ?? {}, source.source)
       || (rule.prefix && source.source.startsWith(rule.prefix)
         && /^[a-zA-Z0-9._-]+$/.test(source.source.slice(rule.prefix.length))))
+      && (!source.standaloneKind || rule.allowStandalone === true)
       && rule.license === 'GPL-3.0' && source.license === rule.license
       && source.licenseUrl === rule.licenseUrl && rule.licenseSha256 === licenseSha256);
     if (!approval || !source.attribution?.trim()) {
@@ -85,18 +87,21 @@ export async function preserveSources({
       const digest = await hashFile(raw);
       const archive = `inputs/${digest}.txt`;
       await copyFile(raw, join(directory, archive));
-      if (!revisions.has(approval.git)) {
+      if (approval.git && !revisions.has(approval.git)) {
         revisions.set(approval.git, await Promise.resolve().then(() => resolve(approval)).catch(() => undefined));
       }
       const revision = revisions.get(approval.git);
       let immutableUrl = null;
-      if (commit.test(revision)) {
+      if (commit.test(revision) && (approval.references?.[source.source] || approval.immutablePrefix)) {
         const template = approval.references?.[source.source]
           ?? approval.immutablePrefix + source.source.slice(approval.prefix.length);
         const candidate = template.replace('{commit}', revision);
         const verification = join(directory, '.verify-input');
         try {
-          await downloadSource(candidate, verification, { ...transport, attempts: 1, timeoutMs: 10000, log });
+          await downloadSource(candidate, verification, {
+            ...transport, attempts: 1, timeoutMs: 10000, log,
+            ...(source.standaloneKind && { fetch: transport?.fetch ?? publicFeedFetch, allowRedirects: false }),
+          });
           if (await hashFile(verification) === digest) immutableUrl = candidate;
         } catch {
           log(`Immutable source reference unavailable for ${id}; using archived input`);
@@ -154,7 +159,8 @@ export async function verifySourceArchive(directory, metadata) {
   const localPaths = Object.values(metadata.sources).map((source) => source.source).filter((url) => !url.startsWith('https://'));
   if (manifest.schemaVersion !== 1 || !commit.test(manifest.sourceCommit)
       || !/^\d+\.\d+\.\d+$/.test(manifest.compilerVersion)
-      || ![...configFiles, ...localPaths, ...metadata.exclusionsSources]
+      || ![...configFiles, ...localPaths, ...metadata.exclusionsSources,
+        ...Object.values(metadata.profiles).map(({ sourcesFile }) => sourcesFile).filter(Boolean)]
         .every((file) => Object.hasOwn(manifest.configuration, file))
       || Object.keys(manifest.upstreamInputs).length !== upstreams.length) {
     throw new Error('Invalid source preservation manifest');

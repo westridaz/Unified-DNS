@@ -24,7 +24,7 @@ async function runTrials(output) {
   const { sources, profiles } = await readJson(new URL('experiments/multi-source.json', repositoryRoot));
   const configuration = await loadConfiguration();
   const ids = Object.keys(profiles);
-  const policy = await loadProductionPolicy(Object.keys(configuration.profileConfig.profiles));
+  const policy = await loadProductionPolicy(Object.keys(configuration.profileConfig.profiles), undefined, configuration.profileConfig.profiles);
   const updatedAt = new Date().toISOString();
   const work = await mkdtemp(join(tmpdir(), 'unified-dns-trials-'));
   const snapshots = {};

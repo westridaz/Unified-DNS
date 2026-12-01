@@ -4,7 +4,7 @@ import { resolveProfile } from './resolve-profile.js';
 
 try {
   const { sources, profileConfig } = await loadConfiguration();
-  await loadProductionPolicy(Object.keys(profileConfig.profiles));
+  await loadProductionPolicy(Object.keys(profileConfig.profiles), undefined, profileConfig.profiles);
   for (const id of Object.keys(profileConfig.profiles)) {
     const { name, sources: enabled } = resolveProfile(sources, profileConfig, id);
     console.log(`${name}: ${enabled.length} enabled source(s)`);

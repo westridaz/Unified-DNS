@@ -66,3 +66,22 @@ export function normalizeRule(line, type) {
   }
   throw new Error('Invalid or unsupported DNS filtering rule');
 }
+
+export function normalizeStandaloneRule(line, kind) {
+  const hostname = domain(line);
+  if (hostname) return [`${kind === 'allowlist' ? '@@' : ''}|${hostname}^`];
+  if (line.startsWith('@@') !== (kind === 'allowlist')) {
+    throw new Error(kind === 'allowlist' ? 'Allowlist rules must be AdGuard exceptions (start with @@)'
+      : 'Blocklist rules must block, not create exceptions');
+  }
+  const rule = normalizeRule(line, 'adblock')[0];
+  const modifiers = (rule.startsWith('/') || rule.startsWith('@@/'))
+    ? /\/\$(.*)$/.exec(rule)?.[1] : rule.split('$')[1];
+  if (modifiers !== undefined && !modifiers.split(',').every((modifier) =>
+    /^(?:important|(?:client|ctag|dnstype|denyallow)=[^,\s]+)$/.test(modifier))) {
+    throw new Error('Unsupported or inappropriate standalone DNS modifier');
+  }
+  const anchored = /^(@@)?(\|{1,2})([^|^$]+)(\^.*)$/.exec(rule);
+  const canonical = anchored && domain(anchored[3]);
+  return [canonical ? `${anchored[1] ?? ''}${anchored[2]}${canonical}${anchored[4]}` : rule];
+}
