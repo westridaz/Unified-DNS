@@ -8,16 +8,16 @@ const [sources, profileConfig] = await Promise.all(
     JSON.parse(await readFile(new URL(`../config/${name}.json`, import.meta.url), 'utf8'))),
 );
 
-test('profile resolution includes the selected upstream and both shared local inputs', () => {
+test('profile resolution includes the selected upstream and only its configured custom inputs', () => {
   for (const [id, profile] of Object.entries(profileConfig.profiles)) {
     const resolved = resolveProfile(sources, profileConfig, id);
-    assert.deepEqual(resolved.sources, [...profile.sources, ...profileConfig.sharedSources]
+    assert.deepEqual(resolved.sources, [...profile.sources, ...(profile.sharedSources ?? profileConfig.sharedSources)]
       .map((sourceId) => {
         const { name, type, source } = sources[sourceId];
         return { name, type, source };
       }));
     assert.equal(resolved.output, `lists/unified-${id}.txt`);
-    assert.deepEqual(resolved.exclusionsSources, ['custom/exclusions.txt']);
+    assert.deepEqual(resolved.exclusionsSources, profile.exclusionsSources ?? ['custom/exclusions.txt']);
   }
 });
 

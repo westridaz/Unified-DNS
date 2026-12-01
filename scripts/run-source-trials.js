@@ -12,6 +12,7 @@ import { downloadSource } from './download-source.js';
 import { prepareSource } from './prepare-source.js';
 import { loadProductionPolicy, minimumBlockingRules } from './production.js';
 import { compileTrialProfile, compareTrialRules, readTrialRules, trialConfiguration } from './source-trials.js';
+import { enabledSourceIds } from './resolve-profile.js';
 import { sourceSize } from './statistics.js';
 
 const exec = promisify(execFile);
@@ -22,8 +23,8 @@ async function runTrials(output) {
   if (process.env.NODE_USE_ENV_PROXY !== '0') http.setGlobalProxyFromEnv?.();
   const { sources, profiles } = await readJson(new URL('experiments/multi-source.json', repositoryRoot));
   const configuration = await loadConfiguration();
-  const ids = Object.keys(configuration.profileConfig.profiles);
-  const policy = await loadProductionPolicy(ids);
+  const ids = Object.keys(profiles);
+  const policy = await loadProductionPolicy(Object.keys(configuration.profileConfig.profiles));
   const updatedAt = new Date().toISOString();
   const work = await mkdtemp(join(tmpdir(), 'unified-dns-trials-'));
   const snapshots = {};
@@ -31,8 +32,10 @@ async function runTrials(output) {
   const candidates = new Map();
   const results = {};
   try {
+    const inputs = new Set([...Object.keys(sources), ...ids.flatMap((id) =>
+      enabledSourceIds(configuration.sources, configuration.profileConfig, id))]);
     for (const [id, entry] of Object.entries({ ...configuration.sources, ...sources })) {
-      if (!entry.enabled || !entry.source.startsWith('https://')) continue;
+      if (!inputs.has(id) || !entry.enabled || !entry.source.startsWith('https://')) continue;
       const filename = join(work, `download-${id}.txt`);
       const transfer = await downloadSource(entry.source, filename);
       const hash = createHash('sha256');

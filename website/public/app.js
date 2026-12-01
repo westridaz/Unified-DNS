@@ -91,7 +91,7 @@ themeButton.addEventListener('click', () => {
 });
 
 function upstreams(profile, config, sources) {
-  const ids = [...new Set([...config.sharedSources, ...profile.sources])];
+  const ids = [...new Set([...(profile.sharedSources ?? config.sharedSources), ...profile.sources])];
   return ids.filter((id) => sources[id]?.enabled && URL.parse(sources[id].source)?.protocol === 'https:');
 }
 
@@ -101,13 +101,19 @@ function renderProfiles(profiles, config, sources) {
     const feeds = upstreams(profile, config, sources);
     const url = new URL(profile.output, production).href;
     const card = element('article', undefined, 'card');
-    card.dataset.category = feeds.some((source) => sources[source].category === 'security') ? 'security' : 'general';
+    card.dataset.provider = profile.provider;
+    card.dataset.category = profile.purpose;
     const upstream = element('p', 'Upstream: ', 'source');
     for (const [index, feed] of feeds.entries()) {
       if (index) upstream.append(', ');
       upstream.append(link(sources[feed].name, sources[feed].homepage));
     }
     if (!feeds.length) upstream.append('No enabled upstream feed');
+    if (profile.publish === false) {
+      card.append(element('h3', profile.name), element('p', profile.description), upstream,
+        element('p', 'Pending production review. Use the upstream feed for now.', 'notice'));
+      return card;
+    }
 
     const metrics = element('dl');
     const blocking = field('Blocking', 'Unavailable');
@@ -175,7 +181,20 @@ function renderProfiles(profiles, config, sources) {
     card.append(delta, actions, subscription);
     return card;
   });
-  byId('profile-cards').replaceChildren(...cards);
+  const groups = [
+    [byId('profile-cards'), cards.filter((card) => card.dataset.category !== 'adult-content')],
+    [byId('adult-profile-cards'), cards.filter((card) => card.dataset.category === 'adult-content')],
+  ];
+  for (const [grid, items] of groups) grid.replaceChildren(...items);
+  const provider = byId('provider-filter');
+  const filterCards = () => {
+    for (const [grid, items] of groups) {
+      for (const card of items) card.hidden = provider.value !== 'all' && card.dataset.provider !== provider.value;
+      grid.parentElement.hidden = items.every((card) => card.hidden);
+    }
+  };
+  provider.addEventListener('change', filterCards);
+  filterCards();
   return metricFields;
 }
 
@@ -184,7 +203,7 @@ function renderSources(profiles, config, sources) {
   for (const [, profile] of profiles) {
     for (const id of upstreams(profile, config, sources)) {
       if (!assignments.has(id)) assignments.set(id, []);
-      assignments.get(id).push(profile.name);
+      assignments.get(id).push(profile.publish === false ? `${profile.name} (review)` : profile.name);
     }
   }
   const enabled = Object.entries(sources).filter(([, source]) =>
@@ -202,6 +221,8 @@ function assertRelease(statistics, metadata, profiles) {
   if (statistics?.schemaVersion !== 1 || metadata?.schemaVersion !== 1
       || !isDate(statistics.publishedAt) || !isDate(metadata.updatedAt)
       || statistics.updatedAt !== metadata.updatedAt || !metadata.sources
+      || !profiles.length || Object.keys(metadata.profiles ?? {}).length !== profiles.length
+      || Object.keys(statistics.profiles ?? {}).length !== profiles.length
       || !profiles.every(([id, profile]) => {
         const declared = statistics.profiles?.[id];
         const built = metadata.profiles?.[id];
@@ -218,6 +239,7 @@ function assertRelease(statistics, metadata, profiles) {
 function renderRelease(profiles, sources, { statistics, metadata }, metricFields) {
   for (const [id, { blocking, exceptions, bytes, delta }] of metricFields) {
     const profile = metadata.profiles[id];
+    if (!profile) continue;
     blocking.lastElementChild.textContent = displayCount(profile.blockingRules);
     exceptions.lastElementChild.textContent = displayCount(profile.exceptionRules);
     bytes.lastElementChild.textContent = size(profile.outputBytes);
@@ -283,8 +305,10 @@ async function initialise() {
       return;
     }
     try {
-      assertRelease(release.statistics, release.metadata, profiles);
-      renderRelease(profiles, sources, release, metricFields);
+      const published = profiles.filter(([id, profile]) =>
+        profile.publish !== false && Object.hasOwn(release.metadata?.profiles ?? {}, id));
+      assertRelease(release.statistics, release.metadata, published);
+      renderRelease(published, sources, release, metricFields);
     } catch {
       showUnavailable();
     }

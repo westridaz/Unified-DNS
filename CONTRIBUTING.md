@@ -13,7 +13,7 @@ npm test
 npm run compile -- --profile normal
 ```
 
-Omit `-- --profile normal` to compile all five development lists into `lists/`. Compilation needs HTTPS access to the configured upstream feeds. If your network uses a proxy, configure `HTTPS_PROXY` and `NO_PROXY` and use `NODE_USE_ENV_PROXY=1` on Node.js versions that require startup opt-in. The test suite uses local fixtures. Generated lists stay out of pull requests. To exercise production validation locally, use `npm run build:production` and follow the [checksum verification procedure](docs/production.md).
+Omit `-- --profile normal` to compile all configured development lists into `lists/`. Compilation needs HTTPS access to the configured upstream feeds. If your network uses a proxy, configure `HTTPS_PROXY` and `NO_PROXY` and use `NODE_USE_ENV_PROXY=1` on Node.js versions that require startup opt-in. The test suite uses local fixtures. Generated lists stay out of pull requests. To exercise production validation locally, use `npm run build:production` and follow the [checksum verification procedure](docs/production.md).
 
 The development compiler stages and validates the selected profiles before replacing files. Each replacement is atomic and ordinary publication errors trigger rollback. After an interrupted build, confirm that no compiler is active, then inspect `lists/.compile-*` for `previous-*.txt` backups before clearing `lists/.compile-lock` and retrying.
 

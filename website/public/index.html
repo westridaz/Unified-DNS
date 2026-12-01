@@ -25,7 +25,7 @@
     <section class="hero shell" aria-labelledby="headline">
       <div>
         <h1 id="headline">Unified protection.<br><span>Simplified DNS.</span></h1>
-        <p>Five open-source DNS filtering profiles for AdGuard Home, compiled from HaGeZi feeds and shared custom rules.</p>
+        <p>Independent AdGuard Home profiles. Choose by provider or filtering goal.</p>
         <div class="actions">
           <a class="button primary" href="#profiles">Browse profiles</a>
           <a class="button" href="https://github.com/westridaz/Unified-DNS">View on GitHub</a>
@@ -51,7 +51,22 @@
         <p>Start with one general-purpose profile, or choose Security for threat-focused filtering.</p>
       </div>
       <p id="config-error" class="notice" hidden>Profile configuration could not be loaded. <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">Get the subscription URLs on GitHub</a>.</p>
-      <div id="profile-cards" class="card-grid"></div>
+      <div class="provider-control">
+        <label for="provider-filter">Provider</label>
+        <select id="provider-filter">
+          <option value="all">All profiles</option>
+          <option value="hagezi">HaGeZi</option>
+          <option value="oisd">OISD</option>
+        </select>
+      </div>
+      <section class="profile-group" aria-labelledby="standard-profiles">
+        <h3 id="standard-profiles">General-purpose and security</h3>
+        <div id="profile-cards" class="card-grid"></div>
+      </section>
+      <section class="profile-group" aria-labelledby="adult-profiles">
+        <h3 id="adult-profiles">Adult-content filtering</h3>
+        <div id="adult-profile-cards" class="card-grid"></div>
+      </section>
       <p id="clipboard-status" class="visually-hidden" role="status"></p>
     </section>
 
@@ -92,12 +107,12 @@
     </section>
 
     <section class="shell section" id="install" aria-labelledby="install-title">
-      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Choose a profile and add its subscription URL.</p></div>
+      <div class="section-heading"><h2 id="install-title">Install in AdGuard Home</h2><p>Choose a published profile and add its subscription URL.</p></div>
       <div class="install-grid">
         <div class="panel">
           <h3>Choose a profile</h3>
           <p>Start with <strong>Normal</strong> for everyday filtering or <strong>Light</strong> for a conservative setup. Try <strong>Pro</strong> or <strong>Ultimate</strong> if you want stricter general-purpose filtering.</p>
-          <p>Enable <strong>Security</strong> when you want a dedicated feed for malicious domains. It has a different scope and can overlap with the general-purpose lists.</p>
+          <p>Enable <strong>Security</strong> when you want a dedicated feed for malicious domains. It has a different scope and can overlap with the general-purpose lists. OISD’s adult-content profiles are listed separately. Check each card for publication status.</p>
         </div>
         <div class="panel">
           <h3>Add a custom list</h3>

@@ -5,7 +5,11 @@
     "normal": 90000,
     "pro": 110000,
     "ultimate": 135000,
-    "security": 420000
+    "security": 420000,
+    "oisd-big": 100000,
+    "oisd-small": 25000,
+    "oisd-nsfw": 100000,
+    "oisd-nsfw-small": 3000
   },
   "sourceRuleRatio": {
     "minimum": 0.5,

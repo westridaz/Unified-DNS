@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtemp, mkdir, readFile, readdir, readlink, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, readdir, readlink, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -444,10 +444,16 @@ test('interruption after staging four profiles leaves the production pointer int
 test('publishes atomically to a new Git branch, skips unchanged builds and rejects stale pushes', async (t) => {
   const adblock = await fixture('adblock');
   let stamp = '1508';
+  let matchingOisd = false;
   const revision = 'a'.repeat(40);
   const fixtureLicense = 'Fixture license';
   const { directory, root, options } = await setup(t, {
     respond(request, response) {
+      if (/^(?:\/[a-f]+)?\/oisd-[a-z-]+$/.test(request.url)) {
+        const name = request.url.split('/').at(-1);
+        response.end(`||${name}.example.com^\n${request.url.startsWith(`/${revision}/`) && !matchingOisd ? '||different.example.com^\n' : ''}`);
+        return true;
+      }
       if (request.url === `/${revision}/adblock`) {
         response.end(`! Last modified: 01 Dec 2026 15:08 UTC\n! Version: 2026.1201.1508.16\n${adblock}`);
         return true;
@@ -487,7 +493,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   }] }));
   const build = (extra = {}) => buildProduction({ ...options, preservation: { resolve: () => revision }, ...extra });
   await writeFile(join(directory, 'docs', 'upstream-sources.md'), 'Fixture attribution');
-  await writeFile(join(directory, 'docs', 'release-readme.md'), 'Fixture README');
+  await writeFile(join(directory, 'docs', 'release-readme.md'), 'Fixture README\n<!-- PRODUCTION_SUBSCRIPTIONS -->');
 
   const first = await prepare('first');
   assert.equal(first.baseline, '');
@@ -623,6 +629,76 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   const currentStatistics = await prepare('current-statistics');
   assert.match(await publishRelease(directory, currentStatistics.release), /Unchanged/);
   assert.equal(await tip(), refreshed);
+
+  await t.test('migrates five published profiles to nine after review and preserves the prior tip on failure', async () => {
+    const added = ['oisd-big', 'oisd-small', 'oisd-nsfw', 'oisd-nsfw-small'];
+    const { sources, profileConfig } = await loadConfiguration(root);
+    const productionPolicy = JSON.parse(await readFile(new URL('config/production.json', root)));
+    const archivePolicy = JSON.parse(await readFile(new URL('config/source-preservation.json', root)));
+    const references = {};
+    for (const id of added) {
+      const adult = id.includes('nsfw');
+      const url = `https://fixture.example/${id}`;
+      sources[id] = { ...sources.adblock, source: url, category: adult ? 'adult-content' : 'general' };
+      profileConfig.profiles[id] = {
+        ...profileConfig.profiles.light, name: id, output: `lists/unified-${id}.txt`,
+        sources: [id], publish: false, purpose: adult ? 'adult-content' : 'general',
+        ...(adult && { sharedSources: [], exclusionsSources: [] }),
+      };
+      references[url] = `https://fixture.example/{commit}/${id}`;
+      productionPolicy.minBlockingRules[id] = 1;
+    }
+    archivePolicy.upstreams.unshift({ ...archivePolicy.upstreams[0], references, prefix: undefined, requireImmutableMatch: true });
+    const writeConfig = (file, value) => writeFile(new URL(`config/${file}.json`, root), JSON.stringify(value));
+    await writeConfig('sources', sources);
+    await writeConfig('profiles', profileConfig);
+    await writeConfig('production', productionPolicy);
+    await writeConfig('source-preservation', archivePolicy);
+
+    await buildLists({ ...options, profile: 'oisd-nsfw-small' });
+    assert.deepEqual(rules(await read(root, 'oisd-nsfw-small')), ['||oisd-nsfw-small.example.com^']);
+
+    const beforeMigration = await prepare('before-migration');
+    const normal = await build({ baseline: beforeMigration.baseline });
+    assert.equal(Object.keys(normal.profiles).length, 5);
+    await assert.rejects(build({ includeReview: true, baseline: beforeMigration.baseline }),
+      /No matching immutable upstream source verified/);
+    assert.equal(await tip(), refreshed);
+    matchingOisd = true;
+    productionPolicy.minBlockingRules['oisd-nsfw-small'] = 2;
+    await writeConfig('production', productionPolicy);
+    await assert.rejects(build({ includeReview: true, baseline: beforeMigration.baseline }), /below minimum 2/);
+    assert.equal(await tip(), refreshed);
+    productionPolicy.minBlockingRules['oisd-nsfw-small'] = 1;
+    await writeConfig('production', productionPolicy);
+    const review = await build({ includeReview: true, baseline: beforeMigration.baseline });
+    assert.equal(Object.keys(review.profiles).length, 9);
+    await assert.rejects(publishRelease(directory, beforeMigration.release), /approved production profile set/);
+    assert.equal(await tip(), refreshed);
+    assert.deepEqual(rules(await readFile(new URL('unified-oisd-nsfw.txt', current), 'utf8')),
+      ['||oisd-nsfw.example.com^']);
+
+    for (const id of added) profileConfig.profiles[id].publish = true;
+    await writeConfig('profiles', profileConfig);
+    await build({ baseline: beforeMigration.baseline });
+    const hook = join(remote, 'hooks/pre-receive');
+    await writeFile(hook, '#!/bin/sh\nexit 1\n');
+    await chmod(hook, 0o755);
+    await assert.rejects(publishRelease(directory, beforeMigration.release), /pre-receive hook declined/);
+    assert.equal(await tip(), refreshed);
+    await rm(hook);
+    const retry = await prepare('migration-retry');
+    assert.match(await publishRelease(directory, retry.release), /Published production commit/);
+    const migrated = await tip();
+    assert.equal(await git(remote, 'rev-parse', `${migrated}^`), refreshed);
+    const migratedStats = JSON.parse(await git(remote, 'show', `${migrated}:statistics.json`));
+    assert.equal(Object.keys(migratedStats.profiles).length, 9);
+    const releaseReadme = await git(remote, 'show', `${migrated}:README.md`);
+    for (const id of [...ids, ...added]) assert(releaseReadme.includes(`/production/lists/unified-${id}.txt`));
+    for (const id of added) assert.equal(migratedStats.profiles[id].changes, null);
+    const preserved = JSON.parse(await git(remote, 'show', `${migrated}:sources/manifest.json`));
+    for (const id of added) assert.equal(preserved.upstreamInputs[id].immutableUrl, `https://fixture.example/${revision}/${id}`);
+  });
 });
 
 test('trial output keeps custom filtering and stays outside production paths', async (t) => {

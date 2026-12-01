@@ -70,8 +70,9 @@ export async function preserveSources({
 
   for (const [id, source] of Object.entries(sources)) {
     if (!source.source.startsWith('https://')) continue;
-    const approval = upstreams.find((rule) => source.source.startsWith(rule.prefix)
-      && /^[a-zA-Z0-9._-]+$/.test(source.source.slice(rule.prefix.length))
+    const approval = upstreams.find((rule) => (Object.hasOwn(rule.references ?? {}, source.source)
+      || (rule.prefix && source.source.startsWith(rule.prefix)
+        && /^[a-zA-Z0-9._-]+$/.test(source.source.slice(rule.prefix.length))))
       && rule.license === 'GPL-3.0' && source.license === rule.license
       && source.licenseUrl === rule.licenseUrl && rule.licenseSha256 === licenseSha256);
     if (!approval || !source.attribution?.trim()) {
@@ -90,8 +91,9 @@ export async function preserveSources({
       const revision = revisions.get(approval.git);
       let immutableUrl = null;
       if (commit.test(revision)) {
-        const candidate = approval.immutablePrefix.replace('{commit}', revision)
-          + source.source.slice(approval.prefix.length);
+        const template = approval.references?.[source.source]
+          ?? approval.immutablePrefix + source.source.slice(approval.prefix.length);
+        const candidate = template.replace('{commit}', revision);
         const verification = join(directory, '.verify-input');
         try {
           await downloadSource(candidate, verification, { ...transport, attempts: 1, timeoutMs: 10000, log });
@@ -101,6 +103,9 @@ export async function preserveSources({
         } finally {
           await rm(verification, { force: true });
         }
+      }
+      if (approval.requireImmutableMatch && !immutableUrl) {
+        throw new Error(`No matching immutable upstream source verified for ${id}`);
       }
       evidence.set(source.source, { sha256: digest, bytes, archive, immutableUrl });
     }

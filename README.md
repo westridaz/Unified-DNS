@@ -4,7 +4,7 @@
 
 **Unified protection. Simplified DNS.**
 
-Unified-DNS packages five DNS blocklist subscriptions for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome). Each profile combines a HaGeZi feed with shared, version-controlled rules using the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler).
+Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). Five HaGeZi subscriptions are published. Four OISD profiles are available for local review.
 
 ## Live status
 
@@ -19,9 +19,16 @@ Unified-DNS packages five DNS blocklist subscriptions for [AdGuard Home](https:/
 
 The publication badge shows the workflow result. The counts come from the last published release and include blocking rules and exceptions.
 
+OISD badges read the same production report. They have no rule count until the corresponding profiles are published.
+
+[![OISD Big rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-big%27%5D.outputRules&label=OISD%20Big&suffix=%20rules)](docs/oisd-integration.md)
+[![OISD Small rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-small%27%5D.outputRules&label=OISD%20Small&suffix=%20rules)](docs/oisd-integration.md)
+[![OISD NSFW rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-nsfw%27%5D.outputRules&label=OISD%20NSFW&suffix=%20rules)](docs/oisd-integration.md)
+[![OISD NSFW Small rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-nsfw-small%27%5D.outputRules&label=OISD%20NSFW%20Small&suffix=%20rules)](docs/oisd-integration.md)
+
 ## Features
 
-- Five subscriptions with different filtering goals and stable URLs.
+- Independent AdGuard Home filtering profiles with stable production URLs.
 - Shared custom blocking rules, exceptions, and compile-time exclusions.
 - Published rule counts, source health, build metadata, and SHA-256 checksums.
 - Validated releases with blocking-rule safeguards and an atomic branch update.
@@ -37,6 +44,17 @@ The publication badge shows the workflow result. The counts come from the last p
 | Security | Threat-focused filtering for malware, phishing, and other malicious domains. | HaGeZi Threat Intelligence Feeds |
 
 Start with **Normal** for everyday use or **Light** if you prefer a conservative setup. Enable one general-purpose profile initially because the lists overlap. Choose **Security** if your main goal is threat-focused filtering. Its scope differs from the general-purpose profiles, so its larger rule count does not make it the next tier.
+
+### OISD profiles in review
+
+| Profile | Purpose | Official upstream |
+| --- | --- | --- |
+| Unified OISD Big | Broad general-purpose filtering | [Big](https://big.oisd.nl/) |
+| Unified OISD Small | Smaller, ad-focused general-purpose filtering | [Small](https://small.oisd.nl/) |
+| Unified OISD NSFW | Adult-content filtering | [NSFW](https://nsfw.oisd.nl/) |
+| Unified OISD NSFW Small | Adult-content filtering scoped to domains in the Tranco top million | [NSFW Small](https://nsfw-small.oisd.nl/) |
+
+Choose one general-purpose profile. The OISD adult-content profiles serve a separate purpose and use only their respective upstream lists. The OISD candidates have no Unified-DNS subscription URLs until publication is approved. For direct use, follow [OISD’s AdGuard Home setup](https://oisd.nl/setup/adguardhome). See the [integration and verification report](docs/oisd-integration.md).
 
 ## Subscription URLs
 
@@ -66,7 +84,7 @@ AdGuard Home may display a different count depending on how it processes rules a
 
 ## Upstream sources
 
-Every production profile uses one enabled HaGeZi feed in Adblock format. The [source registry](config/sources.json) records the feed URLs, enable flags, attribution, and licenses. The [profile configuration](config/profiles.json) defines the feed mappings and shared rules.
+The five published profiles use HaGeZi feeds in Adblock format. OISD candidates each use one independent OISD feed. The [source registry](config/sources.json) records the feed URLs, enable flags, attribution, and licenses. The [profile configuration](config/profiles.json) defines the feed mappings and shared rules.
 
 | Profile | Feed download | Upstream license |
 | --- | --- | --- |
@@ -82,17 +100,17 @@ See the [upstream review](docs/upstream-sources.md), [candidate analysis](docs/s
 
 | File | Effect |
 | --- | --- |
-| [Blacklist](custom/blacklist.txt) | Adds blocking rules such as `\|\|ads.example.com^` to all five profiles. |
-| [Whitelist](custom/whitelist.txt) | Adds AdGuard exceptions such as `@@\|\|allowed.example.com^` to all five profiles. |
+| [Blacklist](custom/blacklist.txt) | Adds blocking rules such as `\|\|ads.example.com^` to HaGeZi and the general-purpose OISD profiles. |
+| [Whitelist](custom/whitelist.txt) | Adds AdGuard exceptions such as `@@\|\|allowed.example.com^` to HaGeZi and the general-purpose OISD profiles. |
 | [Exclusions](custom/exclusions.txt) | Removes matching normalized rules during compilation using the Hostlist Compiler’s wildcard syntax. Custom whitelist exceptions survive matching exclusions. |
 
-For a change specific to your own network, use **Filters → Custom filtering rules** in AdGuard Home. For repository changes, follow the [contribution guide](CONTRIBUTING.md#rules-and-sources). In a local checkout, setting a registry entry’s `enabled` flag to `false` omits it from all profiles that reference it. Build-time exclusions still apply.
+For a change specific to your own network, use **Filters → Custom filtering rules** in AdGuard Home. For repository changes, follow the [contribution guide](CONTRIBUTING.md#rules-and-sources). In a local checkout, setting a registry entry’s `enabled` flag to `false` omits it from all profiles that reference it. The OISD adult-content profiles omit all shared rules and exclusions.
 
 ## Automatic updates
 
 The [production workflow](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml) is scheduled daily at **00:17, 06:17, 12:17, and 18:17 UTC**. Relevant changes to `main` and manual dispatches also trigger it. GitHub may delay scheduled runs. AdGuard Home fetches releases on its own filter update schedule.
 
-The workflow serializes runs, verifies the previous release, and stages all five profiles before updating the branch. Required source failures, invalid snapshots, and blocking-rule counts below the configured limits stop publication and preserve the previous release. One guarded Git push publishes the full snapshot. If the rules, notices, and release docs are unchanged and both statistics reports are current, the release and its checksums stay as they are. See the [production guide](docs/production.md) for policy, verification, and rollback.
+The workflow serializes runs, verifies the previous release, and stages the complete approved profile set before updating the branch. Required source failures, invalid snapshots, and blocking-rule counts below the configured limits stop publication and preserve the previous release. One guarded Git push publishes the full snapshot. If the rules, notices, and release docs are unchanged and both statistics reports are current, the release and its checksums stay as they are. See the [production guide](docs/production.md) for policy, verification, and rollback.
 
 ## Troubleshooting
 

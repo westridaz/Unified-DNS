@@ -47,7 +47,7 @@ jobs:
       - name: Fetch and verify the previous production release
         id: previous
         run: node scripts/publish-production.js prepare "$RUNNER_TEMP/unified-dns-release"
-      - name: Compile and preserve sources for all five profiles
+      - name: Compile and preserve sources for approved production profiles
         env:
           PRODUCTION_PRESERVE_SOURCES: '1'
           PRODUCTION_BASELINE: ${{ steps.previous.outputs.baseline }}

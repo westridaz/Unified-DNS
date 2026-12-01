@@ -1,6 +1,6 @@
 # Unified-DNS production blocklists
 
-This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the five profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
+This branch contains the current verified AdGuard Home DNS blocklists. Each release commit updates the approved profiles, SHA-256 manifest, and build metadata together. The release commit message identifies the compiler source revision.
 
 See [STATISTICS.md](STATISTICS.md) for rule counts, release changes, and source health, or download [statistics.json](statistics.json).
 
@@ -16,11 +16,7 @@ Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Ent
 
 | Profile | Subscription URL |
 | --- | --- |
-| Light | [unified-light.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-light.txt) |
-| Normal | [unified-normal.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-normal.txt) |
-| Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
-| Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
-| Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
+<!-- PRODUCTION_SUBSCRIPTIONS -->
 
 Verify a downloaded snapshot from its `lists/` directory with `sha256sum -c checksums.sha256`. Use a commit-pinned raw URL when retrieving several files from the same snapshot.
 
