@@ -1,6 +1,6 @@
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import compile from '@adguard/hostlist-compiler';
@@ -21,7 +21,7 @@ function attribution(entry, notices) {
   ].join('\n');
 }
 
-async function compileProfile(id, profile, inputs, exclusions, staged) {
+async function compileProfile(id, profile, inputs, exclusions, staged, production) {
   if (!inputs.length) throw new Error('No enabled sources');
   const compression = inputs.every(({ entry, prepared }) => entry.type !== 'hosts' && !prepared.hasModifiers);
   const exceptions = new Set();
@@ -45,33 +45,38 @@ async function compileProfile(id, profile, inputs, exclusions, staged) {
     exclusions_sources: exclusions,
   });
 
+  const rules = result.filter((line) => line && !isComment(line));
+  for (const line of rules) exceptions.delete(line);
+  for (const line of exceptions) rules.push(line);
+  if (production) rules.sort();
+
   let blockingRules = 0;
   let exceptionRules = 0;
   await pipeline(async function* () {
-    // RemoveComments strips compiler source headers, which refer to staged files.
-    let header = true;
-    for (const line of result) {
-      if (!isComment(line) && line) header = false;
-      if (!header) break;
-      if (line) yield `${line}\n`;
+    if (production) {
+      yield [
+        `! Title: Unified-DNS ${profile.name}`,
+        `! Description: ${profile.description}`,
+        '! Homepage: https://github.com/westridaz/Unified-DNS',
+        '! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)',
+        `! Last updated: ${production}`,
+        `! Rule count: ${rules.length}`,
+        '! Format: AdGuard Home DNS filtering rules',
+        '',
+      ].join('\n');
+    } else {
+      for (const line of result) {
+        if (line && !isComment(line)) break;
+        if (line) yield `${line}\n`;
+      }
     }
     yield '! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.\n';
     for (const { entry, prepared } of inputs) yield `!\n${attribution(entry, prepared.notices)}\n`;
     yield '!\n';
 
-    for (const line of result) {
-      if (!line || isComment(line)) continue;
-      if (line.startsWith('@@')) {
-        exceptions.delete(line);
-        exceptionRules += 1;
-      } else {
-        blockingRules += 1;
-      }
-      yield `${line}\n`;
-    }
-    // Local exceptions take precedence over a compile-time exclusion.
-    for (const line of exceptions) {
-      exceptionRules += 1;
+    for (const line of rules) {
+      if (line.startsWith('@@')) exceptionRules += 1;
+      else blockingRules += 1;
       yield `${line}\n`;
     }
     if (!blockingRules) throw new Error(`Profile ${id} produced no blocking rules`);
@@ -82,9 +87,77 @@ async function compileProfile(id, profile, inputs, exclusions, staged) {
     outputBytes: (await stat(staged)).size, compression };
 }
 
-export async function buildLists({ root = repositoryRoot, profile, log = console.log, transport } = {}) {
-  const { sources, profileConfig } = await loadConfiguration(root, { checkLocalFiles: false });
+export async function stageLists({
+  root, configuration, ids, directory, outputDirectory, log, transport, production,
+}) {
+  const { sources, profileConfig } = configuration;
   const { profiles, exclusionsSources } = profileConfig;
+  const cache = new Map();
+  const downloads = new Map();
+  const stats = { sources: {}, profiles: {} };
+  const outputs = [];
+
+  async function download(url) {
+    if (!downloads.has(url)) {
+      const raw = join(directory, `download-${downloads.size}.txt`);
+      const transfer = await downloadSource(url, raw, { ...transport, log });
+      downloads.set(url, { raw, ...transfer });
+    }
+    return downloads.get(url);
+  }
+
+  const exclusions = await prepareExclusions(exclusionsSources, root, directory);
+  for (const id of ids) {
+    log(`Compiling profile ${id}`);
+    try {
+      const started = performance.now();
+      const inputs = [];
+      const sourceIds = enabledSourceIds(sources, profileConfig, id);
+      for (const sourceId of sourceIds) {
+        const entry = sources[sourceId];
+        const key = JSON.stringify([entry.source, entry.type]);
+        let prepared = cache.get(key);
+        if (!prepared) {
+          log(`Preparing source ${sourceId}: ${entry.source}`);
+          try {
+            prepared = await prepareSource(entry, root, directory, cache.size, download);
+          } catch (error) {
+            throw new Error(`Source ${sourceId} (${entry.source}): ${error.message}`, { cause: error });
+          }
+          cache.set(key, prepared);
+        }
+        if (!Object.hasOwn(stats.sources, sourceId)) {
+          const { bytes, attempts, inputRules, validRules } = prepared;
+          stats.sources[sourceId] = { bytes, attempts, inputRules, validRules };
+          if (production) {
+            Object.assign(stats.sources[sourceId], entry, {
+              downloadStatus: entry.source.startsWith('https://') ? 'downloaded' : 'local',
+              rejectedRules: inputRules - validRules,
+            });
+          }
+        }
+        inputs.push({ entry, prepared });
+      }
+      const filename = basename(profiles[id].output);
+      const staged = join(outputDirectory, filename);
+      stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusions, staged, production);
+      if (production) {
+        Object.assign(stats.profiles[id], {
+          filename, sourceIds, compilationDurationMs: Math.round(performance.now() - started),
+          rejectedRules: sourceIds.reduce((count, sourceId) => count + stats.sources[sourceId].rejectedRules, 0),
+        });
+      }
+      outputs.push({ staged, destination: fileURLToPath(new URL(profiles[id].output, root)) });
+    } catch (error) {
+      throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
+    }
+  }
+  return { stats, outputs };
+}
+
+export async function buildLists({ root = repositoryRoot, profile, log = console.log, transport } = {}) {
+  const configuration = await loadConfiguration(root, { checkLocalFiles: false });
+  const { profiles } = configuration.profileConfig;
   if (profile !== undefined && !Object.hasOwn(profiles, profile)) {
     throw new Error(`Unknown profile "${profile}". Choose from: ${Object.keys(profiles).join(', ')}`);
   }
@@ -93,55 +166,14 @@ export async function buildLists({ root = repositoryRoot, profile, log = console
   const lists = fileURLToPath(new URL('lists/', root));
   await mkdir(lists, { recursive: true });
   const release = await acquireBuildLock(lists);
-  const cache = new Map();
-  const downloads = new Map();
-  const stats = { sources: {}, profiles: {} };
-  const outputs = [];
   let directory;
   let preserveWorkDirectory = false;
 
   try {
     directory = await mkdtemp(join(lists, '.compile-'));
-    async function download(url) {
-      if (!downloads.has(url)) {
-        const raw = join(directory, `download-${downloads.size}.txt`);
-        const transfer = await downloadSource(url, raw, { ...transport, log });
-        downloads.set(url, { raw, ...transfer });
-      }
-      return downloads.get(url);
-    }
-
-    const exclusions = await prepareExclusions(exclusionsSources, root, directory);
-    for (const id of ids) {
-      log(`Compiling profile ${id}`);
-      try {
-        const inputs = [];
-        for (const sourceId of enabledSourceIds(sources, profileConfig, id)) {
-          const entry = sources[sourceId];
-          const key = JSON.stringify([entry.source, entry.type]);
-          let prepared = cache.get(key);
-          if (!prepared) {
-            log(`Preparing source ${sourceId}: ${entry.source}`);
-            try {
-              prepared = await prepareSource(entry, root, directory, cache.size, download);
-            } catch (error) {
-              throw new Error(`Source ${sourceId} (${entry.source}): ${error.message}`, { cause: error });
-            }
-            cache.set(key, prepared);
-          }
-          if (!Object.hasOwn(stats.sources, sourceId)) {
-            const { bytes, attempts, inputRules, validRules } = prepared;
-            stats.sources[sourceId] = { bytes, attempts, inputRules, validRules };
-          }
-          inputs.push({ entry, prepared });
-        }
-        const staged = join(directory, `profile-${id}.txt`);
-        stats.profiles[id] = await compileProfile(id, profiles[id], inputs, exclusions, staged);
-        outputs.push({ staged, destination: fileURLToPath(new URL(profiles[id].output, root)) });
-      } catch (error) {
-        throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
-      }
-    }
+    const { stats, outputs } = await stageLists({
+      root, configuration, ids, directory, outputDirectory: directory, log, transport,
+    });
     await publishLists(outputs, directory);
     return stats;
   } catch (error) {

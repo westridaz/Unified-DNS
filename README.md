@@ -42,6 +42,10 @@ All selected profiles are staged and validated before replacement begins. Each f
 
 Generated lists are Git-ignored. To redistribute the lists, follow the upstream licensing and corresponding-source requirements in the [upstream source review](docs/upstream-sources.md#attribution-and-redistribution).
 
+## Production builds
+
+Run `npm run build:production` to compile and validate all five profiles. The current snapshot is available under `production/lists/`, with a SHA-256 manifest and JSON metadata. See the [production guide](docs/production.md) for the planned subscription URLs, rule-count policy, and rollback procedure.
+
 ## Development checks
 
 ```sh
@@ -56,13 +60,15 @@ Validation checks registry metadata, profile references, input file paths, and o
 | Path | Purpose |
 | --- | --- |
 | `config/sources.json` | Registry of local and upstream compiler inputs indexed by source ID |
+| `config/production.json` | Minimum blocking rule counts and allowed reduction from the previous production build |
 | `config/profiles.json` | Shared inputs, exclusions, and per-profile source IDs and output paths |
 | `custom/blacklist.txt` | AdGuard blocking rules such as `\|\|ads.example.com^` |
 | `custom/whitelist.txt` | AdGuard exception rules such as `@@\|\|allowed.example.com^` |
 | `custom/exclusions.txt` | Rules or wildcard patterns to remove during compilation |
 | `scripts/` | Development and validation commands |
 | `tests/` | Offline compiler verification |
-| `lists/` | Git-ignored output directory for generated profiles |
+| `lists/` | Git-ignored output directory for development compilation |
+| `production/lists/` | Git-ignored pointer to the current validated production snapshot |
 | `.github/workflows/` | Continuous integration |
 
 ## License

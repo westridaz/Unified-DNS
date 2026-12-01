@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, readlink, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -9,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { buildLists } from '../scripts/compilation.js';
 import { downloadSource } from '../scripts/download-source.js';
+import { buildProduction } from '../scripts/production.js';
 import { acquireBuildLock, publishLists } from '../scripts/publish-lists.js';
 
 const exec = promisify(execFile);
@@ -52,6 +54,9 @@ async function setup(t, overrides = {}) {
   const files = {
     'config/sources.json': JSON.stringify(registry),
     'config/profiles.json': JSON.stringify(profileConfig),
+    'config/production.json': JSON.stringify({
+      maxBlockingRuleDropFraction: 0.2, minBlockingRules: Object.fromEntries(ids.map((id) => [id, 1])),
+    }),
     'custom/blacklist.txt': '||blocked.example.com^\n||local.example.com^\n',
     'custom/whitelist.txt': '@@||allowed.example.com^\n@@||allowed.example.com^\n',
     'custom/exclusions.txt': '# comment\n\n  ||excluded.*  \n@@||allowed.example.com^\n',
@@ -294,4 +299,119 @@ test('redirects must stay on HTTPS and partial responses are rejected', async (t
     /Redirect must use HTTPS/);
   await assert.rejects(downloadSource('https://fixture.example/partial', destination, options.transport), /HTTP 206/);
   assert.deepEqual(requests, ['/redirect', '/partial']);
+});
+
+test('production publishes complete snapshots with verified counts, checksums and sorted rules', async (t) => {
+  const { root, options } = await setup(t);
+  const production = new URL('production/lists/', root);
+  const first = await buildProduction(options);
+  const previous = await readlink(new URL('production/lists', root));
+  const files = ['checksums.sha256', 'metadata.json', ...ids.map((id) => `unified-${id}.txt`)].sort();
+  assert.deepEqual((await readdir(production)).sort(), files);
+  const metadataText = await readFile(new URL('metadata.json', production), 'utf8');
+  assert.deepEqual(JSON.parse(metadataText), first);
+  const manifest = await readFile(new URL('checksums.sha256', production), 'utf8');
+  assert.equal(manifest.trim().split('\n').length, 6);
+  assert(manifest.includes(`${createHash('sha256').update(metadataText).digest('hex')}  metadata.json\n`));
+  assert.equal(first.sources.adblock.downloadStatus, 'downloaded');
+  assert.equal(first.sources.adblock.attribution, 'Fixture Maintainer');
+  assert.equal(first.sources.blacklist.downloadStatus, 'local');
+  const second = await buildProduction(options);
+  assert.notEqual(await readlink(new URL('production/lists', root)), previous);
+
+  for (const id of ids) {
+    const { filename, outputBytes, outputRules, blockingRules, exceptionRules, sha256 } = first.profiles[id];
+    const file = await readFile(new URL(`production/${previous}/${filename}`, root), 'utf8');
+    const actualRules = rules(file);
+    assert.deepEqual(actualRules, [...new Set(actualRules)].sort());
+    assert.deepEqual(actualRules, rules(await readFile(new URL(filename, production), 'utf8')));
+    assert.equal(second.profiles[id].outputRules, actualRules.length);
+    assert.equal(outputRules, actualRules.length);
+    assert.equal(blockingRules, actualRules.filter((line) => !line.startsWith('@@')).length);
+    assert.equal(exceptionRules, actualRules.filter((line) => line.startsWith('@@')).length);
+    assert.equal(outputBytes, Buffer.byteLength(file));
+    assert.equal(sha256, createHash('sha256').update(file).digest('hex'));
+    assert(manifest.includes(`${sha256}  ${filename}\n`));
+    assert.match(file, /Copyright Fixture Maintainer/);
+    assert.match(file, /! Format: AdGuard Home DNS filtering rules/);
+    assert(actualRules.includes('||local.example.com^'));
+    assert(actualRules.includes('@@||allowed.example.com^'));
+    assert(!actualRules.some((line) => line.includes('excluded.example')));
+  }
+  assert.deepEqual(await readdir(new URL('lists/', root)), []);
+});
+
+test('production keeps the previous complete snapshot on source failure, empty output or a large reduction', async (t) => {
+  let responseBody;
+  let failed = false;
+  const { root, options } = await setup(t, {
+    configure(registry, { profiles }) {
+      registry.security = { ...registry.adblock, source: 'https://fixture.example/security' };
+      profiles.security.sources = ['security'];
+    },
+    respond(request, response) {
+      if (request.url !== '/security') return false;
+      if (failed) response.writeHead(404).end();
+      else response.end(responseBody);
+      return true;
+    },
+  });
+  const pointer = new URL('production/lists', root);
+  const metadata = new URL('production/lists/metadata.json', root);
+  failed = true;
+  await assert.rejects(buildProduction(options), /Profile security: Source security .*HTTP 404/);
+  await assert.rejects(readlink(pointer), /ENOENT/);
+
+  failed = false;
+  responseBody = `${await fixture('adblock')}\n||com^\n`;
+  const successful = await buildProduction(options);
+  assert.equal(successful.sources.security.rejectedRules, 1);
+  assert.equal(successful.profiles.security.rejectedRules, 1);
+  const original = await readlink(pointer);
+  const originalMetadata = await readFile(metadata, 'utf8');
+
+  failed = true;
+  await assert.rejects(buildProduction(options), /Profile security: Source security .*HTTP 404/);
+  failed = false;
+  responseBody = '||blocked.example.com^\n';
+  await assert.rejects(buildProduction(options), /Profile security: .*below minimum/);
+  await writeFile(new URL('custom/exclusions.txt', root), '*\n');
+  await assert.rejects(buildProduction(options), /produced no blocking rules/);
+
+  assert.equal(await readlink(pointer), original);
+  assert.equal(await readFile(metadata, 'utf8'), originalMetadata);
+  assert.deepEqual((await readdir(new URL('production/', root))).sort(), [original, 'lists'].sort());
+});
+
+test('production applies the configured minimum on its first build', async (t) => {
+  const { root, options } = await setup(t, {
+    files: { 'config/production.json': JSON.stringify({
+      maxBlockingRuleDropFraction: 1, minBlockingRules: Object.fromEntries(ids.map((id) => [id, 100])),
+    }) },
+  });
+  await assert.rejects(buildProduction(options), /Profile light: .*below minimum 100/);
+  assert.deepEqual(await readdir(new URL('production/', root)), []);
+});
+
+test('interruption after staging four profiles leaves the production pointer intact', async (t) => {
+  const { root, options } = await setup(t);
+  await buildProduction(options);
+  const pointer = new URL('production/lists', root);
+  const current = await readlink(pointer);
+  const moduleUrl = new URL('../scripts/production.js', import.meta.url);
+  const script = `
+    import { buildProduction } from ${JSON.stringify(moduleUrl.href)};
+    const bodies = ${JSON.stringify({ '/adblock': await fixture('adblock'), '/hosts': await fixture('hosts') })};
+    await buildProduction({
+      root: new URL(${JSON.stringify(root.href)}),
+      transport: { fetch: async (url) => new Response(bodies[new URL(url).pathname]) },
+      log(message) {
+        if (message === 'Compiling profile security') process.kill(process.pid, 'SIGKILL');
+      },
+    });
+  `;
+  await assert.rejects(exec(process.execPath, ['--input-type=module', '--eval', script]), { signal: 'SIGKILL' });
+  assert.equal(await readlink(pointer), current);
+  assert.equal((await readdir(new URL('production/lists/', root))).length, 7);
+  await assert.rejects(buildProduction(options), /Another build holds/);
 });
