@@ -1,3 +1,2 @@
 ! Unified-DNS Blocklist
 ! Public input. Add one domain or AdGuard Home rule per line.
-https://politie-dns.fournine.nl/politie-adguard.txt
