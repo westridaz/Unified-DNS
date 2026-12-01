@@ -16,7 +16,7 @@
     <div class="shell header-layout">
       <a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="34" height="34"> Unified-DNS</a>
       <nav aria-label="Main navigation">
-        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#sources">Sources</a><a href="#install">Install</a><a href="#documentation">Docs</a>
+        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#history">History</a><a href="#sources">Sources</a><a href="#install">Install</a><a href="#documentation">Docs</a>
       </nav>
       <button id="theme" class="button quiet" type="button" hidden>Switch theme</button>
     </div>
@@ -114,6 +114,56 @@
         </div>
       </div>
       <p class="report-links"><a href="https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md">Published report</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json">Statistics JSON</a> <a href="https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/metadata.json">Build metadata</a></p>
+    </section>
+
+    <section class="shell section" id="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <h2 id="history-title">Publication history</h2>
+        <p>Charts show the last publication on each UTC day. The table shows individual publications.</p>
+      </div>
+      <p class="panel notice" id="history-status" role="status">Publication history is unavailable.</p>
+      <div id="history-content" hidden>
+        <div class="panel">
+          <div class="history-controls">
+            <label for="history-range">Range
+              <select id="history-range">
+                <option value="7">7 days</option>
+                <option value="30" selected>30 days</option>
+                <option value="90">90 days</option>
+                <option value="365">365 days</option>
+              </select>
+            </label>
+            <label for="history-provider">Provider or list type
+              <select id="history-provider"><option value="all">All profiles</option></select>
+            </label>
+            <label for="history-profile">Profile
+              <select id="history-profile"></select>
+            </label>
+            <label for="history-metric">Chart metric
+              <select id="history-metric">
+                <option value="rules">Rule count</option>
+                <option value="change">Rule-count change</option>
+                <option value="bytes">Generated file size</option>
+                <option value="build">Build duration</option>
+                <option value="memory">Peak build memory</option>
+                <option value="archive">Source archive size</option>
+              </select>
+            </label>
+          </div>
+          <div id="history-chart"></div>
+          <p id="history-chart-status" role="status"></p>
+        </div>
+        <div class="panel report">
+          <h3>Publications in the selected range</h3>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Publication history table">
+            <table>
+              <thead><tr><th scope="col">Published (UTC)</th><th scope="col">Compiler revision</th><th scope="col">Rules</th><th scope="col">Rule change</th><th scope="col">List size</th><th scope="col">Build</th><th scope="col">Peak memory</th><th scope="col">Source archive</th></tr></thead>
+              <tbody id="history-rows"></tbody>
+            </table>
+          </div>
+          <button type="button" class="button" id="history-more" hidden>Show more publications</button>
+        </div>
+      </div>
     </section>
 
     <section class="shell section" id="sources" aria-labelledby="sources-title">

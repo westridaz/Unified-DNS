@@ -587,7 +587,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   assert.equal(await tip(), updated);
 
   // Seed the pre-PR #8 release layout with unchanged rules and current docs.
-  await git(unchanged.release, 'rm', 'statistics.json', 'STATISTICS.md');
+  await git(unchanged.release, 'rm', '-r', 'statistics.json', 'STATISTICS.md', 'history');
   await git(unchanged.release, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'Legacy release');
   await git(unchanged.release, 'push', 'origin', 'HEAD:refs/heads/production');
   const legacyTip = await tip();

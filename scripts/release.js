@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { loadConfiguration } from './configuration.js';
 import { loadProductionPolicy, minimumBlockingRules } from './production.js';
 import { productionProfileIds } from './resolve-profile.js';
+import { appendPublication, archiveSize, backfillHistory, publicationRecord, readHistory, writeHistory } from './history.js';
 import { isComment, textLines } from './filter-format.js';
 import { hashFile, verifySourceArchive } from './source-preservation.js';
 import { productionStatistics, statisticsMarkdown, statisticsSchemaVersion } from './statistics.js';
@@ -103,6 +104,7 @@ export async function prepareRelease(source, release) {
   if (!(await lstat(lists)).isDirectory()) throw new Error('Previous release lists must be a directory');
   const metadata = await verifySnapshot(lists);
   if (metadata.sourceManifestSha256 !== undefined) await verifySourceArchive(join(release, 'sources'), metadata);
+  await readHistory(release);
   return join(lists, 'metadata.json');
 }
 
@@ -157,6 +159,7 @@ export async function publishRelease(source, release) {
   });
   const lists = join(release, 'lists');
   const prior = base ? await verifySnapshot(lists) : undefined;
+  const priorHistory = base ? await readHistory(release) : undefined;
   for (const [id, profile] of Object.entries(metadata.profiles)) {
     const minimum = minimumBlockingRules(policy, id, profile.kind ? 0 : prior?.profiles[id]?.blockingRules);
     if (profile.blockingRules < minimum) throw new Error(`Profile ${id}: blocking rule count below release minimum ${minimum}`);
@@ -184,7 +187,12 @@ export async function publishRelease(source, release) {
       if (!entry?.isFile()) unchanged = false;
     }
     if (unchanged) {
-      const currentStatistics = JSON.parse(await readFile(join(release, 'statistics.json'), 'utf8'));
+      let currentStatistics;
+      try {
+        currentStatistics = JSON.parse(await readFile(join(release, 'statistics.json'), 'utf8'));
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+      }
       if (currentStatistics?.schemaVersion === statisticsSchemaVersion) {
         return 'Unchanged. The previous release and its metadata remain current.';
       }
@@ -203,15 +211,19 @@ export async function publishRelease(source, release) {
   const statistics = productionStatistics(metadata, prior, {
     publishedAt: new Date().toISOString(), previousRelease: base || null, sourceCommit,
   });
+  const records = priorHistory ?? await backfillHistory(release, base, statistics.publishedAt);
+  const record = publicationRecord(statistics, await archiveSize(sourceArchive), profileConfig.profiles);
+  for (const file of statisticsFiles) await rm(join(release, file), { force: true });
+  statistics.historySha256 = await writeHistory(release, appendPublication(records, record));
   const reports = [`${JSON.stringify(statistics, null, 2)}\n`, statisticsMarkdown(statistics)];
   for (const [index, file] of statisticsFiles.entries()) {
     const path = join(release, file);
-    await rm(path, { force: true });
     await writeFile(path, reports[index], { flag: 'wx' });
   }
+  await readHistory(release);
   await git(release, 'read-tree', '--empty');
   await git(release, '-c', 'core.autocrlf=false', 'add', '-f', '--',
-    ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles, 'sources');
+    ...snapshotFiles.map((file) => `lists/${file}`), ...Object.keys(releaseDocs), ...statisticsFiles, 'sources', 'history');
   await git(release, '-c', 'user.name=github-actions[bot]', '-c',
     'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit',
     '-m', 'Publish Unified-DNS blocklists', '-m', `Compiler source: ${sourceCommit}`);

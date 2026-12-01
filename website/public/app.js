@@ -1,3 +1,5 @@
+import { loadPublicationHistory } from './history.js';
+
 const repository = 'https://github.com/westridaz/Unified-DNS';
 const production = 'https://raw.githubusercontent.com/westridaz/Unified-DNS/production/';
 const number = new Intl.NumberFormat();
@@ -297,6 +299,7 @@ function renderRelease(profiles, sources, { statistics, metadata }, metricFields
   byId('build-details').replaceChildren(
     field('Compiled on', utcTime(metadata.updatedAt)),
     field('Compilation duration', duration(metadata.compilationDurationMs)),
+    field('Peak build memory', size(metadata.peakMemoryBytes)),
     field('Compiler source', source ? link(source.slice(0, 7), `${repository}/commit/${source}`) : 'Unavailable'),
     field('Previous production release', previous ? link(previous.slice(0, 7), `${repository}/tree/${previous}`) : 'Unavailable'),
   );
@@ -336,6 +339,7 @@ async function initialise() {
         profile.publish !== false && Object.hasOwn(release.metadata?.profiles ?? {}, id));
       assertRelease(release.statistics, release.metadata, published);
       renderRelease(published, sources, release, metricFields);
+      await loadPublicationHistory(production, repository, profiles, release.statistics);
     } catch {
       showUnavailable();
     }
