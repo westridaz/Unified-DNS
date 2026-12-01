@@ -1,13 +1,15 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0
 
-- Add checksummed publication history and interactive UTC charts for rule counts, list sizes, and build performance.
+- Enable four independent OISD subscriptions alongside the five existing HaGeZi profiles. Keep OISD adult-content filtering separate from shared general-purpose rules.
+- Add independent AdGuard Home Blocklist and Allowlist subscriptions and retain existing provider custom rules. Include the approved Politie DNS feed in Blocklist.
+- Publish compact standalone headers with source counts and links to checksummed attribution files that retain original-language notices.
+- Publish checksummed history and add website provider filters, UTC charts, and publication tables for rule counts, list sizes, and build performance.
+- Batch compilation I/O, add filtering regression coverage, and provide a standalone feed configuration proposal command that requires explicit redistribution confirmation.
+- Keep the accessible names of copy and download controls aligned with their visible status text.
 
-- Add independent AdGuard Home Blocklist and Allowlist subscriptions and retain existing provider custom rules.
-
-- Enable four independent OISD profiles for production and separate adult-content filtering from shared custom rules.
-- Add a website provider filter and support expanding production snapshots after source review.
+See the [source-only release notes](docs/release-v1.1.0.md) and [readiness report](docs/v1.1.0-readiness.md).
 
 ## 1.0.0
 

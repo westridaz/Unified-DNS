@@ -146,6 +146,7 @@ function renderProfiles(profiles, config, sources) {
         await navigator.clipboard.writeText(url);
         status.textContent = `${profile.name} subscription URL copied.`;
         copy.textContent = 'Copied';
+        copy.setAttribute('aria-label', `Copied subscription URL for ${profile.name}`);
       } catch {
         subscription.open = true;
         input.focus();
@@ -160,6 +161,7 @@ function renderProfiles(profiles, config, sources) {
       if (download.dataset.loading) return;
       download.dataset.loading = 'true';
       download.textContent = 'Downloading…';
+      download.setAttribute('aria-label', `Downloading ${profile.name} rules`);
       try {
         const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
         if (!response.ok) throw new Error('Download failed');
@@ -174,6 +176,7 @@ function renderProfiles(profiles, config, sources) {
       } finally {
         delete download.dataset.loading;
         download.textContent = 'Download';
+        download.setAttribute('aria-label', `Download ${profile.name} rules`);
       }
     });
 

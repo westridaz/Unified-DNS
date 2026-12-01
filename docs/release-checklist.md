@@ -8,3 +8,14 @@
 - [x] Verify the production workflow and compare all five public subscriptions, the checksums, and the published reports against the verified production commit. [Production run](https://github.com/westridaz/Unified-DNS/actions/runs/46746311497)
 - [ ] Obtain explicit maintainer approval, then tag the verified source commit on `main` as `v1.0.0` and publish a source-only GitHub Release using the finalized notes. Keep subscriptions on the `production` branch.
 - [ ] Verify the tag, source archives, and release-note links after publication.
+
+## v1.1.0 source-only release checklist
+
+- [x] Verify version `1.1.0` in both package manifests and prepare the [changelog](../CHANGELOG.md) and [release notes](release-v1.1.0.md).
+- [x] Verify all eleven public subscriptions, Politie DNS, both attribution files, metadata, history and exact matching sources. Reproduce the snapshot from archived inputs and test a no-op publication against a local remote.
+- [x] Run `npm ci`, `npm audit --json`, `npm run validate`, `npm test`, and `actionlint`. Record AdGuard Home import and DNS behavior checks.
+- [x] Review production workflow triggers, permissions, source safety, repository growth, and recommended branch protection in the [readiness report](v1.1.0-readiness.md).
+- [x] Exercise the website in Chromium at desktop and mobile sizes and run axe in both themes.
+- [ ] Merge the readiness PR with maintainer approval, verify its validation and Pages deployment, and complete a direct public Pages smoke test for the deployed revision.
+- [ ] Obtain explicit maintainer approval to tag the verified `main` commit as `v1.1.0` and publish the source-only GitHub Release. Keep generated blocklists on the production branch.
+- [ ] Verify the tag, GitHub source archives, and release-note links after publication.
