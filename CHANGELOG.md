@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1
+
+- Show production health, the latest stable source release, the last publication time, and the build schedule. Successful unchanged builds can remain operational.
+- Publish checksummed global blocked domain entries, blocking and exception rule totals, subscription counts, and cross-subscription duplicate entries. Chart global counts alongside existing history metrics.
+- Reorganize the README around four centered badge rows, global statistics, and consolidated subscription tables. Simplify the Production and Validation workflow display names.
+- Document the OISD Big timeout and successful recovery. The failed compilation preserved the prior production snapshot.
+
+See the [source-only release notes](docs/release-v1.1.1.md) and [readiness report](docs/v1.1.1-readiness.md).
+
 ## 1.1.0
 
 - Enable four independent OISD subscriptions alongside the five existing HaGeZi profiles. Keep OISD adult-content filtering separate from shared general-purpose rules.

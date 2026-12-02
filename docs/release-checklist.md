@@ -23,3 +23,12 @@
 
 - [ ] After the approval PR merges and publication is explicitly authorized, tag the verified `main` commit as `v1.1.0` and publish the source-only GitHub Release. Keep generated blocklists on the production branch.
 - [ ] Verify the tag, GitHub source archives, and release-note links after publication.
+
+## v1.1.1 source-only release checklist
+
+- [x] Confirm merged PRs #27, #28, and #29, version consistency, the [changelog](../CHANGELOG.md), and the [final release text](release-v1.1.1.md).
+- [x] Verify all eleven public subscriptions, global totals, attribution, checksums, exact source archives, and publication history. Replay the archived inputs and rehearse an unchanged publication.
+- [x] Verify dashboard health and charts, the latest stable version, and desktop and mobile layouts in both themes with Chromium and axe. Verify the live Pages deployment and the rendered README.
+- [x] Verify branch protection compatibility and document the OISD timeout and recovery. Run dependency installation, configuration validation, automated tests, the audit, and workflow linting. Record the [GO recommendation and verification evidence](v1.1.1-readiness.md).
+- [ ] After approval and merge, tag the verified `main` revision as `v1.1.1` and publish the source-only GitHub Release when authorized.
+- [ ] Verify the tag, source archives, and release-note links after publication.
