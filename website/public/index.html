@@ -99,8 +99,28 @@
     <section class="shell section" id="management" aria-labelledby="management-title">
       <div class="section-heading">
         <h2 id="management-title">Custom Rules &amp; Sources</h2>
-        <p>Review the standalone Blocklist and Allowlist. Changes are proposed in GitHub.</p>
+        <p>Use Blocklist to block domains and Allowlist to make exceptions. Changes are proposed in GitHub.</p>
       </div>
+      <ul class="management-actions" aria-label="Management workflows">
+        <li><a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-source-simple.yml">
+          <strong>Add Source</strong><span>Propose a feed by URL</span>
+        </a></li>
+        <li><a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/remove-source.yml">
+          <strong>Remove Source</strong><span>Use its registered ID or URL</span>
+        </a></li>
+        <li><a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-domains.yml">
+          <strong>Add Domains</strong><span>Add local exact-host rules</span>
+        </a></li>
+        <li><a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/remove-domains.yml">
+          <strong>Remove Domains</strong><span>Remove local exact-host rules</span>
+        </a></li>
+      </ul>
+      <div class="management-guide">
+        <p>Run a workflow on <code>main</code>. Add Source needs sufficient licensing evidence to propose registration. Review the evidence and approve redistribution when prompted. Use Advanced Management if evidence is missing.</p>
+        <p>Review the draft pull request, select <strong>Approve workflows to run</strong> when prompted, and wait for <code>validate</code> to pass. A maintainer merges the proposal manually.</p>
+      </div>
+      <h3 class="management-overview-title">Configuration and publication</h3>
+      <p class="management-status">Local and registered counts come from the deployed site’s configuration. Published counts come from verified production metadata.</p>
       <dl class="release-strip management-counts" aria-label="Standalone overview">
         <div><dt>Local Blocklist rules</dt><dd id="management-local-blocklist">Unavailable</dd></div>
         <div><dt>Local Allowlist rules</dt><dd id="management-local-allowlist">Unavailable</dd></div>
@@ -112,9 +132,8 @@
       <p class="management-status" id="management-state" role="status">Waiting for standalone configuration and production metadata.</p>
       <div class="panel management-panel">
         <h3>Local rules</h3>
-        <p>Choose the subscription and run Manage Custom Rules on GitHub to propose additions or removals. A rule found in production may also come from an external feed.</p>
+        <p>Choose Blocklist or Allowlist to see rules maintained in the repository. A matching published rule can also come from a feed.</p>
         <div class="actions">
-          <a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml">Manage Custom Rules</a>
           <a id="management-input" href="https://github.com/westridaz/Unified-DNS/blob/main/custom/blocklist.txt">View Blocklist input</a>
         </div>
         <div class="management-controls">
@@ -137,15 +156,18 @@
       </div>
       <div class="panel management-panel">
         <h3>External sources</h3>
-        <p>Open Manage External Sources on GitHub to analyze a new feed. To inspect, update or remove an existing feed, use its exact source ID in the workflow.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml">Add External Source</a>
-          <a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/standalone-subscriptions.md#inspect-remove-or-update-a-registered-feed">Manage existing sources</a>
-        </div>
+        <p>Copy a registered source ID or URL to use in Remove Source. Each feed shows its registration and verified publication status separately.</p>
         <p id="management-feed-state" role="status">Waiting for source inventory.</p>
         <div id="management-feeds" class="management-feeds"></div>
         <p id="management-copy-status" class="visually-hidden" role="status"></p>
       </div>
+      <section class="management-advanced" aria-labelledby="management-advanced-title">
+        <h3 id="management-advanced-title">Advanced Management</h3>
+        <ul>
+          <li><a href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml">Manage External Sources</a> for inspection, updates, or manual licensing review.</li>
+          <li><a href="https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml">Manage Custom Rules</a> for native AdGuard rules or subdomain matching.</li>
+        </ul>
+      </section>
     </section>
 
     <section class="shell section" id="statistics" aria-labelledby="stats-title">

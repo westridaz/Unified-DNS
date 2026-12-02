@@ -169,6 +169,23 @@ footer { margin-top: 3rem; border-top: 1px solid var(--edge); background: var(--
 }
 #history-more { margin-top: .75rem; }
 
+.management-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem; list-style: none; padding: 0; margin: 0 0 1rem;
+}
+.management-actions .button {
+  display: grid; justify-content: start; gap: .2rem; width: 100%; height: 100%;
+  border-color: var(--accent); background: var(--raised); padding: .8rem 1rem;
+}
+.management-actions .button:hover { background: var(--surface); }
+.management-actions strong { color: var(--accent); font-size: 1.05rem; }
+.management-actions .button:hover strong { text-decoration: underline; }
+.management-actions span { color: var(--muted); font-weight: 400; }
+.management-guide { display: grid; gap: .5rem; color: var(--muted); margin-block: 0 1.5rem; }
+.management-overview-title { margin-bottom: .35rem; }
+.management-advanced { border-top: 1px solid var(--edge); padding-top: 1rem; color: var(--muted); }
+.management-advanced h3 { color: var(--ink); }
+.management-advanced ul { margin: .45rem 0 0; padding-inline-start: 1.25rem; }
 .management-counts { margin-block: 0 1rem; }
 .management-status { color: var(--muted); margin-block: 0 1rem; }
 .management-panel { margin-block: 1rem; }
