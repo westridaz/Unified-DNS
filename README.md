@@ -92,7 +92,7 @@ Choose one general-purpose profile. The OISD adult-content profiles serve a sepa
 
 [Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist-sources.txt) · [Attribution](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/allowlist.txt)
 
-Use [Manage Custom Rules](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) to analyze or propose batches of local domains and AdGuard Home DNS rules. Use [Add External Source](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) to analyze or propose an external feed URL. Both default to analysis. For a draft PR, select **Approve workflows to run** and wait for the required `validate` check. [Standalone subscription guide](docs/standalone-subscriptions.md#manage-local-rules-from-github-actions)
+Use [Manage Custom Rules](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) to analyze or propose batches of local domains and AdGuard Home DNS rules. Use [Manage External Sources](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) to analyze or inspect external feeds and propose registration, removal, or updates. Both default to analysis. For a draft PR, select **Approve workflows to run** and wait for the required `validate` check. [Standalone subscription guide](docs/standalone-subscriptions.md#manage-local-rules-from-github-actions)
 
 Input files and generated rules are public. Keep credentials, private hostnames, and internal service details out of them.
 

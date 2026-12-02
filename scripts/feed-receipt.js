@@ -95,7 +95,7 @@ export function registrationReceipt(report, document) {
   const identity = {
     schemaVersion: 1, sourceUrl: report.sourceUrl, subscription: report.subscription,
     sha256: report.sha256, documentSha256: document?.sha256, documentUrl: document?.url,
-    candidates, conflicts, declared,
+    candidates, conflicts, declared, ...(report.lifecycleTarget && { lifecycleTarget: report.lifecycleTarget }),
   };
   return {
     ...identity,
@@ -112,10 +112,10 @@ export function registrationReceipt(report, document) {
   };
 }
 
-export function reviewedReceipt(report, receipt, input) {
+export function reviewedReceipt(report, receipt, input, replacingId) {
   if (input.APPROVE_REDISTRIBUTION !== 'true') throw new Error('Missing explicit redistribution approval.');
   if (report.downloadStatus !== 'downloaded') throw new Error('Source download failed. See download diagnostics.');
-  if (report.registeredSourceIds?.length) throw new Error('This source URL is already registered.');
+  if (report.registeredSourceIds?.some((id) => id !== replacingId)) throw new Error('This source URL is already registered.');
   if (!report.compatible) throw new Error('Unsupported or invalid DNS input. See format and rule diagnostics.');
   if (!report.preservationLimitsMet) throw new Error('Exact source or notice archive limits exceeded.');
   if (receipt.documentStatus === 'failed') throw new Error('Public publisher document download or text verification failed.');

@@ -45,6 +45,6 @@ Prepare v1.0.0 as a source-only GitHub release. Attach generated blocklists only
 
 ## Workflow-assisted standalone source proposals
 
-[Add External Source](standalone-subscriptions.md#propose-a-feed-from-github-actions) defaults to a read-only analysis. A registration proposal requires an explicit maintainer attestation, a public evidence URL, publisher attribution, and a verified license document. The workflow records the analyzed SHA-256 for review and uses the existing exact-URL approval format. Production retains its own compatibility checks and archives the exact published input bytes.
+[Manage External Sources](standalone-subscriptions.md#propose-a-feed-from-github-actions) defaults to a read-only analysis. A registration proposal requires an explicit maintainer attestation, a public evidence URL, publisher attribution, and a verified license document. The workflow records the analyzed SHA-256 for review and uses the existing exact-URL approval format. Production retains its own compatibility checks and archives the exact published input bytes.
 
 See the [reviewed source license policy](source-licenses.md) for accepted terms, mixed-license handling, and an AdAway example.

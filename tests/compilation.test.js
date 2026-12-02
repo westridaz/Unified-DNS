@@ -15,6 +15,7 @@ import { downloadSource } from '../scripts/download-source.js';
 import { externalUrl, isPublicIPv4 } from '../scripts/standalone.js';
 import { buildProduction } from '../scripts/production.js';
 import { prepareRelease, publishRelease, verifySnapshot } from '../scripts/release.js';
+import { applyLifecycleProposal, selectStandalone } from '../scripts/feed-lifecycle.js';
 import { createFeedProposal } from '../scripts/feed-proposal.js';
 import { sourceLicenses } from '../scripts/source-licenses.js';
 import { verifySourceArchive } from '../scripts/source-preservation.js';
@@ -935,6 +936,24 @@ test('standalone subscriptions migrate atomically and preserve approved external
   const replayMixed = await buildMixed();
   assert.equal(replayMixed.profiles.blocklist.blockingRules, mixed.profiles.blocklist.blockingRules);
   assert.deepEqual(rules(await readFile(new URL('blocklist.txt', staged), 'utf8')), rules(mixedList));
+
+  // Remove both external sources with no upstream download. The existing
+  // standalone floor permits an intentional reduction while provider floors
+  // and the historical source snapshots remain intact.
+  for (const id of ['cc-fixture', 'external']) {
+    await applyLifecycleProposal({ operation: 'remove', target: selectStandalone(await json('config/sources.json'), id) }, root);
+  }
+  const removalRelease = join(work, 'removed');
+  await prepareRelease(directory, removalRelease);
+  feedStatus = 503;
+  const removed = await buildProduction({ ...options, baseline: mixedMetadata, preservation: {} });
+  assert.equal(removed.profiles.blocklist.blockingRules, 2);
+  assert(removed.profiles.blocklist.blockingRules < mixed.profiles.blocklist.blockingRules * 0.8);
+  assert.deepEqual(rules(await readFile(new URL('unified-light.txt', staged), 'utf8')), rules(firstRules));
+  await publishRelease(directory, removalRelease);
+  assert.equal(await git(remote, 'rev-parse', 'refs/heads/production^'), publishedMixed);
+  const retained = await git(remote, 'show', `${publishedMixed}:sources/manifest.json`);
+  assert.equal(JSON.parse(retained).upstreamInputs['cc-fixture'].sha256, verified.upstreamInputs['cc-fixture'].sha256);
 });
 
 test('standalone feeds reject credentialed URLs and non-public resolved addresses', () => {

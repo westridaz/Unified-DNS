@@ -9,14 +9,34 @@ esac
 proposal_dir=$1
 git apply --index -- "$proposal_dir/proposal.patch"
 case "${2:-feed}" in
-  feed)
+  feed|prepare-registration-pr|prepare-removal-pr|prepare-update-pr)
     expected=$(printf '%s\n' config/source-preservation.json config/sources.json "custom/$SUBSCRIPTION_KIND-sources.txt")
-    if [[ $(git diff --cached --name-only) != "$expected" ]]; then
+    changed=$(git diff --cached --name-only)
+    if [[ ${2:-feed} == prepare-update-pr || ${2:-feed} == prepare-removal-pr ]]; then
+      if [[ -z $changed ]] || [[ -n $(comm -23 <(printf '%s\n' "$changed") <(printf '%s\n' "$expected")) ]]; then
+        echo 'The patch must touch only the three registration files.' >&2
+        exit 1
+      fi
+    elif [[ $changed != "$expected" ]]; then
       echo 'The patch must touch only the three registration files.' >&2
       exit 1
     fi
+    if [[ ${2:-feed} == prepare-removal-pr ]] &&
+       { ! grep -Fxq 'config/sources.json' <<< "$changed" ||
+         ! grep -Fxq "custom/$SUBSCRIPTION_KIND-sources.txt" <<< "$changed"; }; then
+      echo 'A removal must edit the registry and the selected subscription.' >&2
+      exit 1
+    fi
+    if [[ -n $(git diff --cached --summary) ]]; then
+      echo 'A feed proposal must edit existing regular files.' >&2
+      exit 1
+    fi
     prefix=source-registration
-    title='chore: register an external standalone source'
+    case "${2:-feed}" in
+      prepare-removal-pr) title='chore: remove an external standalone source' ;;
+      prepare-update-pr) title='chore: update an external standalone source' ;;
+      *) title='chore: register an external standalone source' ;;
+    esac
     ;;
   rules)
     expected=$(printf 'M\tcustom/%s.txt' "$SUBSCRIPTION_KIND")
