@@ -9,6 +9,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./management.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -16,7 +17,7 @@
     <div class="shell header-layout">
       <a class="brand" href="./"><img src="./assets/favicon.svg" alt="" width="34" height="34"> Unified-DNS</a>
       <nav aria-label="Main navigation">
-        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#history">History</a><a href="#sources">Sources</a><a href="#install">Install</a><a href="#documentation">Docs</a>
+        <a href="#profiles">Profiles</a><a href="#statistics">Statistics</a><a href="#history">History</a><a href="#sources">Sources</a><a href="#management">Custom rules</a><a href="#install">Install</a><a href="#documentation">Docs</a>
       </nav>
       <button id="theme" class="button quiet" type="button" hidden>Switch theme</button>
     </div>
@@ -93,6 +94,58 @@
       </section>
       <p class="notice">Standalone input files and published rules are public. Keep private hostnames and credentials out of these files.</p>
       <p id="clipboard-status" class="visually-hidden" role="status"></p>
+    </section>
+
+    <section class="shell section" id="management" aria-labelledby="management-title">
+      <div class="section-heading">
+        <h2 id="management-title">Custom Rules &amp; Sources</h2>
+        <p>Review the standalone Blocklist and Allowlist. Changes are proposed in GitHub.</p>
+      </div>
+      <dl class="release-strip management-counts" aria-label="Standalone overview">
+        <div><dt>Local Blocklist rules</dt><dd id="management-local-blocklist">Unavailable</dd></div>
+        <div><dt>Local Allowlist rules</dt><dd id="management-local-allowlist">Unavailable</dd></div>
+        <div><dt>Registered Blocklist feeds</dt><dd id="management-feeds-blocklist">Unavailable</dd></div>
+        <div><dt>Registered Allowlist feeds</dt><dd id="management-feeds-allowlist">Unavailable</dd></div>
+        <div><dt>Published standalone blocks</dt><dd id="management-blocks">Unavailable</dd></div>
+        <div><dt>Published standalone exceptions</dt><dd id="management-exceptions">Unavailable</dd></div>
+      </dl>
+      <p class="management-status" id="management-state" role="status">Waiting for standalone configuration and production metadata.</p>
+      <div class="panel management-panel">
+        <h3>Local rules</h3>
+        <p>Choose the subscription and run Manage Custom Rules on GitHub to propose additions or removals. A rule found in production may also come from an external feed.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml">Manage Custom Rules</a>
+          <a id="management-input" href="https://github.com/westridaz/Unified-DNS/blob/main/custom/blocklist.txt">View Blocklist input</a>
+        </div>
+        <div class="management-controls">
+          <label>Subscription <select id="management-kind"><option value="blocklist">Blocklist</option><option value="allowlist">Allowlist</option></select></label>
+          <label>Search rules <input id="management-search" type="search" placeholder="Hostname, pattern or scope"></label>
+          <label>Sort by <select id="management-sort"><option value="rule">Normalized rule</option><option value="pattern">Hostname or pattern</option><option value="scope">Matching scope</option><option value="polarity">Polarity</option></select></label>
+        </div>
+        <p id="management-input-status"></p>
+        <p id="management-rule-state" role="status">Waiting for local rules.</p>
+        <div id="management-table" class="table-wrap" tabindex="0" role="region" aria-label="Local rules table" hidden>
+          <table>
+            <thead><tr><th scope="col">Normalized rule</th><th scope="col">Hostname or pattern</th><th scope="col">Matching scope</th><th scope="col">Polarity</th><th scope="col">Published output</th></tr></thead>
+            <tbody id="management-rule-rows"></tbody>
+          </table>
+        </div>
+        <div id="management-pages" class="actions" hidden>
+          <button type="button" class="button quiet" id="management-prev">Previous page</button>
+          <button type="button" class="button quiet" id="management-next">Next page</button>
+        </div>
+      </div>
+      <div class="panel management-panel">
+        <h3>External sources</h3>
+        <p>Open Manage External Sources on GitHub to analyze a new feed. To inspect, update or remove an existing feed, use its exact source ID in the workflow.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml">Add External Source</a>
+          <a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/standalone-subscriptions.md#inspect-remove-or-update-a-registered-feed">Manage existing sources</a>
+        </div>
+        <p id="management-feed-state" role="status">Waiting for source inventory.</p>
+        <div id="management-feeds" class="management-feeds"></div>
+        <p id="management-copy-status" class="visually-hidden" role="status"></p>
+      </div>
     </section>
 
     <section class="shell section" id="statistics" aria-labelledby="stats-title">

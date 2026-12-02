@@ -26,6 +26,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
   let lineNumber = 0;
   let inputRules = 0;
   let malformedLines = 0;
+  const formats = new Set();
 
   const pinnedSource = remote && entry.licenseReview?.sourceSha256;
   const digest = pinnedSource ? createHash('sha256') : undefined;
@@ -41,6 +42,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
           const parsed = remote && entry.standaloneKind ? parseExternalFeedLine(line, entry.standaloneKind) : undefined;
           const error = parsed && externalFeedLineError(parsed, entry.standaloneKind);
           if (error) throw new Error(error);
+          if (parsed?.format) formats.add(parsed.format);
           const notice = parsed ? parsed.notice : isComment(line) ? line : undefined;
           if (remote && notice) {
             if (entry.licenseReview && declaredSourceLicenses(notice).some((id) => id !== entry.license)) {
@@ -99,7 +101,8 @@ export async function prepareSource(entry, root, directory, index, download, { a
     throw new Error(`Hostlist Compiler accepted ${validRules} of ${inputRules} rules`);
   }
   await rm(normalized);
-  return { filename, notices, inputRules, validRules, malformedLines, hasModifiers, compilerDurationMs, ...transfer };
+  const sourceFormat = formats.size > 1 ? 'mixed' : [...formats][0];
+  return { filename, notices, inputRules, validRules, malformedLines, hasModifiers, compilerDurationMs, sourceFormat, ...transfer };
 }
 
 export async function prepareExclusions(paths, root, directory) {

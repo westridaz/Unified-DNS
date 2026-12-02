@@ -181,6 +181,11 @@ export async function publishRelease(source, release) {
     unchanged = prior.sourceManifestSha256 !== undefined
       && isDeepStrictEqual(prior.globalStatistics, metadata.globalStatistics)
       && JSON.stringify(prior.attributionSha256) === JSON.stringify(metadata.attributionSha256);
+    if (unchanged) {
+      // Publish newly measured formats once even when list bodies are unchanged.
+      unchanged = Object.entries(metadata.sources).every(([id, source]) =>
+        source.sourceFormat === prior.sources?.[id]?.sourceFormat);
+    }
     if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
       if (!prior.profiles[id] || await comparableList(join(snapshot, profile.filename))

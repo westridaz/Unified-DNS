@@ -185,6 +185,7 @@ export async function stageLists({
           stats.sources[sourceId] = { bytes, attempts, inputRules, validRules };
           if (production) {
             Object.assign(stats.sources[sourceId], entry, {
+              ...(prepared.sourceFormat && { sourceFormat: prepared.sourceFormat }),
               downloadStatus: entry.source.startsWith('https://') ? 'downloaded' : 'local',
               rejectedRules: inputRules - validRules,
               downloadDurationMs: prepared.downloadDurationMs ?? null,
