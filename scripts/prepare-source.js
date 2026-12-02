@@ -4,7 +4,7 @@ import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
-import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
+import { externalFeedLineError, malformedDnsEntries, parseExternalFeedLine } from './external-feed-format.js';
 import { declaredSourceLicenses } from './source-licenses.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches, textLines } from './filter-format.js';
 
@@ -27,6 +27,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
   let inputRules = 0;
   let malformedLines = 0;
   const formats = new Set();
+  const malformed = malformedDnsEntries();
 
   const pinnedSource = remote && entry.licenseReview?.sourceSha256;
   const digest = pinnedSource ? createHash('sha256') : undefined;
@@ -40,6 +41,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
         if (!line) continue;
         try {
           const parsed = remote && entry.standaloneKind ? parseExternalFeedLine(line, entry.standaloneKind) : undefined;
+          if (parsed) malformed.add(parsed, line, lineNumber);
           const error = parsed && externalFeedLineError(parsed, entry.standaloneKind);
           if (error) throw new Error(error);
           if (parsed?.format) formats.add(parsed.format);
@@ -63,7 +65,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
             }
           }
         } catch (error) {
-          if (!allowMalformed || noticeBytes > 1024 * 1024) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+          if ((remote && entry.standaloneKind) || !allowMalformed || noticeBytes > 1024 * 1024) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
           malformedLines += 1;
         }
       }
@@ -71,6 +73,8 @@ export async function prepareSource(entry, root, directory, index, download, { a
     if (batch) yield batch;
   }, createWriteStream(normalized));
   if (digest && digest.digest('hex') !== pinnedSource) throw new Error('Approved source bytes changed; redistribution must be reviewed again');
+  const exclusions = malformed.finish();
+  if (exclusions.reason) throw new Error(`${exclusions.reason} (${exclusions.malformedEntries} entries in ${exclusions.candidateLines} candidate lines)`);
   if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
 
   const compilerStarted = performance.now();
@@ -102,7 +106,10 @@ export async function prepareSource(entry, root, directory, index, download, { a
   }
   await rm(normalized);
   const sourceFormat = formats.size > 1 ? 'mixed' : [...formats][0];
-  return { filename, notices, inputRules, validRules, malformedLines, hasModifiers, compilerDurationMs, sourceFormat, ...transfer };
+  return { filename, notices, inputRules, validRules,
+    malformedLines: malformedLines + exclusions.malformedEntries,
+    ...(exclusions.malformedEntries && { dnsExclusions: { excludedEntries: exclusions.malformedEntries,
+      candidateLines: exclusions.candidateLines, examples: exclusions.examples } }), hasModifiers, compilerDurationMs, sourceFormat, ...transfer };
 }
 
 export async function prepareExclusions(paths, root, directory) {

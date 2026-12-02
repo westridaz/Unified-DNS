@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeExternalSource, classifyFeedLine } from '../scripts/external-source-analysis.js';
 import { canonicalLicense, sourceLicenses } from '../scripts/source-licenses.js';
+import { prepareSource } from '../scripts/prepare-source.js';
 import { planCustomRules } from '../scripts/manage-custom-rules.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
 import { standaloneFixture, standaloneFixtureId } from './fixtures/standalone-registration.js';
@@ -182,6 +183,7 @@ test('rejects unsupported, ambiguous and wrong-polarity mappings while reporting
   assert.deepEqual(new Set(report.rejectionReasons), new Set([
     'Unsupported non-blocking hosts mapping', 'Invalid or missing hostname in hosts entry',
     'Unsupported DNS input (invalid)', 'Rule polarity does not match the subscription', 'Unsupported DNS input (cosmetic)',
+    'Malformed DNS entries exceed 10 entries or 0.1% of candidate lines',
   ]));
   const allow = await run('0.0.0.0 blocked.example\nallowed.example', { kind: 'allowlist' });
   assert.equal(allow.compatible, false);
@@ -240,5 +242,51 @@ test('proposals verify canonical CC documents, source-specific mirrors and the r
   }
   for (const license of ['MIT', 'Apache-2.0', 'CC-BY-ND-4.0', 'unrecognized']) {
     await assert.rejects(createFeedProposal({ ...receipt, license }, true), /supported reviewed license/);
+  }
+});
+
+
+test('analysis and production enforce both malformed entry limits and preserve source bytes', async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), 'unified-bounded-dns-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const raw = join(temp, 'archive.txt');
+  const mixed = ['Example.com', '0.0.0.0 mixed.example', '||other.example^'];
+  for (const [validLines, invalidLines, compatible] of [[999, 1, true], [998, 1, false],
+    [9990, 10, true], [10989, 11, false]]) {
+    const body = Buffer.from(['# License: CC-BY-3.0', '127.0.0.1 localhost', ...mixed,
+      ...Array.from({ length: validLines - mixed.length }, (_, i) => `domain-${i}.example`),
+      ...Array.from({ length: invalidLines }, (_, i) => `bad_host-${i}.example`)].join('\r\n'));
+    const digest = createHash('sha256').update(body).digest('hex');
+    await writeFile(raw, body);
+    const report = await run(body);
+    assert.equal(report.sha256, digest);
+    assert.equal(report.compatible, compatible);
+    assert.equal(report.licensing.status, 'requires-review');
+    assert.equal(report.dnsExclusions.candidateLines, validLines + invalidLines);
+    assert.equal(report.dnsExclusions.excludedEntries, compatible ? invalidLines : 0);
+    assert.equal(report.dnsExclusions.examples.length, Math.min(5, invalidLines));
+    const prepare = () => prepareSource({ source: url, name: 'Mixed fixture', type: 'adblock', standaloneKind: 'blocklist',
+      license: 'CC-BY-3.0', licenseReview: { sourceSha256: digest } }, undefined, temp, 0,
+    async () => ({ raw, bytes: body.length, attempts: 1 }));
+    if (compatible) {
+      const prepared = await prepare();
+      assert.equal(prepared.dnsExclusions.excludedEntries, invalidLines);
+      assert.equal(prepared.validRules, validLines);
+      assert.match(await readFile(prepared.filename, 'utf8'), /\|mixed\.example\^/);
+    } else await assert.rejects(prepare(), /Malformed DNS entries exceed/);
+    assert.deepEqual(await readFile(raw), body);
+  }
+});
+
+test('a malformed blocking hosts alias does not discard its valid sibling', async () => {
+  const body = ['0.0.0.0 good.example bad_host.example', ...Array.from({ length: 999 }, (_, i) => `d${i}.example`)].join('\n');
+  const report = await run(body);
+  assert.equal(report.compatible, true);
+  assert.equal(report.rules.blocking, 1000);
+  assert.equal(report.dnsExclusions.excludedEntries, 1);
+  for (const line of ['bad_host.example other.example', '@@|other.example^', 'other.example##.banner']) {
+    const rejected = await run(body + '\n' + line);
+    assert.equal(rejected.compatible, false);
+    assert.equal(rejected.dnsExclusions.excludedEntries, 0);
   }
 });

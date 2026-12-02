@@ -186,6 +186,7 @@ export async function stageLists({
           if (production) {
             Object.assign(stats.sources[sourceId], entry, {
               ...(prepared.sourceFormat && { sourceFormat: prepared.sourceFormat }),
+              ...(prepared.dnsExclusions && { dnsExclusions: prepared.dnsExclusions }),
               downloadStatus: entry.source.startsWith('https://') ? 'downloaded' : 'local',
               rejectedRules: inputRules - validRules,
               downloadDurationMs: prepared.downloadDurationMs ?? null,
@@ -195,7 +196,7 @@ export async function stageLists({
             const { downloadStatus: status, downloadDurationMs, failures, sizeStatus, previousValidRules } =
               stats.sources[sourceId];
             onSource?.({ id: sourceId, status, attempts, downloadDurationMs, failures,
-              sizeStatus, previousValidRules, validRules });
+              sizeStatus, previousValidRules, validRules, dnsExclusions: prepared.dnsExclusions });
           }
         }
         inputs.push({ entry, prepared });

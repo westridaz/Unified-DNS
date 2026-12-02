@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
-import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
+import { externalFeedLineError, malformedDnsEntries, parseExternalFeedLine } from './external-feed-format.js';
 import { metadataCollector } from './feed-receipt.js';
 import { downloadSource } from './download-source.js';
 import { isComment, textLines } from './filter-format.js';
@@ -84,6 +84,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     const formats = { hosts: 0, domains: 0, adguard: 0 };
     const hosts = { ignoredBoilerplate: 0, unsupportedMappings: 0, invalidHostnames: 0 };
     const rejectionReasons = new Set();
+    const malformed = malformedDnsEntries();
     const pending = new Map();
     const declaredLicenses = new Set();
     let attributionNotice = false;
@@ -102,10 +103,11 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
           if (type === 'hosts') {
             hosts.ignoredBoilerplate += parsed.boilerplate;
             hosts.unsupportedMappings += parsed.unsupported;
-            hosts.invalidHostnames += parsed.invalid;
+            hosts.invalidHostnames += parsed.invalid + parsed.malformed;
           } else if (type !== 'candidate') {
             metrics[type] += 1;
           }
+          malformed.add(parsed, line, metrics.lines);
           const error = externalFeedLineError(parsed, kind);
           if (error) rejectionReasons.add(error);
           if (type !== 'blank' && type !== 'comment') inHeader = false;
@@ -167,9 +169,13 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     report.format = { detected: detected.length > 1 ? 'mixed' : detected[0] ?? 'unknown', lines: formats, hosts };
     const targetCount = kind === 'blocklist' ? metrics.blocking : metrics.exceptions;
     if (!targetCount) rejectionReasons.add('No valid rules for the selected subscription');
+    const exclusions = malformed.finish();
+    if (exclusions.reason) rejectionReasons.add(exclusions.reason);
+    report.dnsRejectionReasons = [...rejectionReasons];
     report.compatible = rejectionReasons.size === 0;
+    report.dnsExclusions = { ...exclusions, excludedEntries: report.compatible ? exclusions.malformedEntries : 0 };
     report.preservationLimitsMet = report.bytes < 100 * 1024 * 1024 && noticeBytes <= 1024 * 1024;
-    report.rejectionReasons = [...rejectionReasons];
+    report.rejectionReasons = [...report.dnsRejectionReasons];
     if (!report.preservationLimitsMet) report.rejectionReasons.push('Exact archive or upstream notice size exceeds the limit');
     if (report.registeredSourceIds.length) report.rejectionReasons.push('The source URL is already registered');
     report.licensing.status = declaredLicenses.size > 1 ? 'conflicting'

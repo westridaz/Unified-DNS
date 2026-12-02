@@ -184,7 +184,8 @@ export async function publishRelease(source, release) {
     if (unchanged) {
       // Publish newly measured formats once even when list bodies are unchanged.
       unchanged = Object.entries(metadata.sources).every(([id, source]) =>
-        source.sourceFormat === prior.sources?.[id]?.sourceFormat);
+        source.sourceFormat === prior.sources?.[id]?.sourceFormat
+        && isDeepStrictEqual(source.dnsExclusions, prior.sources?.[id]?.dnsExclusions));
     }
     if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
