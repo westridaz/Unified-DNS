@@ -70,6 +70,23 @@ Existing production approvals stay tied to their approved bytes in this
 phase. Routine updates within reviewed licensing terms require a separate
 production validation change.
 
+### Malformed entries in external feeds
+
+Analysis and compilation use the same DNS parser. They may exclude
+plainly malformed dotted hostname tokens, including malformed aliases in
+blocking hosts entries, only when there are at most 10 such entries and
+the malformed-entry count is at most 0.1% of candidate lines. Candidate lines
+contain a DNS rule or a plainly malformed entry. Comments, blank lines,
+and hosts boilerplate do not count toward the limit. A hosts line can
+contain multiple entries and counts as one candidate line.
+
+Other valid aliases on a hosts line remain eligible. Ambiguous syntax,
+browser rules, unsupported hosts mappings, incorrect polarity, and
+validation failures still reject the feed. Licensing and download
+requirements remain separate. Analysis and production metadata report
+exclusion counts and up to five examples. The archive retains the exact
+downloaded bytes, including excluded entries.
+
 ## Manage local rules from GitHub Actions
 
 Use [**Actions → Manage Custom Rules**](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) from `main` to edit the local Blocklist or Allowlist. Use **Manage External Sources** for external feed URLs and their licensing review.

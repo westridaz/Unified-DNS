@@ -53,10 +53,16 @@ const standardMappings = new Map([
   ['ff02::2', 'ip6-allrouters'],
 ]);
 
+// A dotted hostname token has no AdGuard control syntax. Reject other
+// unrecognized syntax without attempting to repair or reinterpret it.
+const malformedHostname = (value) => /^[a-z0-9._-]+$/i.test(value)
+  && /[a-z0-9]/i.test(value) && value.includes('.') && !normalizeHostname(value);
+
 export function parseExternalFeedLine(line, kind) {
   const address = line.split(/[\s#]/, 1)[0].toLowerCase();
   if (!isIP(address)) {
     const { type, rule, shape, format } = classifyFeedLine(line, kind);
+    if (format !== 'domains' && malformedHostname(line)) return { type: 'invalid', rules: [], malformed: 1 };
     return { type, format, shape, rules: rule ? [rule] : [], notice: type === 'comment' ? line : undefined };
   }
   const comment = line.indexOf('#');
@@ -67,6 +73,7 @@ export function parseExternalFeedLine(line, kind) {
   let boilerplate = 0;
   let unsupported = 0;
   let invalid = names.length ? 0 : 1;
+  let malformed = 0;
   for (const name of names) {
     const canonical = name.toLowerCase().replace(/\.$/, '');
     if ((blocking && loopbackNames.has(canonical)) || standardMappings.get(address) === canonical) {
@@ -74,21 +81,42 @@ export function parseExternalFeedLine(line, kind) {
       continue;
     }
     const hostname = normalizeHostname(name);
-    if (!hostname || loopbackNames.has(canonical)) invalid += 1;
+    if (!hostname && blocking && kind === 'blocklist' && malformedHostname(name)) malformed += 1;
+    else if (!hostname || loopbackNames.has(canonical)) invalid += 1;
     else if (!blocking) unsupported += 1;
     else rules.push(`|${hostname}^`);
   }
-  return { type: 'hosts', format: 'hosts', shape: 'exactHost', rules, boilerplate, unsupported, invalid, notice };
+  return { type: 'hosts', format: 'hosts', shape: 'exactHost', rules, boilerplate, unsupported, invalid, malformed, notice };
 }
 
 export function externalFeedLineError(parsed, kind) {
   if (parsed.invalid) return 'Invalid or missing hostname in hosts entry';
   if (parsed.unsupported) return 'Unsupported non-blocking hosts mapping';
-  if (['invalid', 'browser', 'cosmetic', 'scriptlet', 'path'].includes(parsed.type)) {
+  if (!parsed.malformed && ['invalid', 'browser', 'cosmetic', 'scriptlet', 'path'].includes(parsed.type)) {
     return `Unsupported DNS input (${parsed.type})`;
   }
   if (parsed.rules.some((rule) => rule.startsWith('@@') !== (kind === 'allowlist'))) {
     return 'Rule polarity does not match the subscription';
   }
   return undefined;
+}
+
+
+export function malformedDnsEntries() {
+  let candidateLines = 0;
+  let malformedEntries = 0;
+  const examples = [];
+  return {
+    add(parsed, line, lineNumber) {
+      if (parsed.rules.length || parsed.malformed) candidateLines += 1;
+      if (!parsed.malformed) return;
+      malformedEntries += parsed.malformed;
+      if (examples.length < 5) examples.push({ line: lineNumber, sample: line.slice(0, 120), count: parsed.malformed });
+    },
+    finish() {
+      const exceeded = malformedEntries > 10 || malformedEntries * 1000 > candidateLines;
+      return { candidateLines, malformedEntries, examples, exceeded,
+        reason: exceeded ? 'Malformed DNS entries exceed 10 entries or 0.1% of candidate lines' : undefined };
+    },
+  };
 }

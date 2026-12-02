@@ -71,6 +71,7 @@ export function healthMarkdown(events, error) {
     '| --- | --- | ---: | ---: | --- | --- |',
     ...events.map((event) => {
       const detail = [event.sizeStatus, event.error,
+        event.dnsExclusions && `${event.dnsExclusions.excludedEntries} malformed DNS entries excluded`,
         ...(event.failures ?? []).map(({ attempt, reason }) => `Attempt ${attempt}: ${reason}`)].filter(Boolean);
       return `| ${[event.id, event.status, event.attempts, event.downloadDurationMs,
         event.validRules === undefined ? null : `${event.validRules} (${event.previousValidRules ?? '—'})`,

@@ -83,6 +83,7 @@ function summary(report) {
     ['Detected source format', report.format?.detected],
     ['Registration eligibility', report.registrationEligible ? 'Eligible for draft review' : 'Not eligible yet'],
     ['Rejection reasons', report.rejectionReasons?.join(', ') || 'None detected'],
+    ['Malformed entries excluded', report.dnsExclusions?.excludedEntries],
     ['License policy status', report.licensing?.status],
     ['Reviewed license identifier', report.licensing?.reviewedIdentifier],
     ['Maintainer approval', report.licensing?.maintainerApproved ? 'Attested' : 'Not attested'],
@@ -238,11 +239,16 @@ function simpleReviewSummary(report) {
     ['License notice', report.publisherMetadata?.redistributionGrant?.join(' ') || report.publisherMetadata?.feedLicense?.join(', ')],
     ['Attribution', report.simpleAttribution ?? values.attribution?.value], ['Copyright notices', values.copyright_notice?.value],
     ['Other notices', values.additional_notice?.value],
+    ['DNS rejection reasons', report.dnsRejectionReasons?.join('; ') || 'None detected'],
+    ['Malformed entries found', report.dnsExclusions?.malformedEntries],
+    ['Malformed entries excluded', report.dnsExclusions?.excludedEntries],
     ['Decision', report.simpleReview],
   ];
   return [
     '## Add Source review', '', '| Item | Result |', '| --- | --- |',
     ...rows.map(([key, value]) => `| ${key} | ${display(value)} |`), '',
+    ...(report.dnsExclusions?.examples.length ? ['Malformed entry examples:', '',
+      ...report.dnsExclusions.examples.map(({ line, sample }) => `- Line ${line}: ${display(sample)}`), ''] : []),
     ...(report.simpleReview === 'Ready for review' ? [
       'Approve only after verifying that the publisher has the right to grant these terms and that the license and attribution are complete.',
       'Approval authorizes exact-byte archiving, normalization and public redistribution of this exact feed in the compiled subscription. It lets the workflow create a draft for review. Merging and production publication remain separate.',
