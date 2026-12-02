@@ -2,7 +2,7 @@
 ! Description: Extended privacy and telemetry protection.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T15:16:55.287Z
+! Last updated: 2026-12-02T18:06:43.711Z
 ! Rule count: 224014
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.

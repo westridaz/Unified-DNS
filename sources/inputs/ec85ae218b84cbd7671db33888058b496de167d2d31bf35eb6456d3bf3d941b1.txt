@@ -1,10 +1,10 @@
 [Adblock Plus]
-! Version: 202612021041
+! Version: 202612021709
 ! Title: oisd nsfw_small
 ! Description: Block. Don't break.
 ! Syntax: Adblock Plus Filter List
 ! Entries: 16516
-! Last modified: 2026-12-02T10:41:25+0000
+! Last modified: 2026-12-02T17:09:42+0000
 ! Expires: 1 hours
 ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Maintainer: Stephan van Ruth
@@ -7843,6 +7843,7 @@
 ||liveamateurs.online^
 ||livebazoocam.com^
 ||livecam-online.com^
+||livecamcastle.com^
 ||livecamclips.com^
 ||livecamgirls.io^
 ||livecamporn.mobi^
@@ -8467,7 +8468,6 @@
 ||mfcimg.com^
 ||mfvideoxxx.com^
 ||mgporn.com^
-||mgtv.com^
 ||mgzaw.com^
 ||mhcams.com^
 ||mhentai.net^
