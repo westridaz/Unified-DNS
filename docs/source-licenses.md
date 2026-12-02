@@ -44,3 +44,22 @@ This example approval receipt is documentation. It has not been applied. The CLI
 ```
 
 For workflow analysis use the pinned URL as `source_url`, `blocklist` as `subscription`, and `analyze` as `operation`. For a later approved draft, choose `prepare-registration-pr` and copy the receipt values into `publisher_name`, `publisher_homepage`, `reviewed_license`, `license_url`, `evidence_url`, `attribution`, `copyright_notice` and `additional_notice`. Run analysis first and copy the receipt digest or reviewed checksum. Leave `redistribution_approved` false unless the maintainer has completed the review.
+
+## Practical Source Compatibility, Phase 1
+
+Add Source recognizes conventional feed license notices and can build proposed
+attribution from publisher credits. A commit-pinned GitHub feed with an
+explicit link to its repository license can use matching GPL-3.0 text from
+that same revision. The existing maintainer review still applies. These
+read-only results establish what the workflow can present for review.
+
+| Source | DNS analysis and licensing result |
+| --- | --- |
+| AdAway | The pinned publisher file yielded 6,540 compatible hosts rules. Its conventional CC-BY-3.0 notice and contributor credits qualified it for initial review. [Pinned input](https://raw.githubusercontent.com/AdAway/adaway.github.io/7b5368f03b35ec74e3984a8958494c6b88aa256b/hosts.txt) |
+| HaGeZi Apple Tracker | The pinned direct feed yielded 99 compatible AdGuard rules. Its linked repository license matched the archived GPL-3.0 text at the same revision and qualified it for initial review. [Pinned input](https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/native.apple.txt) |
+| AdGuard Filter 67 | The Registry copy yielded 99 compatible rules. Its metadata identifies HaGeZi as the upstream. Evidence for redistribution of the transformed feed still requires Advanced Management. [Registry configuration](https://github.com/AdguardTeam/HostlistsRegistry/blob/main/filters/other/filter_67_HageziAppleTrackerBlocklist/configuration.json) |
+| hBlock | The earlier live analysis rejected invalid DNS input. Direct access during independent review returned HTTP 403, so the invalid entries and their count were not independently verified. The project's MIT license alone does not establish redistribution terms for the aggregate. [Workflow run](https://github.com/westridaz/Unified-DNS/actions/runs/46919921153) · [Upstream inventory](https://github.com/hectorm/hblock/blob/master/SOURCES.md) |
+
+Phase 1 retains strict DNS validation and byte-pinned production approvals.
+Bounded exclusions and routine mutable-feed updates remain outside this phase.
+No test feed was registered or activated.

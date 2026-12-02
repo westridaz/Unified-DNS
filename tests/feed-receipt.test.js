@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { analyzeExternalSource } from '../scripts/external-source-analysis.js';
-import { metadataCollector, registrationReceipt, reviewedReceipt, simpleAddReview } from '../scripts/feed-receipt.js';
+import { metadataCollector, registrationReceipt, repositoryLicense, reviewedReceipt, simpleAddReview } from '../scripts/feed-receipt.js';
 import { createFeedProposal } from '../scripts/feed-proposal.js';
 import { sourceLicenses } from '../scripts/source-licenses.js';
 
@@ -157,7 +157,7 @@ test('simple Add Source requires complete inline evidence and pins the same-run 
     const changed = await run(change);
     assert.throws(() => simpleAddReview(changed, registrationReceipt(changed), receipt.digest), /bytes or reviewed metadata changed/);
   }
-  for (const missing of [fixture.replace(grant, ''), 'example.org', complete,
+  for (const missing of ['example.org',
     fixture.replace(grant, grant + '\n# Evidence URL: https://example.org/grant')]) {
     const candidate = await run(missing);
     assert.throws(() => simpleAddReview(candidate, registrationReceipt(candidate)), /Advanced Management/);
@@ -226,15 +226,36 @@ test('simple Add Source accepts feed-scoped evidence for all supported licenses'
 test('simple Add Source explains ambiguous grants, missing attribution and unsafe GPL document discovery', async () => {
   const grant = '# This feed is licensed under CC-BY-3.0.';
   for (const [body, reason] of [
-    [complete + '\n' + grant, /No unambiguous publisher statement/],
-    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n# Another project is licensed under CC-BY-3.0.'), /No unambiguous publisher statement/],
-    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n# This feed is not licensed under CC-BY-3.0.'), /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '') + '\n' + grant, /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '# Another project is licensed under CC-BY-3.0.'), /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n# This feed is not licensed under CC-BY-3.0.'), /Conflicting publisher licensing notice/],
     [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n' + grant + '\n# This feed is licensed under CC-BY-4.0.'), /Conflicting publisher metadata/],
     [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n' + grant + '\n# Evidence URL: http://publisher.example.org/grant'), /URL is invalid or unsafe/],
-    [complete.replace('# Attribution: Example Team and contributors', grant), /Missing publisher-declared metadata: attribution/],
     [complete.replace('# License: CC-BY-3.0', '# This feed is licensed under GPL-3.0.\n# License URL: https://other.example/LICENSE'), /plain-text file on the feed origin/],
   ]) {
     const report = await run(body);
     assert.throws(() => simpleAddReview(report, registrationReceipt(report)), reason);
   }
+});
+
+
+test('simple Add Source uses conventional multiline licensing and published credits', async () => {
+  const report = await run([
+    '# Example blocklist', '# Project home page:', '# https://publisher.example.org/',
+    '# License:', '# CC Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)',
+    '# Contributions by:', '# Example contributors', '0.0.0.0 blocked.example',
+  ].join('\n'));
+  const receipt = registrationReceipt(report);
+  const review = simpleAddReview(report, receipt);
+  assert.match(review.SOURCE_ATTRIBUTION, /Example contributors/);
+  assert.equal(reviewedReceipt(report, receipt, review).license, 'CC-BY-3.0');
+});
+
+test('repository license lookup binds an explicit same-repository link to the feed revision', () => {
+  const pinned = 'a'.repeat(40);
+  const source = `https://raw.githubusercontent.com/Example/feeds/${pinned}/lists/dns.txt`;
+  assert.equal(repositoryLicense(source, { licenseUrl: ['https://github.com/Example/feeds/blob/main/LICENSE'] }).url,
+    `https://raw.githubusercontent.com/Example/feeds/${pinned}/LICENSE`);
+  assert.equal(repositoryLicense(source, { licenseUrl: ['https://github.com/Other/feeds/blob/main/LICENSE'] }), undefined);
+  assert.equal(repositoryLicense(source.replace(pinned, 'main'), { licenseUrl: ['https://github.com/Example/feeds/blob/main/LICENSE'] }), undefined);
 });

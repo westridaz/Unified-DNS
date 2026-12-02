@@ -7,7 +7,7 @@ import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { downloadSource } from './download-source.js';
 import { analyzeExternalSource } from './external-source-analysis.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from './feed-proposal.js';
-import { metadataCollector, publicMetadataUrl, registrationReceipt, reviewedReceipt, simpleAddReview } from './feed-receipt.js';
+import { metadataCollector, publicMetadataUrl, registrationReceipt, repositoryLicense, reviewedReceipt, simpleAddReview } from './feed-receipt.js';
 import { applyLifecycleProposal, archivedAnalysis, compareNormalizedRules, publishedSources, selectStandalone, standaloneInventory } from './feed-lifecycle.js';
 import { textLines } from './filter-format.js';
 import { canonicalLicense, declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
@@ -27,7 +27,7 @@ const ruleLabels = {
 const shapeLabels = { exactHost: 'Exact-host', subdomain: 'Domain and subdomains', wildcard: 'Wildcard',
   regex: 'Regex', otherDns: 'Other accepted DNS patterns' };
 
-async function publisherDocument(value) {
+async function publisherDocument(value, { json = false } = {}) {
   if (!value) return undefined;
   const url = publicMetadataUrl(value);
   if (!url) return { status: 'failed' };
@@ -37,6 +37,7 @@ async function publisherDocument(value) {
     await downloadSource(url, file, {
       fetch: publicFeedFetch, allowRedirects: false, maxBytes: 256 * 1024, log: () => {},
     });
+    if (json) return JSON.parse(await readFile(file, 'utf8'));
     const publisher = metadataCollector();
     const declared = new Set();
     for await (const line of textLines(createReadStream(file))) {
@@ -225,12 +226,15 @@ function simpleReviewSummary(report) {
     ['Source', report.sourceUrl], ['Subscription', report.subscription],
     ['Title', values.feed_title?.value], ['Publisher', values.publisher_name?.value],
     ['Publisher homepage', values.publisher_homepage?.value],
+    ['Download', report.reason ?? report.downloadStatus],
+    ['DNS compatibility', report.downloadStatus === 'downloaded' ? report.compatible ? 'Compatible' : 'Rejected' : 'Unavailable'],
     ['Format', report.format?.detected], ['Blocking rules', report.rules?.blocking],
     ['Exception rules', report.rules?.exceptions], ['Duplicates', report.rules?.duplicates],
     ['License', values.reviewed_license?.value], ['License terms', values.license_url?.value],
-    ['Publisher evidence', values.evidence_url?.value], ['Publisher grant', report.publisherMetadata?.redistributionGrant?.join(' ')],
-    ['Attribution', values.attribution?.value], ['Copyright notices', values.copyright_notice?.value],
-    ['Other notices', values.additional_notice?.value], ['SHA-256', report.sha256],
+    ['Publisher evidence', values.evidence_url?.value], ['Registry upstream', report.registryPublisher?.upstream],
+    ['License notice', report.publisherMetadata?.redistributionGrant?.join(' ') || report.publisherMetadata?.feedLicense?.join(', ')],
+    ['Attribution', report.simpleAttribution ?? values.attribution?.value], ['Copyright notices', values.copyright_notice?.value],
+    ['Other notices', values.additional_notice?.value],
     ['Decision', report.simpleReview],
   ];
   return [
@@ -278,10 +282,37 @@ async function analyze() {
     };
     if (!snapshot) report.overlap = null;
   }
-  const document = await publisherDocument(process.env.PUBLISHER_DOCUMENT_URL);
+  const simple = operation === 'simple-review' || operation === 'simple-prepare';
+  let document = await publisherDocument(process.env.PUBLISHER_DOCUMENT_URL);
+  if (simple && report.downloadStatus === 'downloaded') {
+    const filter = /^https:\/\/adguardteam\.github\.io\/HostlistsRegistry\/assets\/filter_(\d+)\.txt$/.exec(report.sourceUrl);
+    if (filter) {
+      const index = await publisherDocument('https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/main/assets/filters.json', { json: true });
+      const entry = Array.isArray(index?.filters) ? index.filters.find((item) =>
+        item?.filterId === Number(filter[1]) && item.downloadUrl === report.sourceUrl) : undefined;
+      report.registryPublisher = {
+        homepage: publicMetadataUrl(entry?.homepage), upstream: publicMetadataUrl(entry?.subscriptionUrl),
+      };
+    }
+    const linked = repositoryLicense(report.sourceUrl, report.publisherMetadata);
+    if (linked) {
+      document = await publisherDocument(linked.url);
+      const canonical = await canonicalLicense('GPL-3.0');
+      if (document?.sha256 === canonical.sha256) {
+        document.metadata = {};
+        document.declaredLicenses = ['GPL-3.0'];
+        const metadata = report.publisherMetadata;
+        metadata.licenseUrl = [linked.url];
+        metadata.publisher ??= [linked.publisher];
+        metadata.homepage ??= [linked.homepage];
+        metadata.feedLicense = [...(metadata.feedLicense ?? []), 'GPL-3.0'];
+      } else {
+        document.status = 'failed';
+      }
+    }
+  }
   report.receipt = registrationReceipt(report, document);
   if (document?.status === 'failed') (report.rejectionReasons ??= []).push('Public publisher document download or text verification failed.');
-  const simple = operation === 'simple-review' || operation === 'simple-prepare';
   const register = updating || operation === 'prepare-registration-pr' || operation === 'simple-prepare';
   let proposal;
   if (report.licensing) {
@@ -292,14 +323,17 @@ async function analyze() {
     try {
       const simpleInput = simple ? simpleAddReview(report, report.receipt,
         register ? process.env.ANALYSIS_RECEIPT ?? '' : undefined) : undefined;
-      if (simpleInput?.LICENSE_URL && !register) {
+      if (simpleInput?.LICENSE_URL && !register && !document) {
         const terms = await publisherDocument(simpleInput.LICENSE_URL);
         const canonical = await canonicalLicense(report.receipt.declared[0]);
         if (terms?.sha256 !== canonical.sha256) {
           throw new Error('The declared GPL-3.0 document could not be verified against the archived license text. Use Advanced Management to review and supply publisher evidence.');
         }
       }
-      if (simple) report.simpleReview = register ? 'Receipt revalidated' : 'Ready for review';
+      if (simple) {
+        report.simpleReview = register ? 'Verified' : 'Ready for review';
+        report.simpleAttribution = simpleInput.SOURCE_ATTRIBUTION;
+      }
       if (register) {
         const result = await proposalFor(report, sources, target, simpleInput);
         if (simple) report.licensing.maintainerApproved = true;
@@ -357,7 +391,7 @@ async function apply() {
   await writeFile(process.env.PROPOSAL_BODY, [
     `Propose to ${action} one external DNS feed in the standalone ${title}.`, '',
     ...(lifecycle ? [`Registered source ID: ${proposal.target.id}`, ''] : []),
-    ...(sha ? [`Analyzed SHA-256: \`${sha}\``, ''] : ['Historical publication archives are retained.', '']),
+    ...(sha ? [] : ['Historical publication archives are retained.', '']),
     'Review the analysis artifact, exact URL, publisher evidence and attribution before approving.',
     `Workflow run: https://github.com/westridaz/Unified-DNS/actions/runs/${process.env.GITHUB_RUN_ID}`,
   ].join('\n'));
