@@ -53,11 +53,16 @@ self-review** unchecked. The environment needs no secrets. Retain the existing
 In the Add Source run, review the summary before selecting **Review deployments**.
 Approval covers normalization, archiving, and redistribution of the exact reviewed
 bytes and allows draft creation. The workflow checks GitHub's approval record
-before preparing the proposal. The simple path currently recognizes explicit
-inline CC0-1.0 evidence in the supported form and checks attribution and the
-canonical license URL. Use **Manage External Sources** if the feed's evidence
-requires manual review or a different approved license. Start a fresh run if
-approval is rejected or the source changes.
+before preparing the proposal. The simple path supports GPL-3.0, CC-BY-3.0,
+CC-BY-4.0, and CC0-1.0 when the feed explicitly applies the license to its own
+rules and supplies publisher identity, homepage, and attribution. A supported
+example is `Redistribution grant: This feed is licensed under CC-BY-4.0.`
+Creative Commons terms must identify the canonical legal code. GPL-3.0 requires
+a same-origin plain-text license document beside the feed or in a parent
+directory, with bytes matching the archived license. If the run reports missing
+or conflicting evidence, use **Manage External Sources** to supply reviewed
+publisher evidence and attribution. Start a fresh run after rejection or any
+change to the source.
 
 ## Manage local rules from GitHub Actions
 

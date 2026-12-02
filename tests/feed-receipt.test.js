@@ -7,6 +7,7 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import { analyzeExternalSource } from '../scripts/external-source-analysis.js';
 import { metadataCollector, registrationReceipt, reviewedReceipt, simpleAddReview } from '../scripts/feed-receipt.js';
+import { createFeedProposal } from '../scripts/feed-proposal.js';
 import { sourceLicenses } from '../scripts/source-licenses.js';
 
 const sourceUrl = 'https://publisher.example.org/hosts.txt';
@@ -186,4 +187,54 @@ test('simple Add Source requires an explicit approval record and current main', 
   await assert.rejects(gate('approved', history('approved'), { GITHUB_RUN_ATTEMPT: '2' }), /Missing explicit approval/);
   await gate('current-main', 'analyzed-main');
   await assert.rejects(gate('current-main', 'new-main'), /Main changed since analysis/);
+});
+
+test('simple Add Source accepts feed-scoped evidence for all supported licenses', async () => {
+  for (const [license, statement] of [
+    ['GPL-3.0', 'Redistribution grant: This list is distributed under GPL-3.0-only.'],
+    ['CC-BY-3.0', 'This feed is released under Creative Commons Attribution 3.0.'],
+    ['CC-BY-4.0', 'The original rules in this file are licensed under CC BY 4.0.'],
+    ['CC0-1.0', 'The publisher applies CC0 1.0 to this file.'],
+  ]) {
+    const licenseUrl = sourceLicenses[license].url ?? 'https://publisher.example.org/LICENSE';
+    const fixture = complete.replace('# License: CC-BY-3.0', [
+      '# License: ' + license, '# License URL: ' + licenseUrl, '# ' + statement,
+    ].join('\n'));
+    const report = await run(fixture);
+    const receipt = registrationReceipt(report);
+    const input = simpleAddReview(report, receipt, receipt.digest);
+    const values = reviewedReceipt(report, receipt, input);
+    assert.equal(values.license, license);
+    assert.equal(values.licenseUrl, licenseUrl);
+    assert.equal(values.evidenceUrl, sourceUrl);
+    assert.equal(values.attribution, 'Example Team and contributors');
+    assert.equal(values.copyright, 'Copyright 2026 Example Team');
+    assert.equal(values.notice, 'A. Example');
+    const registration = { ...values, id: 'test-feed', kind: 'blocklist', description: 'Fixture',
+      url: sourceUrl, sourceSha256: report.sha256,
+      licenseFile: license === 'GPL-3.0' ? new URL('../LICENSE', import.meta.url) : undefined };
+    const proposal = await createFeedProposal(registration, true);
+    assert.equal(proposal.preservation.sourceSha256, report.sha256);
+    assert.equal(proposal.registry['test-feed'].licenseReview.notice, 'A. Example');
+    if (license === 'GPL-3.0') {
+      await assert.rejects(createFeedProposal({ ...registration,
+        licenseFile: new URL('../licenses/CC-BY-3.0.txt', import.meta.url) }, true), /license bytes must match/);
+    }
+  }
+});
+
+test('simple Add Source explains ambiguous grants, missing attribution and unsafe GPL document discovery', async () => {
+  const grant = '# This feed is licensed under CC-BY-3.0.';
+  for (const [body, reason] of [
+    [complete + '\n' + grant, /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n# Another project is licensed under CC-BY-3.0.'), /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n# This feed is not licensed under CC-BY-3.0.'), /No unambiguous publisher statement/],
+    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n' + grant + '\n# This feed is licensed under CC-BY-4.0.'), /Conflicting publisher metadata/],
+    [complete.replace('# License: CC-BY-3.0', '# License: CC-BY-3.0\n' + grant + '\n# Evidence URL: http://publisher.example.org/grant'), /URL is invalid or unsafe/],
+    [complete.replace('# Attribution: Example Team and contributors', grant), /Missing publisher-declared metadata: attribution/],
+    [complete.replace('# License: CC-BY-3.0', '# This feed is licensed under GPL-3.0.\n# License URL: https://other.example/LICENSE'), /plain-text file on the feed origin/],
+  ]) {
+    const report = await run(body);
+    assert.throws(() => simpleAddReview(report, registrationReceipt(report)), reason);
+  }
 });

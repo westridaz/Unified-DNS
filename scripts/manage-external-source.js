@@ -10,7 +10,7 @@ import { applyFeedProposal, assertNewFeed, createFeedProposal } from './feed-pro
 import { metadataCollector, publicMetadataUrl, registrationReceipt, reviewedReceipt, simpleAddReview } from './feed-receipt.js';
 import { applyLifecycleProposal, archivedAnalysis, compareNormalizedRules, publishedSources, selectStandalone, standaloneInventory } from './feed-lifecycle.js';
 import { textLines } from './filter-format.js';
-import { declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
+import { canonicalLicense, declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
 const repositoryUrl = 'https://github.com/' + (process.env.GITHUB_REPOSITORY ?? 'westridaz/Unified-DNS');
@@ -292,6 +292,13 @@ async function analyze() {
     try {
       const simpleInput = simple ? simpleAddReview(report, report.receipt,
         register ? process.env.ANALYSIS_RECEIPT ?? '' : undefined) : undefined;
+      if (simpleInput?.LICENSE_URL && !register) {
+        const terms = await publisherDocument(simpleInput.LICENSE_URL);
+        const canonical = await canonicalLicense(report.receipt.declared[0]);
+        if (terms?.sha256 !== canonical.sha256) {
+          throw new Error('The declared GPL-3.0 document could not be verified against the archived license text. Use Advanced Management to review and supply publisher evidence.');
+        }
+      }
       if (simple) report.simpleReview = register ? 'Receipt revalidated' : 'Ready for review';
       if (register) {
         const result = await proposalFor(report, sources, target, simpleInput);
