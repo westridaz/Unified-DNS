@@ -1,0 +1,69 @@
+name: Verify live v1.1.1 dashboard
+on:
+  push:
+    branches: [chore/finalize-v1.1.1]
+permissions: {}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the deployed dashboard with actual production data
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund playwright-core axe-core
+          export BROWSER_BIN="$(command -v google-chrome || command -v chromium)"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright-core';
+          import axe from 'axe-core';
+          const production = 'https://raw.githubusercontent.com/westridaz/Unified-DNS/production/';
+          const response = await fetch(production + 'statistics.json');
+          assert(response.ok);
+          const stats = await response.json();
+          const browser = await chromium.launch({ executablePath: process.env.BROWSER_BIN, args: ['--no-sandbox'] });
+          try {
+            for (const [width, height] of [[1440, 900], [390, 844]]) {
+              for (const colorScheme of ['light', 'dark']) {
+                const page = await browser.newPage({ viewport: { width, height }, colorScheme, locale: 'en-US', isMobile: width === 390, hasTouch: width === 390 });
+                const errors = [];
+                page.on('pageerror', (error) => errors.push(error.message));
+                const navigation = await page.goto('https://westridaz.github.io/Unified-DNS/', { waitUntil: 'domcontentloaded' });
+                assert(navigation.ok());
+                await page.locator('#history-content').waitFor();
+                await page.getByText('v1.1.0', { exact: true }).waitFor();
+                assert.equal(await page.locator('#available-subscriptions').innerText(), String(stats.globalStatistics.subscriptionCount));
+                assert.equal(await page.locator('#unique-blocked').innerText(), stats.globalStatistics.uniqueBlockedDomainEntries.toLocaleString('en-US'));
+                assert.equal(await page.locator('#combined-blocking').innerText(), stats.globalStatistics.blockingRules.toLocaleString('en-US'));
+                assert.match(await page.locator('#release-state').innerText(), /Operational|Publication stale/);
+                for (const metric of ['unique','combined','combined-exceptions','rules','change','bytes','build','memory','archive']) {
+                  await page.locator('#history-metric').selectOption(metric);
+                  assert(await page.locator('.history-dot').count() > 0, metric);
+                }
+                await page.locator('#history-range').selectOption('30');
+                assert.equal(await page.locator('#history-aggregation').inputValue(), 'daily');
+                await page.locator('#history-range').selectOption('1');
+                assert.equal(await page.locator('#history-aggregation').inputValue(), 'publication');
+                await page.locator('#history-metric').selectOption('rules');
+                await page.locator('#history-compare summary').click();
+                await page.locator('#history-comparisons').getByLabel('Normal', { exact: true }).check();
+                assert.equal(await page.locator('#history-legend li').count(), 2);
+                await page.locator('#history-inspect').press('Home');
+                assert.match(await page.locator('#history-tooltip').innerText(), /Light ·/);
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                await page.addScriptTag({ content: axe.source });
+                const { violations } = await page.evaluate(() => globalThis.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
+                assert.deepEqual(violations.map(({ id }) => id), []);
+                assert.deepEqual(errors, []);
+                await page.close();
+                console.log('::notice title=Live Pages smoke::' + width + 'px ' + colorScheme + ' passed');
+              }
+            }
+          } finally {
+            await browser.close();
+          }
+          JS
