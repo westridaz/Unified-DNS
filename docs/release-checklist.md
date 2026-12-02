@@ -52,3 +52,14 @@
 - [x] Run all 87 tests, configuration validation, the audit, and workflow linting. Verify all eleven subscriptions and archived-input replay.
 - [ ] After review, the maintainer merges the release PR, tags the verified revision as `v1.3.0`, and publishes the source-only GitHub release.
 - [ ] Verify the tag, source archives, and release-note links after publication.
+
+## v1.4.0 source-only release checklist
+
+- [x] Record frozen main `10337826da2282c43e77ef4583711db6bf1de6b1` and the maintainer's GO.
+- [x] Set both manifests to `1.4.0` and finalize the [changelog](../CHANGELOG.md) and [source-only release notes](release-v1.4.0.md).
+- [x] Verify the four simplified workflows, explicit approval and receipt handling, protected environments, and retained Advanced Management. Confirm sandbox drafts passed Validation and closed unmerged.
+- [x] Verify dashboard keyboard, clipboard, accessibility, theme, and responsive behavior. Record the direct Pages access limitation.
+- [x] Run all 91 tests, validate all eleven profiles, lint workflows, audit dependencies, and check the Git diff.
+- [x] Verify public subscription checksums and byte-identical archived replay of all eleven lists and both attribution files. Confirm Politie DNS is unchanged and AdAway is inactive. [Readiness report](v1.4.0-readiness.md)
+- [ ] After review, the maintainer merges the release PR, tags the verified revision as `v1.4.0`, and publishes the source-only GitHub release.
+- [ ] Verify the tag, source archives, and release-note links after publication.
