@@ -1,0 +1,47 @@
+name: Verify live external source analysis
+on:
+  push:
+    branches: [feat/external-source-workflow]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Analyze the browser feed and an existing approved DNS feed
+        run: |
+          SOURCE_URL=https://easylist-downloads.adblockplus.org/abp-filters-anti-cv.txt SUBSCRIPTION_KIND=blocklist SOURCE_OPERATION=analyze ANALYSIS_REPORT="$RUNNER_TEMP/anti-cv.json" node scripts/manage-external-source.js analyze
+          SOURCE_URL=https://politie-dns.fournine.nl/politie-adguard.txt SUBSCRIPTION_KIND=blocklist SOURCE_OPERATION=analyze ANALYSIS_REPORT="$RUNNER_TEMP/politie.json" node scripts/manage-external-source.js analyze
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const read = async (name) => JSON.parse(await readFile(process.env.RUNNER_TEMP + '/' + name + '.json'));
+          const browser = await read('anti-cv');
+          assert.equal(browser.downloadStatus, 'downloaded');
+          assert.equal(browser.compatible, false);
+          assert(browser.rules.cosmetic + browser.rules.scriptlet + browser.rules.browser + browser.rules.path > 0);
+          console.log('::notice title=Anti-Circumvention classification::' + JSON.stringify(browser.rules));
+          const dns = await read('politie');
+          assert.equal(dns.downloadStatus, 'downloaded');
+          assert.equal(dns.compatible, true);
+          assert(dns.registeredSourceIds.includes('politie-dns'));
+          console.log('::notice title=Approved DNS regression::' + JSON.stringify(dns.rules));
+          JS
+          git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: live-analysis-reports
+          path: |
+            ${{ runner.temp }}/anti-cv.json
+            ${{ runner.temp }}/politie.json
+          retention-days: 7
