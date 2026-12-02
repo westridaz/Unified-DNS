@@ -1,7 +1,7 @@
 ! Title: Politie NL - Bekende malafide handelspartijen
 ! Bron: https://www.politie.nl/aangifte-of-melding-doen/bekende-malafide-handelspartijen.html
 ! Gegenereerd: 2026-12-02
-! Unieke domeinen: 166
+! Unieke domeinen: 167
 ||amto.eu^
 ||annafieldnederland.com^
 ||apotheek-24.com^
@@ -22,6 +22,7 @@
 ||coldcultureworldwideoutletseu.com^
 ||condormediabv.com^
 ||costumsolutions.com^
+||cozyaviro.com^
 ||cross-rider.nl^
 ||debruijntweewielers.store^
 ||dnd3d.com^
