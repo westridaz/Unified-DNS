@@ -4,60 +4,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
+import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
 import { downloadSource } from './download-source.js';
-import { isComment, normalizeStandaloneRule, textLines } from './filter-format.js';
+import { isComment, textLines } from './filter-format.js';
 import { blockedDomainEntry } from './global-statistics.js';
 import { verifySnapshot } from './release.js';
 import { hashFile } from './source-preservation.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
-const cosmetics = /^(?:[\w.*~,\-]+)?(?:##|#@#|#\?#|#@\?#|#\$#|#@\$#|#\$\?#|#@\$\?#)/;
-const scriptlet = /^(?:[\w.*~,\-]+)?(?:#@?%#|#@?#\+js\s*\(|#@?\$#.*\babp-snippets?\b)/i;
-const regexPattern = /^(?:@@)?\/(?:[^/\\]|\\.)+\/(?:\$[^\s]+)?$/;
+export { classifyFeedLine } from './external-feed-format.js';
+
 function literal(rule) {
   const pattern = rule.replace(/^@@/, '');
   const [unmodified, modifiers] = pattern.split('$', 2);
   if (modifiers !== undefined && !modifiers.split(',').every((modifier) =>
     /^(?:important|(?:client|ctag|dnstype|denyallow)=[^,\s]+)$/.test(modifier))) return undefined;
   return blockedDomainEntry(unmodified);
-}
-
-export function classifyFeedLine(line, kind) {
-  if (!line) return { type: 'blank' };
-  if (scriptlet.test(line) || (/^[\w.*~,\-]*#@?\$#/.test(line) && !line.includes('{'))) return { type: 'scriptlet' };
-  if (cosmetics.test(line)) return { type: 'cosmetic' };
-  if (/^!#/.test(line)) return { type: 'browser' };
-  if (isComment(line)) return { type: 'comment' };
-
-  const regex = regexPattern.test(line);
-  const modifiers = (regex ? /\/\$(.*)$/.exec(line)?.[1] : line.split('$')[1])?.split(',') ?? [];
-  if (modifiers.some((modifier) => /^~?script$/i.test(modifier))) return { type: 'scriptlet' };
-  if ((regex && /https?[:?]|\\?\/\\?\//i.test(line))
-      || (!regex && (line.split('$')[0].includes('/') || /^(?:@@)?https?:/i.test(line)))) {
-    return { type: 'path' };
-  }
-  if (modifiers.some((modifier) => !/^(?:important|(?:client|ctag|dnstype|denyallow)=[^,\s]+)$/.test(modifier))) {
-    return { type: 'browser' };
-  }
-  try {
-    let rule;
-    if (line.startsWith('@@')) [rule] = normalizeStandaloneRule(line, 'allowlist');
-    else if (kind === 'allowlist') {
-      // Only a bare domain can be interpreted as an exception. Explicit DNS
-      // block syntax is counted as a block and makes an allowlist incompatible.
-      try {
-        [rule] = normalizeStandaloneRule(line, 'allowlist');
-      } catch {
-        [rule] = normalizeStandaloneRule(line, 'blocklist');
-      }
-    } else [rule] = normalizeStandaloneRule(line, 'blocklist');
-    const pattern = rule.replace(/^@@/, '');
-    const shape = regex ? 'regex' : pattern.split('$')[0].includes('*') ? 'wildcard'
-      : pattern.startsWith('||') ? 'subdomain' : pattern.startsWith('|') ? 'exactHost' : 'otherDns';
-    return { type: 'candidate', rule, shape };
-  } catch {
-    return { type: 'invalid' };
-  }
 }
 
 export async function productionRuleOverlap(directory, candidates, domains = new Set([...candidates].map(literal).filter(Boolean))) {
@@ -79,7 +41,7 @@ export async function productionRuleOverlap(directory, candidates, domains = new
 export async function analyzeExternalSource({ url, kind, productionDirectory, sources = {}, transport = {} }) {
   const security = { policy: 'Credential-free HTTPS, public IPv4 pinning, verified TLS, no redirects, bounded download' };
   const subscription = ['blocklist', 'allowlist'].includes(kind) ? kind : undefined;
-  const report = { schemaVersion: 1, subscription, security: { ...security, status: 'unverified' }, compatible: false, overlap: null };
+  const report = { schemaVersion: 1, subscription, security: { ...security, status: 'unverified' }, compatible: false, registrationEligible: false, overlap: null };
   let canonical;
   try {
     canonical = externalUrl(url).href;
@@ -116,6 +78,9 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     const metrics = { lines: 0, blank: 0, comment: 0, blocking: 0, exceptions: 0, invalid: 0,
       browser: 0, cosmetic: 0, scriptlet: 0, path: 0, duplicates: 0, uniqueLiteralDomains: 0 };
     const shapes = { exactHost: 0, subdomain: 0, wildcard: 0, regex: 0, otherDns: 0 };
+    const formats = { hosts: 0, domains: 0, adguard: 0 };
+    const hosts = { ignoredBoilerplate: 0, unsupportedMappings: 0, invalidHostnames: 0 };
+    const rejectionReasons = new Set();
     const pending = new Map();
     const declaredLicenses = new Set();
     let attributionNotice = false;
@@ -125,25 +90,37 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
       await pipeline(async function* () {
         for await (const line of textLines(createReadStream(raw))) {
           metrics.lines += 1;
-          const { type, rule, shape } = classifyFeedLine(line, kind);
-          if (type !== 'candidate') {
+          const parsed = parseExternalFeedLine(line, kind);
+          const { type, rules, shape, format, notice } = parsed;
+          if (format) formats[format] += 1;
+          if (type === 'hosts') {
+            hosts.ignoredBoilerplate += parsed.boilerplate;
+            hosts.unsupportedMappings += parsed.unsupported;
+            hosts.invalidHostnames += parsed.invalid;
+          } else if (type !== 'candidate') {
             metrics[type] += 1;
-            if (type === 'comment') {
-              noticeBytes += Buffer.byteLength(line) + 1;
-              if (/licen[cs]e/i.test(line)) {
-                for (const match of line.matchAll(/\b(?:A?GPL-[123]\.0|MPL-2\.0|CC0-1\.0|Unlicense|MIT)\b/gi)) {
-                  declaredLicenses.add(match[0].toUpperCase());
-                }
-              }
-              attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits)\s*:/i.test(line);
-            }
-            continue;
           }
-          const existing = pending.get(rule);
-          if (existing) existing.count += 1;
-          else {
-            pending.set(rule, { count: 1, shape });
-            yield `${rule}\n`;
+          const error = externalFeedLineError(parsed, kind);
+          if (error) rejectionReasons.add(error);
+          if (notice) {
+            noticeBytes += Buffer.byteLength(notice) + 1;
+            if (/licen[cs]e/i.test(notice)) {
+              for (const match of notice.matchAll(/\b(?:A?GPL-[123]\.0|LGPL-[23]\.[01]|MPL-2\.0|CC0-1\.0|CC[- ]BY(?:[- ](?:SA|NC|ND))*[- ]?[1-4]\.0|Unlicense|MIT)\b/gi)) {
+                declaredLicenses.add(match[0].toUpperCase());
+              }
+            }
+            for (const match of notice.matchAll(/creativecommons\.org\/licenses\/([a-z-]+)\/([1-4]\.0)\//gi)) {
+              declaredLicenses.add(`CC-${match[1].toUpperCase()}-${match[2]}`);
+            }
+            attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits|contributions by)\s*:/i.test(notice);
+          }
+          for (const rule of rules) {
+            const existing = pending.get(rule);
+            if (existing) existing.count += 1;
+            else {
+              pending.set(rule, { count: 1, shape });
+              yield `${rule}\n`;
+            }
           }
         }
       }, createWriteStream(normalized));
@@ -173,22 +150,38 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
       const hostname = literal(rule);
       if (hostname) domains.add(hostname);
     }
+    if (pending.size) rejectionReasons.add('Hostlist Compiler rejected normalized rules');
     for (const { count } of pending.values()) metrics.invalid += count;
+    metrics.invalid += hosts.invalidHostnames;
     pending.clear();
     metrics.uniqueLiteralDomains = domains.size;
     report.rules = metrics;
     report.shapes = shapes;
     report.licensing = { declaredLicenses: [...declaredLicenses], attributionNotice, redistributionVerified: false };
-    const possible = kind === 'blocklist' ? metrics.blocking > 0 && !metrics.exceptions : metrics.exceptions > 0 && !metrics.blocking;
+    const detected = Object.keys(formats).filter((format) => formats[format]);
+    report.format = { detected: detected.length > 1 ? 'mixed' : detected[0] ?? 'unknown', lines: formats, hosts };
+    const targetCount = kind === 'blocklist' ? metrics.blocking : metrics.exceptions;
+    if (!targetCount) rejectionReasons.add('No valid rules for the selected subscription');
+    report.compatible = rejectionReasons.size === 0;
     report.preservationLimitsMet = report.bytes < 100 * 1024 * 1024 && noticeBytes <= 1024 * 1024;
-    report.compatible = Boolean(possible && report.preservationLimitsMet && !metrics.invalid && !metrics.browser && !metrics.cosmetic && !metrics.scriptlet && !metrics.path);
+    report.rejectionReasons = [...rejectionReasons];
+    if (!report.preservationLimitsMet) report.rejectionReasons.push('Exact archive or upstream notice size exceeds the limit');
+    if (report.registeredSourceIds.length) report.rejectionReasons.push('The source URL is already registered');
+    report.licensing.status = [...declaredLicenses].some((license) => license !== 'GPL-3.0')
+      ? 'unsupported' : 'requires-review';
+    if (report.licensing.status === 'unsupported') {
+      report.rejectionReasons.push('Declared terms are outside the current GPL-3.0 registration policy');
+    }
     try {
       report.overlap = await productionRuleOverlap(productionDirectory, candidates, domains);
     } catch {
       report.overlapStatus = 'Production snapshot verification failed';
+      report.rejectionReasons.push(report.overlapStatus);
     }
     report.recommendation = report.registeredSourceIds.length ? 'This URL already exists in the source registry.'
       : !report.compatible ? 'Do not register. The feed must contain only compatible DNS rules for the selected subscription.'
+      : report.licensing.status === 'unsupported' ? 'DNS-compatible, but the declared license is outside the current GPL-3.0 policy.'
+      : !report.preservationLimitsMet ? 'DNS-compatible, but exact archiving exceeds repository limits.'
       : 'DNS-compatible at this checksum. Review licensing evidence, attribution, and overlap before proposing registration.';
     return report;
   } finally {
