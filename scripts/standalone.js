@@ -89,6 +89,7 @@ export async function publicFeedFetch(value, { signal }) {
   return new Promise((resolve, reject) => {
     const req = request(url, {
       signal, agent: false, family: 4, autoSelectFamily: false,
+      ...(url.hostname === 'api.github.com' && { headers: { 'User-Agent': 'Unified-DNS' } }),
       lookup: (_host, _options, callback) => callback(null, addresses[0].address, 4),
     }, (response) => {
       const status = response.statusCode;

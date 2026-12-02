@@ -251,11 +251,39 @@ test('simple Add Source uses conventional multiline licensing and published cred
   assert.equal(reviewedReceipt(report, receipt, review).license, 'CC-BY-3.0');
 });
 
-test('repository license lookup binds an explicit same-repository link to the feed revision', () => {
+test('repository license lookup verifies pinned and branch feeds, and defers path-specific terms', async () => {
   const pinned = 'a'.repeat(40);
+  const nested = 'b'.repeat(40);
   const source = `https://raw.githubusercontent.com/Example/feeds/${pinned}/lists/dns.txt`;
-  assert.equal(repositoryLicense(source, { licenseUrl: ['https://github.com/Example/feeds/blob/main/LICENSE'] }).url,
-    `https://raw.githubusercontent.com/Example/feeds/${pinned}/LICENSE`);
-  assert.equal(repositoryLicense(source, { licenseUrl: ['https://github.com/Other/feeds/blob/main/LICENSE'] }), undefined);
-  assert.equal(repositoryLicense(source.replace(pinned, 'main'), { licenseUrl: ['https://github.com/Example/feeds/blob/main/LICENSE'] }), undefined);
+  const report = { sourceUrl: source, sha256: 'expected',
+    publisherMetadata: { licenseUrl: ['https://github.com/Example/feeds/blob/main/LICENSE'] } };
+  const entry = (path) => ({ path, type: 'blob', mode: '100644' });
+  const fixtures = new Map([
+    ['git/ref/heads/main', { ref: 'refs/heads/main', object: { type: 'commit', sha: pinned } }],
+    ['git/ref/heads/master', { ref: 'refs/heads/master', object: { type: 'commit', sha: pinned } }],
+    [`git/trees/${pinned}`, { truncated: false, tree: [entry('LICENSE'), { path: 'lists', type: 'tree', sha: nested }] }],
+    [`git/trees/${nested}`, { truncated: false, tree: [entry('dns.txt')] }],
+  ]);
+  const transport = {
+    readJson: async (url) => fixtures.get(url.split('/Example/feeds/')[1]),
+    readHash: async (url) => { assert.equal(url, source); return 'expected'; },
+  };
+  for (const ref of [pinned, 'main', 'master']) {
+    const linked = await repositoryLicense({ ...report, sourceUrl: source.replace(pinned, ref), publisherMetadata: {
+      licenseUrl: [`https://github.com/Example/feeds/blob/${ref === 'master' ? 'master' : 'main'}/LICENSE`],
+    } }, transport);
+    assert.equal(linked.url, `https://raw.githubusercontent.com/Example/feeds/${pinned}/LICENSE`);
+  }
+  assert.equal(await repositoryLicense({ ...report,
+    publisherMetadata: { licenseUrl: ['https://github.com/Other/feeds/blob/main/LICENSE'] } }, transport), undefined);
+  await assert.rejects(repositoryLicense({ ...report, sourceUrl: source.replace(pinned, 'main'), sha256: 'changed' }, transport),
+    /branch feed differs/);
+  const child = fixtures.get(`git/trees/${nested}`);
+  child.truncated = true;
+  await assert.rejects(repositoryLicense(report, transport), /could not verify/);
+  child.truncated = false;
+  for (const notice of ['LICENSE.md', 'COPYING', 'dns.txt.license', 'dns.license', 'README.md']) {
+    child.tree = [entry('dns.txt'), entry(notice)];
+    await assert.rejects(repositoryLicense(report, transport), /path-specific licensing terms/);
+  }
 });

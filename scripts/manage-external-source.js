@@ -11,6 +11,7 @@ import { metadataCollector, publicMetadataUrl, registrationReceipt, repositoryLi
 import { applyLifecycleProposal, archivedAnalysis, compareNormalizedRules, publishedSources, selectStandalone, standaloneInventory } from './feed-lifecycle.js';
 import { textLines } from './filter-format.js';
 import { canonicalLicense, declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
+import { hashFile } from './source-preservation.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
 const repositoryUrl = 'https://github.com/' + (process.env.GITHUB_REPOSITORY ?? 'westridaz/Unified-DNS');
@@ -27,7 +28,7 @@ const ruleLabels = {
 const shapeLabels = { exactHost: 'Exact-host', subdomain: 'Domain and subdomains', wildcard: 'Wildcard',
   regex: 'Regex', otherDns: 'Other accepted DNS patterns' };
 
-async function publisherDocument(value, { json = false } = {}) {
+async function publisherDocument(value, { json = false, checksum = false } = {}) {
   if (!value) return undefined;
   const url = publicMetadataUrl(value);
   if (!url) return { status: 'failed' };
@@ -35,8 +36,10 @@ async function publisherDocument(value, { json = false } = {}) {
   try {
     const file = join(work, 'document.txt');
     await downloadSource(url, file, {
-      fetch: publicFeedFetch, allowRedirects: false, maxBytes: 256 * 1024, log: () => {},
+      fetch: publicFeedFetch, allowRedirects: false, allowJson: json,
+      maxBytes: checksum ? undefined : (json ? 2 * 1024 : 256) * 1024, log: () => {},
     });
+    if (checksum) return await hashFile(file);
     if (json) return JSON.parse(await readFile(file, 'utf8'));
     const publisher = metadataCollector();
     const declared = new Set();
@@ -294,8 +297,14 @@ async function analyze() {
         homepage: publicMetadataUrl(entry?.homepage), upstream: publicMetadataUrl(entry?.subscriptionUrl),
       };
     }
-    const linked = repositoryLicense(report.sourceUrl, report.publisherMetadata);
+    const linked = await repositoryLicense(report, {
+      readJson: (url) => publisherDocument(url, { json: true }),
+      readHash: (url) => publisherDocument(url, { checksum: true }),
+    }).catch((error) => {
+      report.repositoryIssue = error.message;
+    });
     if (linked) {
+      report.publisherCommit = linked.revision;
       document = await publisherDocument(linked.url);
       const canonical = await canonicalLicense('GPL-3.0');
       if (document?.sha256 === canonical.sha256) {
@@ -308,6 +317,7 @@ async function analyze() {
         metadata.feedLicense = [...(metadata.feedLicense ?? []), 'GPL-3.0'];
       } else {
         document.status = 'failed';
+        report.repositoryIssue = 'The repository license could not be verified against the archived GPL-3.0 text.';
       }
     }
   }
@@ -326,6 +336,7 @@ async function analyze() {
       if (simpleInput?.LICENSE_URL && !register && !document) {
         const terms = await publisherDocument(simpleInput.LICENSE_URL);
         const canonical = await canonicalLicense(report.receipt.declared[0]);
+        report.licenseDocumentSha256 = terms?.sha256;
         if (terms?.sha256 !== canonical.sha256) {
           throw new Error('The declared GPL-3.0 document could not be verified against the archived license text. Use Advanced Management to review and supply publisher evidence.');
         }

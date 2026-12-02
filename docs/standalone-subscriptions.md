@@ -55,9 +55,10 @@ Approval covers normalization, archiving, and redistribution of the exact review
 bytes and allows draft creation. The workflow checks GitHub's approval record
 before preparing the proposal. Add Source recognizes conventional license
 headers for GPL-3.0, CC-BY-3.0, CC-BY-4.0, and CC0-1.0, and uses published
-credits to build an attribution when possible. A commit-pinned GitHub feed
-that explicitly links to its repository license can use the license from the
-same revision if the text matches the archived GPL-3.0 document. Registry
+credits to build an attribution when possible. GitHub raw feeds on
+`main`, `master`, or a pinned commit can use an explicitly linked repository
+license when the revision, feed bytes, and path licensing checks pass and
+the license matches the archived GPL-3.0 document. Registry
 metadata can identify an upstream publisher. Use **Manage External Sources**
 if a transformed feed's redistribution evidence is unresolved or terms
 conflict. A project-wide license cannot by itself establish the rights to

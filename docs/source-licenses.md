@@ -48,9 +48,13 @@ For workflow analysis use the pinned URL as `source_url`, `blocklist` as `subscr
 ## Practical Source Compatibility, Phase 1
 
 Add Source recognizes conventional feed license notices and can build proposed
-attribution from publisher credits. A commit-pinned GitHub feed with an
-explicit link to its repository license can use matching GPL-3.0 text from
-that same revision. The existing maintainer review still applies. These
+attribution from publisher credits. A GitHub raw feed with an explicit link to its repository license can use
+matching GPL-3.0 text from a verified commit. For `main` or `master`,
+Add Source also compares the downloaded feed bytes with that commit. It
+defers to manual review if the tree is unavailable or contains additional
+license or notice files, path-level README files, or license sidecars.
+Detailed analysis retains the feed and license checksums for inspection.
+The approval flow carries them automatically. The existing maintainer review still applies. These
 read-only results establish what the workflow can present for review.
 
 | Source | DNS analysis and licensing result |

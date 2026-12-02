@@ -205,21 +205,61 @@ export function reviewedReceipt(report, receipt, input, replacingId) {
 }
 
 
-export function repositoryLicense(sourceUrl, metadata) {
-  const source = new URL(sourceUrl);
+const commitId = /^[0-9a-f]{40}$/;
+const branchName = /^(?:main|master)$/;
+
+export async function repositoryLicense(report, { readJson, readHash }) {
+  const source = new URL(report.sourceUrl);
   const match = source.hostname === 'raw.githubusercontent.com'
-    && /^\/([\w.-]+)\/([\w.-]+)\/([0-9a-f]{40})\/(.+)$/.exec(source.pathname);
-  const links = metadata?.licenseUrl ?? [];
+    && /^\/([\w-]+)\/([\w.-]+)\/(main|master|[0-9a-f]{40})\/([\w./-]+)$/.exec(source.pathname);
+  const links = report.publisherMetadata?.licenseUrl ?? [];
   if (!match || links.length !== 1) return undefined;
-  const [, owner, repo, revision, path] = match;
+  const [, owner, repo, ref, path] = match;
   const terms = new URL(links[0]);
   const root = `/${owner}/${repo}/`;
-  const linked = terms.pathname.slice(root.length);
-  if (!terms.pathname.startsWith(root) || !/^[\w./-]+$/.test(path)) return undefined;
-  const githubFile = terms.hostname === 'github.com' && /^blob\/[\w.-]+\/LICENSE(?:\.txt)?$/.test(linked);
-  if (!githubFile) return undefined;
-  return { url: `https://raw.githubusercontent.com${root}${revision}/${linked.split('/').at(-1)}`,
-    publisher: owner, homepage: `https://github.com/${owner}/${repo}` };
+  const linked = terms.hostname === 'github.com' && terms.pathname.startsWith(root)
+    && /^blob\/([\w.-]+)\/(LICENSE(?:\.txt)?)$/.exec(terms.pathname.slice(root.length));
+  if (!linked) return undefined;
+
+  const api = `https://api.github.com/repos${root}`;
+  const branch = branchName.test(ref);
+  const reference = branch ? await readJson(`${api}git/ref/heads/${ref}`) : undefined;
+  const revision = branch ? reference?.object?.sha : ref;
+  if (!commitId.test(revision)
+      || (branch && (reference.ref !== `refs/heads/${ref}` || reference.object.type !== 'commit'))
+      || (branchName.test(linked[1]) ? branch && linked[1] !== ref : linked[1] !== revision)) {
+    throw new Error('The feed and its repository license could not be tied to the same commit.');
+  }
+
+  const segments = path.split('/');
+  if (segments.length > 8) throw new Error('The feed path is too deep to verify automatically.');
+  let treeId = revision;
+  for (const [depth, segment] of segments.entries()) {
+    const data = await readJson(`${api}git/trees/${treeId}`);
+    const entries = data?.tree;
+    const leaf = depth === segments.length - 1;
+    const target = Array.isArray(entries) && entries.find((entry) => entry?.path === segment);
+    const regular = (entry) => entry?.type === 'blob' && /^100(?:644|755)$/.test(entry.mode);
+    if (data?.truncated !== false || !target || (leaf ? !regular(target) : target.type !== 'tree' || !commitId.test(target.sha))
+        || (depth === 0 && !entries.some((entry) => entry?.path === linked[2] && regular(entry)))) {
+      throw new Error('The repository tree could not verify the feed path and license file.');
+    }
+
+    // Local notices and sidecars may override or add to the root terms.
+    const extraTerms = entries.some(({ path: name }) => name !== segment && !(depth === 0 && name === linked[2])
+      && (/^(?:licen[cs]e|copying|notice|copyright|terms|reuse|\.reuse)(?:$|[._-]|s$)/i.test(name)
+        || (depth > 0 && /^readme(?:$|[._-])/i.test(name))
+        || (leaf && (name?.toLowerCase().startsWith(`${segment.toLowerCase()}.`)
+          || name?.toLowerCase() === segment.replace(/\.[^/.]+$/, '.license').toLowerCase()))));
+    if (extraTerms) throw new Error('Additional repository or path-specific licensing terms require review.');
+    treeId = target.sha;
+  }
+
+  const pinnedBase = `https://raw.githubusercontent.com${root}${revision}/`;
+  if (branch && await readHash(pinnedBase + path) !== report.sha256) {
+    throw new Error('The branch feed differs from the resolved commit or could not be verified.');
+  }
+  return { url: pinnedBase + linked[2], revision, publisher: owner, homepage: `https://github.com/${owner}/${repo}` };
 }
 
 export function simpleAddReview(report, receipt, priorDigest) {
@@ -227,6 +267,7 @@ export function simpleAddReview(report, receipt, priorDigest) {
   if (report.registeredSourceIds?.length) throw new Error('This source URL is already registered.');
   if (!report.compatible) throw new Error('Unsupported or invalid DNS input for the selected subscription.');
   const advanced = (reason) => { throw new Error(`${reason} Use Advanced Management to review and supply publisher evidence.`); };
+  if (report.repositoryIssue) advanced(report.repositoryIssue);
   if (report.publisherMetadata?.invalidEvidence?.length) {
     advanced('A declared license or redistribution evidence URL is invalid or unsafe.');
   }
