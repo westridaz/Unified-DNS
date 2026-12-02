@@ -7,6 +7,7 @@ const labels = new Map(Object.entries({
   license: 'licenseUrl', 'licence': 'licenseUrl', 'license url': 'licenseUrl',
   attribution: 'attribution', copyright: 'copyright', notice: 'notice',
   credits: 'notice', 'contributions by': 'notice', contributors: 'notice',
+  'spdx-license-identifier': 'licenseUrl',
   'redistribution grant': 'redistributionGrant',
   'evidence url': 'evidenceUrl', 'redistribution evidence': 'evidenceUrl',
 }));
@@ -16,6 +17,9 @@ const licenseName = String.raw`(GPL-3\.0(?:-only)?|(?:CC[- ]BY|(?:CC|Creative Co
 const feedScope = '(?:this (?:feed|file|list|blocklist)|the (?:original )?rules in this (?:feed|file|list))';
 const appliedLicense = new RegExp(
   `^(?:the publisher applies ${licenseName} to ${feedScope}|${feedScope} (?:is|are) (?:made available|released|distributed|licensed) under ${licenseName})(?:\\.| and permits (?:their|its) copying, modification, redistribution and exact-byte archiving\\.)?$`, 'i');
+
+const conventionalLicense = new RegExp(String.raw`^${licenseName}(?: \(https?://creativecommons\.org/[^\s)]+\))?$`, 'i');
+const licenseDenial = new RegExp(`^${feedScope} (?:is|are) not (?:licensed|distributed|released) under `, 'i');
 
 function grantLicense(value) {
   const match = appliedLicense.exec(value);
@@ -45,6 +49,9 @@ export function metadataCollector() {
         return;
       }
       const field = /^https?:\/\//i.test(content) ? null : /^([a-z][a-z -]*):\s*(.*)$/i.exec(content);
+      if (licenseDenial.test(content)) {
+        values.licenseDenial = ['Publisher disclaims the license for this feed'];
+      }
       const copyright = /^(?:copyright\b|©)/i.test(content);
       const key = grantLicense(content) ? 'redistributionGrant' : copyright ? 'copyright' : field ? labels.get(field[1].toLowerCase()) : continuation
         ?? (first && /^[\p{L}\p{N}][^<>]{2,100}$/u.test(content) ? 'heading' : undefined);
@@ -52,6 +59,18 @@ export function metadataCollector() {
       const value = copyright ? content : field ? field[2] : content;
       continuation = key && !value ? key : undefined;
       if (!key || !value) return;
+      // A conventional License field in a feed header is evidence about
+      // that feed. A bare legal-code link elsewhere in the input is not.
+      if (key === 'licenseUrl' && (!field || /^(?:licen[cs]e|spdx-license-identifier)$/i.test(field[1]))) {
+        const match = conventionalLicense.exec(value);
+        const id = match ? grantLicense(`This feed is licensed under ${match[1]}.`)
+          : Object.keys(sourceLicenses).find((license) => sourceLicenses[license].url
+            && sourceLicenses[license].url === value);
+        if (id) {
+          const claims = values.feedLicense ??= [];
+          if (!claims.includes(id)) claims.push(id);
+        }
+      }
       const checked = urls.has(key) ? publicMetadataUrl(value) : value;
       if (!checked) {
         if (key === 'evidenceUrl' || (key === 'licenseUrl' && /^https?:/i.test(value))) {
@@ -87,6 +106,7 @@ export function registrationReceipt(report, document) {
     else if (fallback) candidates[field] = { provenance: 'suggested', value: fallback };
   }
   const declared = [...new Set([...(report.licensing?.declaredLicenses ?? []), ...(document?.declaredLicenses ?? []),
+    ...(report.publisherMetadata?.feedLicense ?? []),
     ...(report.publisherMetadata?.redistributionGrant ?? []).map(grantLicense).filter(Boolean)])];
   candidate('feed_title', 'title', found.heading?.[0]?.value);
   candidate('feed_description', 'description');
@@ -185,6 +205,23 @@ export function reviewedReceipt(report, receipt, input, replacingId) {
 }
 
 
+export function repositoryLicense(sourceUrl, metadata) {
+  const source = new URL(sourceUrl);
+  const match = source.hostname === 'raw.githubusercontent.com'
+    && /^\/([\w.-]+)\/([\w.-]+)\/([0-9a-f]{40})\/(.+)$/.exec(source.pathname);
+  const links = metadata?.licenseUrl ?? [];
+  if (!match || links.length !== 1) return undefined;
+  const [, owner, repo, revision, path] = match;
+  const terms = new URL(links[0]);
+  const root = `/${owner}/${repo}/`;
+  const linked = terms.pathname.slice(root.length);
+  if (!terms.pathname.startsWith(root) || !/^[\w./-]+$/.test(path)) return undefined;
+  const githubFile = terms.hostname === 'github.com' && /^blob\/[\w.-]+\/LICENSE(?:\.txt)?$/.test(linked);
+  if (!githubFile) return undefined;
+  return { url: `https://raw.githubusercontent.com${root}${revision}/${linked.split('/').at(-1)}`,
+    publisher: owner, homepage: `https://github.com/${owner}/${repo}` };
+}
+
 export function simpleAddReview(report, receipt, priorDigest) {
   if (report.downloadStatus !== 'downloaded') throw new Error('Source download failed. See download diagnostics.');
   if (report.registeredSourceIds?.length) throw new Error('This source URL is already registered.');
@@ -193,9 +230,15 @@ export function simpleAddReview(report, receipt, priorDigest) {
   if (report.publisherMetadata?.invalidEvidence?.length) {
     advanced('A declared license or redistribution evidence URL is invalid or unsafe.');
   }
+  if (report.publisherMetadata?.licenseDenial?.length) advanced('Conflicting publisher licensing notice.');
+  if (report.registryPublisher) {
+    advanced(report.registryPublisher.upstream
+      ? 'Registry metadata identifies the original publisher, but does not establish licensing for the transformed feed.'
+      : 'The registry entry could not be tied to a verified upstream.');
+  }
   if (receipt.conflicts.length) advanced(`Conflicting publisher metadata: ${receipt.conflicts.join(', ')}.`);
   const grants = report.publisherMetadata?.redistributionGrant ?? [];
-  if (!grants.length || grants.some((grant) => !grantLicense(grant))) {
+  if ((!grants.length && !report.publisherMetadata?.feedLicense?.length) || grants.some((grant) => !grantLicense(grant))) {
     advanced('No unambiguous publisher statement licenses the rules in this feed.');
   }
   const [license] = receipt.declared;
@@ -203,12 +246,16 @@ export function simpleAddReview(report, receipt, priorDigest) {
       || grants.some((grant) => grantLicense(grant) !== license)) {
     advanced('The publisher grant conflicts with the license declarations or uses unsupported terms.');
   }
-  if (receipt.candidates.evidence_url?.value !== report.sourceUrl) {
+  if (![report.sourceUrl, receipt.documentUrl].includes(receipt.candidates.evidence_url?.value) || !receipt.candidates.evidence_url) {
     advanced('The publisher points to separate redistribution evidence that requires manual review.');
   }
-  const fields = ['publisher_name', 'publisher_homepage', 'attribution'];
-  const missing = fields.filter((field) => receipt.candidates[field]?.provenance !== 'publisher-declared');
-  if (missing.length) advanced(`Missing publisher-declared metadata: ${missing.join(', ')}.`);
+  const value = (field) => receipt.candidates[field]?.value;
+  const credit = value('attribution') ?? value('copyright_notice')?.replaceAll('\n', '; ');
+  const name = receipt.candidates.publisher_name?.provenance === 'publisher-declared' ? value('publisher_name') : undefined;
+  if (!value('publisher_homepage')) advanced('Missing publisher homepage.');
+  if (!credit && !name) advanced('Missing publisher identity and attribution.');
+  const attribution = receipt.candidates.attribution?.provenance === 'publisher-declared'
+    ? credit : [value('feed_title'), name, credit].filter(Boolean).join(' — ');
   const licenseUrl = receipt.candidates.license_url?.value;
   if (!licenseUrl) advanced('Missing a public HTTPS license document.');
   if (license === 'GPL-3.0') {
@@ -226,7 +273,7 @@ export function simpleAddReview(report, receipt, priorDigest) {
   if (priorDigest !== undefined && (!/^[a-f0-9]{64}$/.test(priorDigest) || priorDigest !== receipt.digest)) {
     throw new Error('Source bytes or reviewed metadata changed, or the receipt is invalid. Start a new Add Source run.');
   }
-  const input = { APPROVE_REDISTRIBUTION: 'true', ANALYSIS_RECEIPT: receipt.digest,
+  const input = { APPROVE_REDISTRIBUTION: 'true', ANALYSIS_RECEIPT: receipt.digest, SOURCE_ATTRIBUTION: attribution,
     ...(license === 'GPL-3.0' && { LICENSE_URL: licenseUrl }) };
   reviewedReceipt(report, receipt, input);
   return input;

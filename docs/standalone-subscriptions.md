@@ -53,16 +53,21 @@ self-review** unchecked. The environment needs no secrets. Retain the existing
 In the Add Source run, review the summary before selecting **Review deployments**.
 Approval covers normalization, archiving, and redistribution of the exact reviewed
 bytes and allows draft creation. The workflow checks GitHub's approval record
-before preparing the proposal. The simple path supports GPL-3.0, CC-BY-3.0,
-CC-BY-4.0, and CC0-1.0 when the feed explicitly applies the license to its own
-rules and supplies publisher identity, homepage, and attribution. A supported
-example is `Redistribution grant: This feed is licensed under CC-BY-4.0.`
-Creative Commons terms must identify the canonical legal code. GPL-3.0 requires
-a same-origin plain-text license document beside the feed or in a parent
-directory, with bytes matching the archived license. If the run reports missing
-or conflicting evidence, use **Manage External Sources** to supply reviewed
-publisher evidence and attribution. Start a fresh run after rejection or any
-change to the source.
+before preparing the proposal. Add Source recognizes conventional license
+headers for GPL-3.0, CC-BY-3.0, CC-BY-4.0, and CC0-1.0, and uses published
+credits to build an attribution when possible. A commit-pinned GitHub feed
+that explicitly links to its repository license can use the license from the
+same revision if the text matches the archived GPL-3.0 document. Registry
+metadata can identify an upstream publisher. Use **Manage External Sources**
+if a transformed feed's redistribution evidence is unresolved or terms
+conflict. A project-wide license cannot by itself establish the rights to
+redistribute third-party rules in an aggregate.
+
+The workflow handles checksums and receipts. Start a fresh run if the
+initial review is rejected or the source changes before registration.
+Existing production approvals stay tied to their approved bytes in this
+phase. Routine updates within reviewed licensing terms require a separate
+production validation change.
 
 ## Manage local rules from GitHub Actions
 
