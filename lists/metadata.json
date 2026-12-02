@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T09:27:49.218Z",
-  "compilationDurationMs": 42319,
+  "updatedAt": "2026-12-02T09:39:45.453Z",
+  "compilationDurationMs": 39563,
   "policy": {
     "maxBlockingRuleDropFraction": 0.2,
     "minBlockingRules": {
@@ -44,7 +44,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 473,
+      "downloadDurationMs": 76,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 80760
@@ -111,7 +111,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 93,
+      "downloadDurationMs": 36,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 177426
@@ -134,7 +134,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 55,
+      "downloadDurationMs": 100,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 224009
@@ -157,7 +157,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 1,
-      "downloadDurationMs": 63,
+      "downloadDurationMs": 441,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 273496
@@ -180,7 +180,7 @@
       "provider": "hagezi",
       "downloadStatus": "downloaded",
       "rejectedRules": 5,
-      "downloadDurationMs": 145,
+      "downloadDurationMs": 1303,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 856249
@@ -203,7 +203,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 1670,
+      "downloadDurationMs": 1684,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 212547
@@ -226,7 +226,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 1475,
+      "downloadDurationMs": 1521,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 63599
@@ -249,10 +249,10 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 4,
-      "downloadDurationMs": 1649,
+      "downloadDurationMs": 1807,
       "failures": [],
       "sizeStatus": "normal",
-      "previousValidRules": 441334
+      "previousValidRules": 441366
     },
     "oisd-nsfw-small": {
       "bytes": 286940,
@@ -272,7 +272,7 @@
       "provider": "oisd",
       "downloadStatus": "downloaded",
       "rejectedRules": 4,
-      "downloadDurationMs": 875,
+      "downloadDurationMs": 1000,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 16508
@@ -318,7 +318,7 @@
       "standaloneKind": "blocklist",
       "downloadStatus": "downloaded",
       "rejectedRules": 0,
-      "downloadDurationMs": 1074,
+      "downloadDurationMs": 1701,
       "failures": [],
       "sizeStatus": "normal",
       "previousValidRules": 163
@@ -362,9 +362,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1602,
+      "compilationDurationMs": 1095,
       "rejectedRules": 0,
-      "sha256": "8b60f14063728c43ba0266a49e3d8ad929c918f9e83ed26a8bb0f523ce15c9dc"
+      "sha256": "91401d98f2cdece3fd8ccbaa0b2ded13879a21742a87b5a6cb2e73a7e5626805"
     },
     "normal": {
       "inputRules": 177426,
@@ -380,9 +380,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2210,
+      "compilationDurationMs": 1799,
       "rejectedRules": 0,
-      "sha256": "5cf1226bb599a2a42cad02a451f596ed9a0d803fe02257f742f0e7d08698239c"
+      "sha256": "5cca44f7a955e0ae4ba06779d30cfe2a54680c654e20415c48a5aba6b03b3000"
     },
     "pro": {
       "inputRules": 224009,
@@ -398,9 +398,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2669,
+      "compilationDurationMs": 2462,
       "rejectedRules": 0,
-      "sha256": "bec4e80f464eb4fdbbd32ba6f1e205c91ee85e7759e5ac8c72b601e7bbd42f2e"
+      "sha256": "692974a9136f1068a478f332522b6f75be9f5a708a545bcde236ad7e05066e70"
     },
     "ultimate": {
       "inputRules": 273496,
@@ -416,9 +416,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 3321,
+      "compilationDurationMs": 3337,
       "rejectedRules": 1,
-      "sha256": "c22eeb747ac69fb76023e0ce3cdc679f444c056b835e9ac5e94ba92f9d942e08"
+      "sha256": "d672ed530a24ea86d445bc3437291b1313b9acbd78666d517c8e6f90bfd6d277"
     },
     "security": {
       "inputRules": 856249,
@@ -434,9 +434,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 10166,
+      "compilationDurationMs": 9830,
       "rejectedRules": 5,
-      "sha256": "d5d7ff1be06fa3ab53750cd071e9232d4730d540f857f6e394a0f54c2ab1bfdb"
+      "sha256": "ecd15f19aa158a7158589af8bdc40387952b972c7529c5ff9b78aa80a2eed5ba"
     },
     "oisd-big": {
       "inputRules": 212547,
@@ -452,9 +452,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 4208,
+      "compilationDurationMs": 3805,
       "rejectedRules": 0,
-      "sha256": "c0c34166c1b8e43783de46ce2e39af06bf5cc32cefe127f97a20a12820c42da8"
+      "sha256": "5ef139477b996da0373dfd5bd8f775c70f7966b32eb173692bed42fae5a61b95"
     },
     "oisd-small": {
       "inputRules": 63599,
@@ -470,9 +470,9 @@
         "custom-whitelist"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 2168,
+      "compilationDurationMs": 2139,
       "rejectedRules": 0,
-      "sha256": "206888a04054839f28456dfbea45c9ce9cd36422ff871c1edba63429a691a9a4"
+      "sha256": "6433be647d843a49f4c93c7fc49d31df7268a15e4f633ef391c27cd73793db81"
     },
     "oisd-nsfw": {
       "inputRules": 441366,
@@ -486,9 +486,9 @@
         "oisd-nsfw"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 6717,
+      "compilationDurationMs": 6188,
       "rejectedRules": 4,
-      "sha256": "078f56f9dccec337da7cdfdc896af37a77a85f7c6076ae40f694ad1afd3a4dc1"
+      "sha256": "9aa6ee14411beb2f7728314c2f5f364a9b2aefad7d34a037e0c1e467d35d31e0"
     },
     "oisd-nsfw-small": {
       "inputRules": 16508,
@@ -502,9 +502,9 @@
         "oisd-nsfw-small"
       ],
       "duplicateInputRules": 0,
-      "compilationDurationMs": 1075,
+      "compilationDurationMs": 1151,
       "rejectedRules": 4,
-      "sha256": "6fcc4fcf01f789af798c7839f9616e478aedacb8cefbc0aba22ef58aac2037ee"
+      "sha256": "64bb4623053e218e6697f191c37b20a777a3eaebe8f131d7471892818d8f00d0"
     },
     "blocklist": {
       "inputRules": 163,
@@ -521,9 +521,9 @@
       "duplicateInputRules": 0,
       "kind": "blocklist",
       "sourcesFile": "custom/blocklist-sources.txt",
-      "compilationDurationMs": 1086,
+      "compilationDurationMs": 1710,
       "rejectedRules": 0,
-      "sha256": "728cf573fd52253adbf056f0df7e85e7178a70d425c6b03a14f6b62ce03cbd24"
+      "sha256": "2f7aed8140dfd9449e59d4fd17349e92fcaaac06c049793a3a46125f1afe8c80"
     },
     "allowlist": {
       "inputRules": 0,
@@ -539,9 +539,9 @@
       "duplicateInputRules": 0,
       "kind": "allowlist",
       "sourcesFile": "custom/allowlist-sources.txt",
-      "compilationDurationMs": 2,
+      "compilationDurationMs": 1,
       "rejectedRules": 0,
-      "sha256": "ea6893199196c82f3c3c16531e4d92ce2fc5d7751c08d9e097f115e05b91c5ae"
+      "sha256": "debfd70344b1585b0013155616a5fa8d1653cb68b03ba4ff037301c5050589c8"
     }
   },
   "globalStatistics": {
@@ -555,6 +555,6 @@
     "blocklist.txt": "77476ff2e6012ccc7281e92bee2dd8febb1c85fe844ca9aa2237d37a6d20888c",
     "allowlist.txt": "05cc4f680b27bf60dffd23bacc367df45fa39dcfa8a04f512c9e09bbf023ec55"
   },
-  "sourceManifestSha256": "d0bc41888faafb2c52a50867d469646d5fd6f8c9af81577c8947ad1480290532",
-  "peakMemoryBytes": 1267163136
+  "sourceManifestSha256": "88356c066b94dee61bea8807462b47804e8aa0e9159ea8ba8d12eb50ded81ba9",
+  "peakMemoryBytes": 1049227264
 }
