@@ -2,7 +2,7 @@
 ! Description: Independent AdGuard Home allowlist.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T18:06:43.711Z
+! Last updated: 2026-12-02T19:47:44.736Z
 ! Rule count: 0
 ! External source count: 0
 ! Format: AdGuard Home DNS filtering rules
