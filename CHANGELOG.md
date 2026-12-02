@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+- Recognize conventional external-feed license notices and propose publisher attribution. Verify GitHub branch feed bytes and repository licenses at the same commit, with checks for path-specific terms.
+- Use the same DNS parser in analysis and production. Exclude plainly malformed entries only within both limits and report the exclusions.
+- Allow routine updates to explicitly approved direct feeds within their reviewed licensing scope. Archive the exact bytes of each published revision and preserve the previous snapshot on failure.
+- Keep the two-input Add Source workflow, existing pinned approvals, and all eleven AdGuard Home subscription URLs.
+
+See the [source-only release notes](docs/release-v1.5.0.md) and [readiness report](docs/v1.5.0-readiness.md).
+
 ## 1.4.0
 
 - Add four focused workflows for standalone subscriptions. **Add Source** takes a URL and subscription, **Remove Source** takes a registered ID or exact URL, and **Add Domains** and **Remove Domains** each take domains and a subscription.
