@@ -15,7 +15,7 @@ case "$1" in
   current-main)
     latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
     if [[ $latest != "$GITHUB_SHA" ]]; then
-      echo 'Main changed since analysis. Start a new Add Source run and review the current configuration.' >&2
+      echo 'Main changed since analysis. Start a new management run and review the current configuration.' >&2
       exit 1
     fi
     ;;
