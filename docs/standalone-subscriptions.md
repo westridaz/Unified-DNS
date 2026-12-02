@@ -21,6 +21,44 @@ Use one domain or native AdGuard Home DNS rule per line. Blank lines and comment
 
 The compiler normalizes and deduplicates entries and applies [compile-time exclusions](../custom/exclusions.txt) to both lists. Local builds support `npm run compile -- --profile blocklist` and `npm run compile -- --profile allowlist`. Empty standalone lists produce valid zero-rule production files. AdGuard Home v1.0.0 rejects adding comment-only subscriptions, so add them after they contain a rule. An isolated instance accepted both populated feeds and verified exact-host blocking and both plain-domain and native-exception precedence.
 
+## Simple management workflows
+
+Run these workflows from `main` with public inputs only:
+
+| Workflow | Inputs | Result |
+| --- | --- | --- |
+| [Add Source](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source-simple.yml) | Public HTTPS URL and subscription | Shows the source, license evidence, attribution, rule counts, and checksum for review. After approval, it checks the exact feed and current configuration again before creating a draft. |
+| [Remove Source](https://github.com/westridaz/Unified-DNS/actions/workflows/remove-source.yml) | Registered source ID or exact URL | Resolves the affected subscription and previews the removal from the verified archive when available. It can remove an unavailable feed and retains publication history. |
+| [Add Domains](https://github.com/westridaz/Unified-DNS/actions/workflows/add-domains.yml) | Domains and subscription | Normalizes and deduplicates entries and adds exact-host rules. Separate domains with commas or spaces. |
+| [Remove Domains](https://github.com/westridaz/Unified-DNS/actions/workflows/remove-domains.yml) | Domains and subscription | Removes matching local exact-host entries and reports missing entries. Comments, scoped rules, and upstream feeds are retained. |
+
+All four open drafts for maintainer review. An invalid domain batch creates no
+draft, and a batch that makes no local change exits with a summary. If `main`
+changes before draft creation, dispatch again against the current configuration.
+In each draft, select **Approve workflows to run** when prompted and wait for
+the required `validate` check. Use **Manage Custom Rules** for advanced rule
+syntax and **Manage External Sources** for inspection, updates, and manual
+licensing review.
+
+### Configure Add Source approval
+
+In the Unified-DNS repository, open **Settings → Environments** and create
+`external-source-review`. Add a maintainer or team under **Required reviewers**.
+Set **Deployment branches and tags** to **Selected branches and tags** and
+add only the branch `main`. Disable administrator bypass when available. If a
+sole maintainer needs to dispatch and approve the same run, leave **Prevent
+self-review** unchecked. The environment needs no secrets. Retain the existing
+`external-source-registration` environment and its branch restriction.
+
+In the Add Source run, review the summary before selecting **Review deployments**.
+Approval covers normalization, archiving, and redistribution of the exact reviewed
+bytes and allows draft creation. The workflow checks GitHub's approval record
+before preparing the proposal. The simple path currently recognizes explicit
+inline CC0-1.0 evidence in the supported form and checks attribution and the
+canonical license URL. Use **Manage External Sources** if the feed's evidence
+requires manual review or a different approved license. Start a fresh run if
+approval is rejected or the source changes.
+
 ## Manage local rules from GitHub Actions
 
 Use [**Actions → Manage Custom Rules**](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) from `main` to edit the local Blocklist or Allowlist. Use **Manage External Sources** for external feed URLs and their licensing review.
