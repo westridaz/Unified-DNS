@@ -42,7 +42,7 @@ export async function standaloneSourceIds(file, root, kind, sources, policy, lic
       const [approval] = approvals;
       if (!match || !approval || !supportedSourceLicense(approval.license)
           || approval.license !== match[1].license || approval.licenseUrl !== match[1].licenseUrl) {
-        throw new Error('Feed requires a matching registry entry and explicit redistribution approval. Keep the line commented until approved, then use npm run propose:feed to prepare the configuration');
+        throw new Error('Unregistered or unapproved feed URL. Use Actions → Add External Source (analyze first) to create a reviewed registration PR, or use npm run propose:feed. See docs/standalone-subscriptions.md#propose-a-feed-from-github-actions. Feed requires a matching registry entry and explicit redistribution approval');
       }
       const review = requiredReview(match[1], approval);
       if (review) {

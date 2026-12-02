@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
 import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
+import { metadataCollector } from './feed-receipt.js';
 import { downloadSource } from './download-source.js';
 import { isComment, textLines } from './filter-format.js';
 import { blockedDomainEntry } from './global-statistics.js';
@@ -86,6 +87,8 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     const declaredLicenses = new Set();
     let attributionNotice = false;
     let noticeBytes = 0;
+    const publisher = metadataCollector();
+    let inHeader = true;
     const normalized = join(work, 'normalized.txt');
     try {
       await pipeline(async function* () {
@@ -103,7 +106,9 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
           }
           const error = externalFeedLineError(parsed, kind);
           if (error) rejectionReasons.add(error);
+          if (type !== 'blank' && type !== 'comment') inHeader = false;
           if (notice) {
+            if (inHeader || /copyright|©/i.test(notice)) publisher.add(notice);
             noticeBytes += Buffer.byteLength(notice) + 1;
             for (const id of declaredSourceLicenses(notice)) declaredLicenses.add(id);
             attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits|contributions by)\s*:/i.test(notice);
@@ -149,6 +154,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     metrics.invalid += hosts.invalidHostnames;
     pending.clear();
     metrics.uniqueLiteralDomains = domains.size;
+    report.publisherMetadata = publisher.values;
     report.rules = metrics;
     report.shapes = shapes;
     report.licensing = { declaredLicenses: [...declaredLicenses], attributionNotice, redistributionVerified: false };
