@@ -74,6 +74,13 @@ For consistent downloads across several requests, pin raw URLs to the same relea
 
 ## Recovery and rollback
 
+### OISD Big timeout on 2 December 2026
+
+The push-triggered run after PR #28 failed during compilation at 05:29 CET. The maintainer reported that OISD Big returned `ETIMEDOUT` after three download attempts. GitHub recorded compilation as failed and both snapshot verification and publication as skipped. [Failed run](https://github.com/westridaz/Unified-DNS/actions/runs/46810148849)
+
+The manually dispatched run on the same source revision verified the previous release, completed compilation and verification, and published at 05:38 CET. Its metadata records a successful first-attempt OISD Big download. The new production commit directly follows the previous snapshot, and its statistics point to that same parent. The failed run added no production commit or history entry. Both snapshots passed checksum, attribution, source archive, and history verification for all eleven subscriptions. [Successful run](https://github.com/westridaz/Unified-DNS/actions/runs/46811196445) · [Previous snapshot](https://github.com/westridaz/Unified-DNS/tree/486f82cbab2aff90c8372e45cd4dd8ecccc6d948) · [Recovered snapshot](https://github.com/westridaz/Unified-DNS/tree/a090ddd70f06faa08add4bff04148cdb6ea6a24d)
+
+
 Production requires a filesystem with symlink support and atomic rename. Each build stages files in a private generation directory. A single rename switches the `production/lists` pointer after validation. If compilation fails, the current pointer stays where it is. A successful build keeps the immediately previous generation for rollback. To read a consistent set across multiple file opens, resolve the pointer once and use that generation while it is retained.
 
 After an interrupted run, confirm that no production build is active. Run `readlink production/lists` to identify the current generation, then check its manifest. Remove the stale `production/.compile-lock` directory and abandoned `production/.compile-*` work directories after confirming they belong to the interrupted build. An interrupted run may also leave an unreferenced `production/.snapshot-*` directory. Keep the current generation and any verified rollback generation. The next successful build prunes older snapshots.
