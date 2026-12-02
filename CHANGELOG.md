@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+- Detect hosts, domain, AdGuard Home, and mixed external feeds. Normalize supported hosts mappings into exact-host DNS rules.
+- Preserve reviewed GPL-3.0, CC-BY-3.0, CC-BY-4.0, and CC0-1.0 upstream inputs with their original bytes, license documents, attribution, and evidence.
+- Discover registration metadata and issue analysis receipts that bind proposals to the reviewed feed bytes.
+- Extend **Manage External Sources** with inspection, removal previews, and reviewed update drafts that retain the source ID.
+- Add a read-only **Custom Rules & Sources** dashboard for standalone configuration and checksum-verified publication data.
+- Isolate management tests from live registrations and local rules so reviewed proposals can validate across supported licenses.
+
+See the [source-only release notes](docs/release-v1.3.0.md) and [readiness report](docs/v1.3.0-readiness.md).
+
 ## 1.2.0
 
 - Add **Add External Source** to analyze public DNS feeds and propose standalone source registration after licensing and redistribution review.

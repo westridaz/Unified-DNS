@@ -43,3 +43,12 @@
 - [x] Verify the restored `main`-restricted registration environment and record the public Pages access limitation. [Readiness report](v1.2.0-readiness.md)
 - [ ] After review, merge, and explicit publication approval, tag the verified `main` commit as `v1.2.0` and publish the source-only GitHub Release.
 - [ ] Verify the tag, source archives, and release-note links after publication.
+
+## v1.3.0 source-only release checklist
+
+- [x] Record frozen main `7174f755403cdd3eebd663bcecdd3ca0ba13f398` and the maintainer's GO.
+- [x] Set both manifests to `1.3.0` and finalize the [changelog](../CHANGELOG.md) and [source-only release notes](release-v1.3.0.md).
+- [x] Record live inspection, removal, receipt-based registration, mismatch rejection, and the isolated reviewed update. Verify test drafts were closed without merging. [Readiness report](v1.3.0-readiness.md)
+- [x] Run all 87 tests, configuration validation, the audit, and workflow linting. Verify all eleven subscriptions and archived-input replay.
+- [ ] After review, the maintainer merges the release PR, tags the verified revision as `v1.3.0`, and publishes the source-only GitHub release.
+- [ ] Verify the tag, source archives, and release-note links after publication.
