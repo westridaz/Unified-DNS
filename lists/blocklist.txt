@@ -2,8 +2,8 @@
 ! Description: Independent AdGuard Home blocklist.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T11:43:52.159Z
-! Rule count: 167
+! Last updated: 2026-12-02T14:40:38.641Z
+! Rule count: 169
 ! External source count: 1
 ! Format: AdGuard Home DNS filtering rules
 ! Detailed attribution: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/blocklist.txt
@@ -31,6 +31,7 @@
 ||costumsolutions.com^
 ||cozyaviro.com^
 ||cross-rider.nl^
+||debijenkorf-outlet.com^
 ||debruijntweewielers.store^
 ||dnd3d.com^
 ||dream-cars-it.com^
@@ -138,6 +139,7 @@
 ||startekbv.com^
 ||sternchassis.com^
 ||suspiciousantwerp-eu.top^
+||suspiciousantwerp-outlets.com^
 ||suvene.nl^
 ||tanorivla.com^
 ||tcg-hebels.nl^

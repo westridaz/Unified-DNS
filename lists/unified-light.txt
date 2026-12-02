@@ -2,7 +2,7 @@
 ! Description: Essential ad and tracker protection with minimal breakage.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T11:43:52.159Z
+! Last updated: 2026-12-02T14:40:38.641Z
 ! Rule count: 80749
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
