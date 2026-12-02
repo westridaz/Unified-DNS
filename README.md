@@ -92,6 +92,8 @@ Choose one general-purpose profile. The OISD adult-content profiles serve a sepa
 
 [Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist-sources.txt) · [Attribution](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/allowlist.txt)
 
+To evaluate or propose an external feed, use [Add External Source](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) and follow the [review guide](docs/standalone-subscriptions.md#propose-a-feed-from-github-actions).
+
 Input files and generated rules are public. Keep credentials, private hostnames, and internal service details out of them.
 
 ## AdGuard Home installation

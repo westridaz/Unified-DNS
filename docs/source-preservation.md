@@ -42,3 +42,7 @@ Git stores identical content once and can delta-compress related inputs. An unch
 Historical production releases used mutable upstream URLs and retained upstream notices, generated checksums, and the Unified-DNS compiler commit. Those records do not establish original input identity. The tested reconstruction above remains separate from the new automatically recorded manifests.
 
 Prepare v1.0.0 as a source-only GitHub release. Attach generated blocklists only after verifying public access to the matching archive and notices.
+
+## Workflow-assisted standalone source proposals
+
+[Add External Source](standalone-subscriptions.md#propose-a-feed-from-github-actions) defaults to a read-only analysis. A registration proposal requires an explicit maintainer attestation, a public evidence URL, publisher attribution, and a byte match against the reviewed GPL-3.0 text. The workflow records the analyzed SHA-256 for review and uses the existing exact-URL approval format. Production retains its own compatibility checks and archives the exact published input bytes.
