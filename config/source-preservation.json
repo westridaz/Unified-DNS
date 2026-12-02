@@ -31,6 +31,17 @@
       "license": "GPL-3.0",
       "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
       "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "allowStandalone": true,
+      "references": {
+        "https://raw.githubusercontent.com/AdAway/adaway.github.io/7b5368f03b35ec74e3984a8958494c6b88aa256b/hosts.txt": null
+      },
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/legalcode",
+      "licenseSha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+      "evidenceUrl": "https://raw.githubusercontent.com/AdAway/adaway.github.io/7b5368f03b35ec74e3984a8958494c6b88aa256b/hosts.txt",
+      "sourceSha256": "8c925c37a5eaa5e1c582c76e12301797861addee5ad0fa0e6e46c9dd0136fe55"
     }
   ]
 }

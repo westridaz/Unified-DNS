@@ -1,2 +1,3 @@
 ! Public input. Add one reviewed HTTPS blocklist feed URL per line.
 https://politie-dns.fournine.nl/politie-adguard.txt
+https://raw.githubusercontent.com/AdAway/adaway.github.io/7b5368f03b35ec74e3984a8958494c6b88aa256b/hosts.txt
