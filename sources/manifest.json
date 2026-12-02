@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "182b5f773dd34b444b8695e71a9ff17c898ab1cd",
+  "sourceCommit": "ebbb6dbe01bec69576308450b8c6311894ea4374",
   "compilerVersion": "3.0.0",
   "nodeVersion": "v24.22.3",
   "configuration": {
@@ -75,10 +75,10 @@
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "a7f0e954afbde0b647ffcbc860556af2afbacd5c2a59fe49adc5c61bb6aaa6ed",
-      "bytes": 4788091,
-      "archive": "inputs/a7f0e954afbde0b647ffcbc860556af2afbacd5c2a59fe49adc5c61bb6aaa6ed.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9411e893aac64ba334dc3883fc5ea453c4fb6c06/abp_big.txt"
+      "sha256": "8f5d9a9afeb24ea6e031c81fbe1a6448d875aa071a788d45afb15ae49da7f98c",
+      "bytes": 4789108,
+      "archive": "inputs/8f5d9a9afeb24ea6e031c81fbe1a6448d875aa071a788d45afb15ae49da7f98c.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9a784230f59c52df119629de26c1b94b2fff3ef9/abp_big.txt"
     },
     "oisd-small": {
       "url": "https://small.oisd.nl/",
@@ -88,17 +88,17 @@
       "sha256": "4ec46474c11881960d542aa28715bc865bfb3b7f780c60449b3a41948f9e8eda",
       "bytes": 1444072,
       "archive": "inputs/4ec46474c11881960d542aa28715bc865bfb3b7f780c60449b3a41948f9e8eda.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9411e893aac64ba334dc3883fc5ea453c4fb6c06/abp_small.txt"
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9a784230f59c52df119629de26c1b94b2fff3ef9/abp_small.txt"
     },
     "oisd-nsfw": {
       "url": "https://nsfw.oisd.nl/",
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "f3b1d26997fb48e422b608ca84e493a6d89ebd3960e59b02fe9069ff4e86b6e5",
-      "bytes": 9031941,
-      "archive": "inputs/f3b1d26997fb48e422b608ca84e493a6d89ebd3960e59b02fe9069ff4e86b6e5.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9411e893aac64ba334dc3883fc5ea453c4fb6c06/abp_nsfw.txt"
+      "sha256": "497725c9445f36e8085440e797dd7f0473bad7d9130cb5766b45010488a22088",
+      "bytes": 9031929,
+      "archive": "inputs/497725c9445f36e8085440e797dd7f0473bad7d9130cb5766b45010488a22088.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9a784230f59c52df119629de26c1b94b2fff3ef9/abp_nsfw.txt"
     },
     "oisd-nsfw-small": {
       "url": "https://nsfw-small.oisd.nl/",
@@ -108,7 +108,7 @@
       "sha256": "e8f6db07add3b4567fc4babe5030fc1b5e4b705d62c467693f67c446d7256381",
       "bytes": 287002,
       "archive": "inputs/e8f6db07add3b4567fc4babe5030fc1b5e4b705d62c467693f67c446d7256381.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9411e893aac64ba334dc3883fc5ea453c4fb6c06/abp_nsfw_small.txt"
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9a784230f59c52df119629de26c1b94b2fff3ef9/abp_nsfw_small.txt"
     },
     "politie-dns": {
       "url": "https://politie-dns.fournine.nl/politie-adguard.txt",

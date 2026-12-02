@@ -2,8 +2,8 @@
 ! Description: OISD’s broader adult-content list, for installations that explicitly want this filtering.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T14:40:38.641Z
-! Rule count: 441047
+! Last updated: 2026-12-02T15:16:55.287Z
+! Rule count: 441046
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612021407
+! Upstream: ! Version: 202612021509
 ! Upstream: ! Title: oisd nsfw
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 441441
-! Upstream: ! Last modified: 2026-12-02T14:07:52+0000
+! Upstream: ! Entries: 441440
+! Upstream: ! Last modified: 2026-12-02T15:09:31+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -439264,7 +439264,6 @@
 ||zkyy0531.com^
 ||zkz40.com^
 ||zkzjak.cc^
-||zkzx.org^
 ||zl-js.com^
 ||zl-rose.com^
 ||zl028.com^
