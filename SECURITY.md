@@ -14,6 +14,10 @@ Use the [issue forms](https://github.com/westridaz/Unified-DNS/issues/new/choose
 
 Dispatch [Manage External Sources](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) from `main` with public inputs only. The analyzer uses the same pinned public IPv4 and TLS downloader as standalone production feeds and rejects redirects. Feed contents are parsed as data, and the report omits raw rules. Keep repository workflow defaults read-only and restrict the registration environment to `main`. Only the draft creation job grants the automatic `GITHUB_TOKEN` contents and pull-request write access. GitHub’s repository setting for Actions-created PRs also permits workflows with the relevant write access to approve PRs. Review workflow permission changes carefully. Registration never approves a PR, and a maintainer must authorize its workflow runs before the required `validate` check can pass. See the [workflow setup](docs/standalone-subscriptions.md#propose-a-feed-from-github-actions).
 
+Simple Add Source requires a GitHub-recorded deployment approval from the
+main-restricted `external-source-review` environment. It binds that approval
+to the same run's receipt, re-downloads the source, and checks current `main`
+before opening the draft. [Configure the review environment](docs/standalone-subscriptions.md#configure-add-source-approval).
 
 ## Custom rule proposals
 

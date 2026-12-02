@@ -29,6 +29,24 @@ on:
         default: analyze
         options: [analyze, prepare-rules-pr]
 
+  workflow_call:
+    inputs:
+      subscription:
+        required: true
+        type: string
+      operation:
+        required: true
+        type: string
+      matching:
+        required: true
+        type: string
+      rules:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+
 permissions: {}
 
 jobs:
@@ -122,4 +140,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SUBSCRIPTION_KIND: ${{ inputs.subscription }}
-        run: bash scripts/open-source-registration.sh "$RUNNER_TEMP/rules-proposal" rules
+        run: |
+          bash scripts/check-simple-source-review.sh current-main
+          bash scripts/open-source-registration.sh "$RUNNER_TEMP/rules-proposal" rules

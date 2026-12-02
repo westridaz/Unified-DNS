@@ -7,8 +7,21 @@ const labels = new Map(Object.entries({
   license: 'licenseUrl', 'licence': 'licenseUrl', 'license url': 'licenseUrl',
   attribution: 'attribution', copyright: 'copyright', notice: 'notice',
   credits: 'notice', 'contributions by': 'notice', contributors: 'notice',
+  'redistribution grant': 'redistributionGrant',
   'evidence url': 'evidenceUrl', 'redistribution evidence': 'evidenceUrl',
 }));
+// A grant must apply a supported license to the feed itself. Generic
+// license fields, legal-code links and notices about other work are not grants.
+const licenseName = String.raw`(GPL-3\.0(?:-only)?|(?:CC[- ]BY|(?:CC|Creative Commons) Attribution)[- ][34]\.0|CC0[- ]1\.0)`;
+const feedScope = '(?:this (?:feed|file|list|blocklist)|the (?:original )?rules in this (?:feed|file|list))';
+const appliedLicense = new RegExp(
+  `^(?:the publisher applies ${licenseName} to ${feedScope}|${feedScope} (?:is|are) (?:made available|released|distributed|licensed) under ${licenseName})(?:\\.| and permits (?:their|its) copying, modification, redistribution and exact-byte archiving\\.)?$`, 'i');
+
+function grantLicense(value) {
+  const match = appliedLicense.exec(value);
+  return (match?.[1] ?? match?.[2])?.toUpperCase().replace(/^(?:CC|CREATIVE COMMONS) ATTRIBUTION[- ]/, 'CC-BY-').replace(/^CC[ -]BY[ -]/, 'CC-BY-').replace(/^CC0 /, 'CC0-').replace(/-ONLY$/, '');
+}
+
 const urls = new Set(['homepage', 'licenseUrl', 'evidenceUrl']);
 
 export function publicMetadataUrl(value) {
@@ -33,14 +46,20 @@ export function metadataCollector() {
       }
       const field = /^https?:\/\//i.test(content) ? null : /^([a-z][a-z -]*):\s*(.*)$/i.exec(content);
       const copyright = /^(?:copyright\b|©)/i.test(content);
-      const key = copyright ? 'copyright' : field ? labels.get(field[1].toLowerCase()) : continuation
+      const key = grantLicense(content) ? 'redistributionGrant' : copyright ? 'copyright' : field ? labels.get(field[1].toLowerCase()) : continuation
         ?? (first && /^[\p{L}\p{N}][^<>]{2,100}$/u.test(content) ? 'heading' : undefined);
       first = false;
       const value = copyright ? content : field ? field[2] : content;
       continuation = key && !value ? key : undefined;
       if (!key || !value) return;
       const checked = urls.has(key) ? publicMetadataUrl(value) : value;
-      if (!checked) return;
+      if (!checked) {
+        if (key === 'evidenceUrl' || (key === 'licenseUrl' && /^https?:/i.test(value))) {
+          const invalid = values.invalidEvidence ??= [];
+          if (!invalid.includes(key)) invalid.push(key);
+        }
+        return;
+      }
       const entries = values[key] ??= [];
       if (entries.length < 8 && !entries.includes(checked)) entries.push(checked);
     },
@@ -67,7 +86,8 @@ export function registrationReceipt(report, document) {
     if (values.length) candidates[field] = { provenance: 'publisher-declared', value: values.join('\n') };
     else if (fallback) candidates[field] = { provenance: 'suggested', value: fallback };
   }
-  const declared = [...new Set([...(report.licensing?.declaredLicenses ?? []), ...(document?.declaredLicenses ?? [])])];
+  const declared = [...new Set([...(report.licensing?.declaredLicenses ?? []), ...(document?.declaredLicenses ?? []),
+    ...(report.publisherMetadata?.redistributionGrant ?? []).map(grantLicense).filter(Boolean)])];
   candidate('feed_title', 'title', found.heading?.[0]?.value);
   candidate('feed_description', 'description');
   candidate('publisher_name', 'publisher', candidates.feed_title?.value);
@@ -162,4 +182,52 @@ export function reviewedReceipt(report, receipt, input, replacingId) {
     copyright: pick('copyright_notice', input.SOURCE_COPYRIGHT),
     notice: pick('additional_notice', input.SOURCE_NOTICE),
   };
+}
+
+
+export function simpleAddReview(report, receipt, priorDigest) {
+  if (report.downloadStatus !== 'downloaded') throw new Error('Source download failed. See download diagnostics.');
+  if (report.registeredSourceIds?.length) throw new Error('This source URL is already registered.');
+  if (!report.compatible) throw new Error('Unsupported or invalid DNS input for the selected subscription.');
+  const advanced = (reason) => { throw new Error(`${reason} Use Advanced Management to review and supply publisher evidence.`); };
+  if (report.publisherMetadata?.invalidEvidence?.length) {
+    advanced('A declared license or redistribution evidence URL is invalid or unsafe.');
+  }
+  if (receipt.conflicts.length) advanced(`Conflicting publisher metadata: ${receipt.conflicts.join(', ')}.`);
+  const grants = report.publisherMetadata?.redistributionGrant ?? [];
+  if (!grants.length || grants.some((grant) => !grantLicense(grant))) {
+    advanced('No unambiguous publisher statement licenses the rules in this feed.');
+  }
+  const [license] = receipt.declared;
+  if (receipt.declared.length !== 1 || !supportedSourceLicense(license)
+      || grants.some((grant) => grantLicense(grant) !== license)) {
+    advanced('The publisher grant conflicts with the license declarations or uses unsupported terms.');
+  }
+  if (receipt.candidates.evidence_url?.value !== report.sourceUrl) {
+    advanced('The publisher points to separate redistribution evidence that requires manual review.');
+  }
+  const fields = ['publisher_name', 'publisher_homepage', 'attribution'];
+  const missing = fields.filter((field) => receipt.candidates[field]?.provenance !== 'publisher-declared');
+  if (missing.length) advanced(`Missing publisher-declared metadata: ${missing.join(', ')}.`);
+  const licenseUrl = receipt.candidates.license_url?.value;
+  if (!licenseUrl) advanced('Missing a public HTTPS license document.');
+  if (license === 'GPL-3.0') {
+    // Limit automatic document lookup to a declared file beside the feed or
+    // above it. The download still uses the public IPv4/TLS/size safeguards.
+    const source = externalUrl(report.sourceUrl);
+    const terms = externalUrl(licenseUrl);
+    const directory = new URL('.', terms).pathname;
+    if (terms.origin !== source.origin || !source.pathname.startsWith(directory) || terms.href === source.href) {
+      advanced('The GPL-3.0 license document must be a directly accessible plain-text file on the feed origin.');
+    }
+  } else if (licenseUrl !== sourceLicenses[license].url) {
+    advanced('The stated Creative Commons license URL differs from the canonical legal code.');
+  }
+  if (priorDigest !== undefined && (!/^[a-f0-9]{64}$/.test(priorDigest) || priorDigest !== receipt.digest)) {
+    throw new Error('Source bytes or reviewed metadata changed, or the receipt is invalid. Start a new Add Source run.');
+  }
+  const input = { APPROVE_REDISTRIBUTION: 'true', ANALYSIS_RECEIPT: receipt.digest,
+    ...(license === 'GPL-3.0' && { LICENSE_URL: licenseUrl }) };
+  reviewedReceipt(report, receipt, input);
+  return input;
 }
