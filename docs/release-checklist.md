@@ -63,3 +63,12 @@
 - [x] Verify public subscription checksums and byte-identical archived replay of all eleven lists and both attribution files. Confirm Politie DNS is unchanged and AdAway is inactive. [Readiness report](v1.4.0-readiness.md)
 - [ ] After review, the maintainer merges the release PR, tags the verified revision as `v1.4.0`, and publishes the source-only GitHub release.
 - [ ] Verify the tag, source archives, and release-note links after publication.
+
+## v1.5.0 source-only release checklist
+
+- [x] Verify frozen main `f7b4a2041eb7079f2b85cd7f7fb19e0d70b3ff7a` and repeat the original HaGeZi branch URL test live. Cancel at the maintainer approval gate.
+- [x] Verify all eleven subscriptions, checksums, attribution, statistics, publication history, exact source archives, and unchanged production configuration.
+- [x] Record regression tests, archived-input replay, sandbox rollback, dashboard checks, and remaining external licensing limits. [Readiness report](v1.5.0-readiness.md)
+- [x] Set both manifests to `1.5.0` and prepare the [changelog](../CHANGELOG.md) and [source-only release notes](release-v1.5.0.md).
+- [ ] After review, the maintainer merges the release PR, tags the verified revision as `v1.5.0`, and publishes the source-only GitHub release.
+- [ ] Verify the tag, source archives, and release-note links after publication.
