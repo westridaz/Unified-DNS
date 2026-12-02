@@ -135,7 +135,7 @@ For a change specific to your own network, use **Filters → Custom filtering ru
 
 ## Automatic updates
 
-The [production workflow](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml) is scheduled daily at **00:17, 06:17, 12:17, and 18:17 UTC**. Relevant changes to `main` and manual dispatches also trigger it. GitHub may delay scheduled runs. AdGuard Home fetches releases on its own filter update schedule.
+The [Production workflow](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml) is scheduled daily at **00:17, 06:17, 12:17, and 18:17 UTC**. Relevant changes to `main` and manual dispatches also trigger it. GitHub may delay scheduled runs. AdGuard Home fetches releases on its own filter update schedule. [GitHub Actions workflow guide](docs/workflows.md)
 
 The workflow serializes runs, verifies the previous release, and stages the complete approved profile set before updating the branch. Required source failures, invalid snapshots, and blocking-rule counts below the configured limits stop publication and preserve the previous release. One guarded Git push publishes the full snapshot. If the rules, notices, and release docs are unchanged and both statistics reports are current, the release and its checksums stay as they are. See the [production guide](docs/production.md) for policy, verification, and rollback.
 

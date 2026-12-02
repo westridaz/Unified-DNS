@@ -28,4 +28,6 @@ The compiler downloads each upstream URL once per build apart from retries. A fa
 
 ## Submit a pull request
 
+See the [GitHub Actions workflow guide](docs/workflows.md) for what runs on a PR and how to start validation for an Actions-created draft.
+
 Create a branch from current `main`. Describe the change, affected profiles, evidence, and validation results. Update the relevant documentation when configuration or behavior changes. For rule or source changes, review output differences and false-positive risk before submitting.
