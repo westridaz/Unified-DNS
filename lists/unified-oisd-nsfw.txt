@@ -2,8 +2,8 @@
 ! Description: OISD’s broader adult-content list, for installations that explicitly want this filtering.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T09:10:05.056Z
-! Rule count: 440944
+! Last updated: 2026-12-02T09:27:49.218Z
+! Rule count: 440976
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612020744
+! Upstream: ! Version: 202612020911
 ! Upstream: ! Title: oisd nsfw
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 441338
-! Upstream: ! Last modified: 2026-12-02T07:44:19+0000
+! Upstream: ! Entries: 441370
+! Upstream: ! Last modified: 2026-12-02T09:11:32+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -168385,6 +168385,7 @@
 ||grilledeseparation.com^
 ||grilleguidouw.blogspot.com^
 ||grilmesex.pages.dev^
+||grimagrima.itch.io^
 ||grimblegrumble.neocities.org^
 ||grimexcrew.com^
 ||grimexxxcrew2.com^
@@ -195061,6 +195062,7 @@
 ||ikiss88.com^
 ||ikizkardelerpornosu.pages.dev^
 ||ikk2.com^
+||ikkiru.itch.io^
 ||ikl269.sbs^
 ||iklanbarisbanjar.com^
 ||iklanbarisratu15.blogspot.com^
@@ -214490,6 +214492,7 @@
 ||kamyshin-dd.com^
 ||kamyshynsm.com^
 ||kamyshynssm.com^
+||kan-cerberus.itch.io^
 ||kan.az^
 ||kan123.vip^
 ||kan13.cn^
@@ -217249,6 +217252,7 @@
 ||kiffer.es^
 ||kifpy.com^
 ||kifpy.net^
+||kift.itch.io^
 ||kifwatindia.com^
 ||kigiescortadresi.xyz^
 ||kiguporn.com^
@@ -223936,6 +223940,7 @@
 ||lapinscams.sex^
 ||lapippa.com^
 ||lapirateca.com^
+||lapis-lazulily.itch.io^
 ||lapkzone.com^
 ||laplaincaps.blogspot.com^
 ||laplayadelago.com^
@@ -226411,6 +226416,7 @@
 ||lemonzroxmywurld12.blogspot.com^
 ||lemooreinsurance.com^
 ||lemorbo.blogspot.com^
+||len-b.itch.io^
 ||len-porn.com^
 ||lena-nitro.at^
 ||lena-nitro.ch^
@@ -227840,6 +227846,7 @@
 ||lew-webcamsq.blogspot.com^
 ||lewamov.cc^
 ||lewd-babes.com^
+||lewd-cartel.itch.io^
 ||lewd-games.net^
 ||lewd-sama.itch.io^
 ||lewd-vision.itch.io^
@@ -235203,6 +235210,7 @@
 ||lowbpay.com^
 ||lowbudgetsex.com^
 ||lowcostsextoys.com^
+||loweki.itch.io^
 ||lowereastsideescorts.blogspot.com^
 ||lowestpricedadultcams.com^
 ||lowndessheriff.com^
@@ -237510,6 +237518,7 @@
 ||m-jav.com^
 ||m-jizz.net^
 ||m-kairaku.com^
+||m-kubik-studio.itch.io^
 ||m-kytiyu.com^
 ||m-linn.de^
 ||m-manecas.blogspot.com^
@@ -239572,6 +239581,7 @@
 ||malvinasharapov4770.blogspot.com^
 ||malvinavikulya.blogspot.com^
 ||malvorlagengratisnetporno.blogspot.com^
+||malyschka.itch.io^
 ||mam74.com^
 ||mama-montok.blogspot.com^
 ||mama06.com^
@@ -243646,6 +243656,7 @@
 ||maxjav.com^
 ||maxjizztube.com^
 ||maxlincoln.co.uk^
+||maxlindblad.itch.io^
 ||maxlistporn.com^
 ||maxmagtech.com^
 ||maxmikitafacialabuse.com^
@@ -254749,6 +254760,7 @@
 ||morgan-bailey.com^
 ||morgan1969.blogspot.com^
 ||morganadark.blogspot.com^
+||morganavr.itch.io^
 ||morganbrookefacialabuse.com^
 ||morganedesexe.free.fr^
 ||morganleexxx.com^
@@ -264422,6 +264434,7 @@
 ||neostud72.blogspot.com^
 ||neotori.com^
 ||neotroypartners.com^
+||neoxcity.itch.io^
 ||nepali-blue.blogspot.com^
 ||nepali-xxx.blogspot.com^
 ||nepalianddesisex.blogspot.com^
@@ -265558,6 +265571,7 @@
 ||newwavepornchat.com^
 ||newwebcams.com^
 ||newwebit.live^
+||newwestgames.itch.io^
 ||newwhatsappsexx.pages.dev^
 ||newwillcnc.com^
 ||newwiredpussy.blogspot.com^
@@ -272254,6 +272268,7 @@
 ||obliviatethelove.blogspot.com^
 ||oblivious.gay^
 ||obliviouscuckold.com^
+||obliviousmadnessgames.itch.io^
 ||oblogcki.ru^
 ||oblowjobs.com^
 ||oblzdh.com^
@@ -279760,6 +279775,7 @@
 ||passionfruit.co.za^
 ||passiongirlheaven1.blogspot.com^
 ||passionglide.com^
+||passiongrove.itch.io^
 ||passionhd.co^
 ||passionhd.com^
 ||passionhd.fr^
@@ -280449,6 +280465,7 @@
 ||peeingwomen.com^
 ||peejet.com^
 ||peekaboocams.com^
+||peekaboogirls.itch.io^
 ||peekadong.blogspot.com^
 ||peekgirls.com^
 ||peekhole.co^
@@ -281685,6 +281702,7 @@
 ||pestamalam.baby^
 ||pestilus.blogspot.com^
 ||pestotube.com^
+||pestus-games.itch.io^
 ||pet-style.info^
 ||pet-xxxtube.com^
 ||pet996.sbs^
@@ -315244,6 +315262,7 @@
 ||purple-fellas.itch.io^
 ||purplebitch.com^
 ||purplecivet.com^
+||purplegray.itch.io^
 ||purplelist.cc^
 ||purplemask.xyz^
 ||purplemasturbation.blogspot.com^
@@ -316426,6 +316445,7 @@
 ||pyn600.com^
 ||pyoujizz.com^
 ||pypesikamikew.blogspot.com^
+||pypgamesinc.itch.io^
 ||pypgf.com^
 ||pypwmy.com^
 ||pyqczl.com^
@@ -322284,6 +322304,7 @@
 ||reamporn.com^
 ||reamskeet.com^
 ||reanime.at^
+||reanvn.itch.io^
 ||reapsex.com^
 ||rearends.blogspot.com^
 ||rearentrylovers.com^
@@ -329818,6 +329839,7 @@
 ||sansi02.com^
 ||sansi04.com^
 ||sansipump.com^
+||sansokuspace.itch.io^
 ||sansuiww.com^
 ||sansursuzjav.com^
 ||santabantasex.com^
@@ -339345,6 +339367,7 @@
 ||sexcontactmetamateurs.nl^
 ||sexcontactmetcougars.nl^
 ||sexcontactmetmilfs.nl^
+||sexcontactoudevrouwen.nl^
 ||sexcontactplaza.nl^
 ||sexcontactrijpevrouwen.nl^
 ||sexcontacts.com^
@@ -343176,6 +343199,7 @@
 ||sexmetropolis.com^
 ||sexmetshemales.nl^
 ||sexmettmann.com^
+||sexmetvrouw.nl^
 ||sexmeupin.blogspot.com^
 ||sexmex-lesly-marin.pages.dev^
 ||sexmex.cam^
@@ -346775,6 +346799,7 @@
 ||sextoyfun4u.com^
 ||sextoyfunxxx.com^
 ||sextoygames.com^
+||sextoygames.itch.io^
 ||sextoygaming.net^
 ||sextoygenius.com^
 ||sextoygirls.com^
@@ -357897,6 +357922,7 @@
 ||sipxfy.com^
 ||siqi666.com^
 ||siqiao.com^
+||sir-dammed.itch.io^
 ||sir-rob.com^
 ||sir-spiderbro.itch.io^
 ||sir-x.com^
@@ -361842,6 +361868,7 @@
 ||softsexe.free.fr^
 ||softsexfathairyslutnakedphot.blogspot.com^
 ||softsextube.blogspot.com^
+||softstories.itch.io^
 ||softuses.com^
 ||software4parents.com^
 ||softweby.com^
@@ -362323,6 +362350,7 @@
 ||sooogna.com^
 ||soopic.store^
 ||sooshong.com^
+||sootface.itch.io^
 ||soothusugam.blogspot.com^
 ||sootuu.cn^
 ||sopanku.com^
@@ -365320,6 +365348,7 @@
 ||stasyqvr.com^
 ||state-wins.pk^
 ||stateofsex.com^
+||statesville-games.itch.io^
 ||statewins.cc^
 ||statewins.com.pk^
 ||statewins.io^
@@ -367343,6 +367372,7 @@
 ||studio-tbz.de^
 ||studio-telefon.de^
 ||studio-tempy.itch.io^
+||studio009.itch.io^
 ||studio15xtra.blogspot.com^
 ||studio3x.com^
 ||studio69.club^
@@ -371267,6 +371297,7 @@
 ||sylviasucker.com^
 ||sylviax4.free.fr^
 ||sylviaxxx.free.fr^
+||sylvie-dreams.itch.io^
 ||sylvie-monthule.us^
 ||sylviejewels.com^
 ||sylvienue.free.fr^
@@ -374129,6 +374160,7 @@
 ||tealporn.com^
 ||team-bieno.itch.io^
 ||team-denmark.org^
+||team-nimbus.itch.io^
 ||team-skeet.org^
 ||team-ut.com^
 ||teamacmi.com^
