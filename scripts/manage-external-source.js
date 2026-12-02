@@ -13,8 +13,8 @@ const display = (s) => String(s ?? 'Unavailable').replace(/[<>&|\x00-\x1f`]/g, (
   ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '|': '&#124;', '`': '&#96;' }[c] ?? ' '));
 
 const ruleLabels = {
-  lines: 'Total lines', blank: 'Blank lines', comment: 'Comment lines', blocking: 'Valid DNS blocks',
-  exceptions: 'Valid DNS exceptions', invalid: 'Invalid DNS rules', browser: 'Other unsupported browser rules',
+  lines: 'Original lines', blank: 'Blank lines', comment: 'Comment lines', blocking: 'Valid normalized DNS blocks',
+  exceptions: 'Valid normalized DNS exceptions', invalid: 'Invalid DNS rules', browser: 'Other unsupported browser rules',
   cosmetic: 'Cosmetic rules', scriptlet: 'JavaScript or scriptlet rules', path: 'URL-path rules',
   duplicates: 'Duplicate valid rules', uniqueLiteralDomains: 'Unique literal domains',
 };
@@ -25,6 +25,10 @@ function summary(report) {
   const rows = [
     ['Source', report.sourceUrl], ['Subscription', report.subscription], ['Download', report.downloadStatus],
     ['Download attempts', report.attempts], ['Download detail', report.reason], ['Bytes', report.bytes], ['SHA-256', report.sha256],
+    ['Detected source format', report.format?.detected],
+    ['Registration eligibility', report.registrationEligible ? 'Eligible for draft review' : 'Not eligible yet'],
+    ['Rejection reasons', report.rejectionReasons?.join(', ') || 'None detected'],
+    ['License policy status', report.licensing?.status],
     ['Compatibility', report.compatible ? 'Compatible at this checksum' : 'Incompatible or unverified'],
     ['Exact archive limits', report.preservationLimitsMet === undefined ? undefined : report.preservationLimitsMet ? 'Met' : 'Exceeded'],
     ['Security checks', `${report.security.status}. ${report.security.policy}`], ['Registered IDs', report.registeredSourceIds?.join(', ') || 'None found'],
@@ -41,6 +45,13 @@ function summary(report) {
     ...(report.rules ? ['### Rules', '', '| Metric | Count |', '| --- | ---: |',
       ...Object.entries({ ...ruleLabels, ...shapeLabels }).map(([id, label]) =>
         `| ${label} | ${(report.rules[id] ?? report.shapes[id])} |`), ''] : []),
+    ...(report.format ? ['### Input formats', '', '| Metric | Count |', '| --- | ---: |',
+      `| Hosts lines | ${report.format.lines.hosts} |`,
+      `| Plain domain entries | ${report.format.lines.domains} |`,
+      `| Native AdGuard rules | ${report.format.lines.adguard} |`,
+      `| Ignored standard hosts aliases | ${report.format.hosts.ignoredBoilerplate} |`,
+      `| Unsupported IP mappings | ${report.format.hosts.unsupportedMappings} |`,
+      `| Invalid or missing hosts aliases | ${report.format.hosts.invalidHostnames} |`, ''] : []),
     '### Production overlap', '',
     ...(report.overlap ? ['| Subscription | Exact rule strings | Literal hostname matches |', '| --- | ---: | ---: |',
       ...Object.entries(report.overlap).map(([id, value]) => `| ${id} | ${value.exactRules} | ${value.literalDomainNames} |`),
@@ -50,7 +61,7 @@ function summary(report) {
 
 async function proposalFor(report, sources) {
   if (process.env.APPROVE_REDISTRIBUTION !== 'true') throw new Error('Select explicit redistribution approval after reviewing the publisher’s grant.');
-  if (!report.compatible || !report.overlap) throw new Error('Registration requires a compatible feed and a verified production overlap baseline.');
+  if (!report.compatible || !report.preservationLimitsMet || !report.overlap) throw new Error('Registration requires a compatible feed and a verified production overlap baseline.');
   if (report.registeredSourceIds.length) throw new Error('This URL is already registered.');
   const url = externalUrl(report.sourceUrl);
   const licenseUrl = externalUrl(process.env.LICENSE_URL).href;
@@ -107,6 +118,8 @@ async function analyze() {
   if (register) {
     try {
       proposal = await proposalFor(report, sources);
+      report.registrationEligible = true;
+      report.licensing.status = 'approved';
       report.licensing.redistributionVerified = true;
       report.licensing.evidenceUrl = proposal.preservation.evidenceUrl;
       report.licensing.licenseUrl = proposal.preservation.licenseUrl;
@@ -117,7 +130,7 @@ async function analyze() {
       report.maintainerAction = error.message;
     }
   } else {
-    report.maintainerAction = report.compatible && !report.registeredSourceIds?.length
+    report.maintainerAction = report.compatible && report.preservationLimitsMet && report.licensing?.status !== 'unsupported' && !report.registeredSourceIds?.length
       ? 'Review the publisher grant. To propose registration, rerun with the evidence inputs and explicit approval.'
       : 'Review the analysis before considering any registration.';
   }

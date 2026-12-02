@@ -50,7 +50,7 @@ test('mixed feeds get a checksum and mutually exclusive rule and notice counts',
     invalid: 2, browser: 1, cosmetic: 1, scriptlet: 1, path: 1, duplicates: 1, uniqueLiteralDomains: 3 });
   assert.equal(report.shapes.exactHost, 2);
   assert.equal(report.shapes.subdomain, 2);
-  assert.deepEqual(report.licensing, { declaredLicenses: ['GPL-3.0'], attributionNotice: true, redistributionVerified: false });
+  assert.deepEqual(report.licensing, { declaredLicenses: ['GPL-3.0'], attributionNotice: true, redistributionVerified: false, status: 'requires-review' });
   assert(!JSON.stringify(report).includes('abort-on-property-read'));
 });
 
@@ -146,4 +146,57 @@ test('allowlist analysis leaves explicit blocking rules in the wrong polarity', 
   assert.equal(mixed.compatible, false);
   assert.equal(mixed.rules.blocking, 1);
   assert.equal(mixed.rules.exceptions, 1);
+});
+
+test('detects mixed DNS lines and normalizes blocking hosts aliases as exact hosts', async () => {
+  const body = [
+    '\uFEFF# License: GPL-3.0', '127.0.0.1 localhost localhost.localdomain', '::1 ip6-loopback',
+    'ff02::1 ip6-allnodes', '0.0.0.0\tFIRST.example bücher.example # Copyright Fixture',
+    ':: second.example', '::1 third.example', '127.0.0.1 fourth.example',
+    'first.example', '|xn--bcher-kva.example^', '||scope.example^',
+  ].join('\r\n') + '\r\n';
+  const report = await run(body);
+  assert.equal(report.sha256, createHash('sha256').update(body).digest('hex'));
+  assert.equal(report.compatible, true);
+  assert.equal(report.registrationEligible, false);
+  assert.deepEqual(report.format, { detected: 'mixed', lines: { hosts: 7, domains: 1, adguard: 2 },
+    hosts: { ignoredBoilerplate: 4, unsupportedMappings: 0, invalidHostnames: 0 } });
+  assert.equal(report.rules.lines, 11);
+  assert.equal(report.rules.blocking, 8);
+  assert.equal(report.rules.duplicates, 2);
+  assert.equal(report.rules.uniqueLiteralDomains, 6);
+  assert.equal(report.shapes.exactHost, 7);
+  assert.equal(report.shapes.subdomain, 1);
+  assert.equal(report.licensing.attributionNotice, true);
+});
+
+test('rejects unsupported, ambiguous and wrong-polarity mappings while reporting valid entries', async () => {
+  const body = '0.0.0.0 good.example\n203.0.113.8 mapped.example\n::ffff:127.0.0.1 alias.example\n'
+    + '0.0.0.0 bad_host.example good-too.example\n127.0.0.1 # no alias\n'
+    + 'foo.example bar.example\n@@|allowed.example^\nexample.com##.banner\n';
+  const report = await run(body);
+  assert.equal(report.compatible, false);
+  assert.equal(report.format.hosts.unsupportedMappings, 2);
+  assert.equal(report.format.hosts.invalidHostnames, 2);
+  assert.equal(report.rules.blocking, 2);
+  assert.equal(report.rules.exceptions, 1);
+  assert.equal(report.rules.invalid, 3);
+  assert.deepEqual(new Set(report.rejectionReasons), new Set([
+    'Unsupported non-blocking hosts mapping', 'Invalid or missing hostname in hosts entry',
+    'Unsupported DNS input (invalid)', 'Rule polarity does not match the subscription', 'Unsupported DNS input (cosmetic)',
+  ]));
+  const allow = await run('0.0.0.0 blocked.example\nallowed.example', { kind: 'allowlist' });
+  assert.equal(allow.compatible, false);
+  assert.equal(allow.rules.blocking, 1);
+  assert.equal(allow.rules.exceptions, 1);
+});
+
+test('reports format compatibility independently of a non-GPL hosts license', async () => {
+  const report = await run('# License:\n# CC Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)\n0.0.0.0 blocked.example');
+  assert.equal(report.format.detected, 'hosts');
+  assert.equal(report.compatible, true);
+  assert.equal(report.registrationEligible, false);
+  assert.equal(report.licensing.status, 'unsupported');
+  assert.deepEqual(report.licensing.declaredLicenses, ['CC-BY-3.0']);
+  assert.match(report.recommendation, /outside the current GPL-3.0 policy/);
 });

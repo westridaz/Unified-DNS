@@ -741,12 +741,13 @@ test('production reports an upstream growth warning using the existing release b
 
 test('standalone subscriptions migrate atomically and preserve approved external source bytes', async (t) => {
   let feedStatus = 200;
-  const external = 'outside.example.com\n||inside.example.com^\n';
+  const external = '\uFEFF127.0.0.1 localhost\r\n0.0.0.0 outside.example.com # Copyright fixture\r\n|outside.example.com^\r\n||inside.example.com^\r\n';
+  let served = external;
   const { directory, root, options } = await setup(t, {
     respond(request, response) {
       if (request.url !== '/external') return false;
       response.writeHead(feedStatus, feedStatus === 302 ? { Location: 'https://127.0.0.1/' } : {});
-      response.end(external);
+      response.end(served);
       return true;
     },
   });
@@ -829,6 +830,10 @@ test('standalone subscriptions migrate atomically and preserve approved external
   await assert.rejects(build(original), /HTTP 503/);
   assert.equal(await tip(), prior);
   feedStatus = 200;
+  served = '0.0.0.0 safe.example.com\n192.0.2.1 mapped.example.com\n';
+  await assert.rejects(build(original), /Unsupported non-blocking hosts mapping/);
+  assert.equal(await tip(), prior);
+  served = external;
   const migration = join(work, 'migration');
   await prepareRelease(directory, migration);
   const complete = await build(original);
@@ -853,6 +858,7 @@ test('standalone subscriptions migrate atomically and preserve approved external
   const metadata = await verifySnapshot(join(retry, 'lists'));
   const detail = await git(remote, 'show', `${published}:attribution/blocklist.txt`);
   assert(detail.includes(url));
+  assert(detail.includes('# Copyright fixture'));
   await writeFile(join(retry, 'attribution/blocklist.txt'), 'tampered attribution');
   await assert.rejects(verifySnapshot(join(retry, 'lists')), /Checksum mismatch for attribution\/blocklist.txt/);
   assert.equal(Object.keys(metadata.profiles).length, 7);
@@ -861,6 +867,12 @@ test('standalone subscriptions migrate atomically and preserve approved external
   assert(Object.hasOwn(manifest.configuration, 'custom/blocklist-sources.txt'));
   assert.equal(manifest.upstreamInputs.external.url, url);
   assert.equal(manifest.upstreamInputs.external.sha256, createHash('sha256').update(external).digest('hex'));
+  const archived = await readFile(join(retry, 'sources', manifest.upstreamInputs.external.archive));
+  assert.deepEqual(archived, Buffer.from(external));
+  served = archived;
+  const replay = await build(metadata);
+  assert.equal(replay.profiles.blocklist.blockingRules, complete.profiles.blocklist.blockingRules);
+  assert.deepEqual(rules(await readFile(new URL('production/lists/blocklist.txt', root), 'utf8')), rules(block));
 });
 
 test('standalone feeds reject credentialed URLs and non-public resolved addresses', () => {

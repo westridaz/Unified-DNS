@@ -3,6 +3,7 @@ import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
+import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches, textLines } from './filter-format.js';
 
 async function localInput(path, root) {
@@ -30,18 +31,19 @@ export async function prepareSource(entry, root, directory, index, download, { a
       for (const line of lines) {
         lineNumber += 1;
         if (!line) continue;
-        if (isComment(line)) {
-          if (remote) {
-            noticeBytes += Buffer.byteLength(line) + 1;
-            if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
-            notices.push(line);
-          }
-          continue;
-        }
-
         try {
-          for (const rule of (entry.standaloneKind
-            ? normalizeStandaloneRule(line, entry.standaloneKind) : normalizeRule(line, entry.type))) {
+          const parsed = remote && entry.standaloneKind ? parseExternalFeedLine(line, entry.standaloneKind) : undefined;
+          const error = parsed && externalFeedLineError(parsed, entry.standaloneKind);
+          if (error) throw new Error(error);
+          const notice = parsed ? parsed.notice : isComment(line) ? line : undefined;
+          if (remote && notice) {
+            noticeBytes += Buffer.byteLength(notice) + 1;
+            if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
+            notices.push(notice);
+          }
+          if (isComment(line)) continue;
+          for (const rule of (parsed?.rules ?? (entry.standaloneKind
+            ? normalizeStandaloneRule(line, entry.standaloneKind) : normalizeRule(line, entry.type)))) {
             inputRules += 1;
             batch += `${rule}\n`;
             if (batch.length >= 65536) {
@@ -50,7 +52,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
             }
           }
         } catch (error) {
-          if (!allowMalformed) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
+          if (!allowMalformed || noticeBytes > 1024 * 1024) throw new Error(`line ${lineNumber}: ${error.message}`, { cause: error });
           malformedLines += 1;
         }
       }
