@@ -12,6 +12,18 @@ Verify the files from the repository root.
 
 The versioned JSON metadata records output sizes, SHA-256 digests, rule counts split into blocking rules and exceptions, source IDs, upstream attribution and download status, and compilation durations in milliseconds. Blocking counts include every non-exception rule, including address mappings and rules with DNS modifiers. Rejected counts measure normalized rule candidates removed by Hostlist Compiler's input validation. They exclude comments, duplicates removed later, compression, and local exclusions. Invalid input lines and required download failures abort the build and are reported by the command. Per-profile duration includes preparing inputs first used by that profile. Total duration includes staged list validation, measured before writing the manifest and switching the snapshot.
 
+## Global statistics
+
+Production counts the published rule bodies during checksum validation. Combined blocking and exception rule counts sum the respective emitted rules across all subscriptions. A repeated rule in several subscriptions contributes to each subscription's count.
+
+Unique blocked domain entries count distinct literal hostnames from plain exact-host (`|example.org^`) and subdomain (`||example.org^`) blocking rules (including the `$important` modifier), and hosts mappings to `0.0.0.0`, `127.0.0.1`, `::`, or `::1`. The count folds ASCII case and removes a trailing dot. It treats an exact and a subdomain rule with the same hostname as one entry and keeps explicit parent and child hostnames distinct. It does not expand suffix coverage or enumerate wildcard and regex matches. Exceptions, rules with other modifiers, and other address mappings contribute no domain entries. Combined rule totals still count those valid emitted rules in their respective categories.
+
+Cross-subscription duplicates count the extra memberships of a hostname after deduplicating within each subscription. For example, a hostname that appears in three subscriptions contributes one unique entry and two duplicates. Counts describe list content and cannot measure blocked DNS requests or predict resolver decisions.
+
+Global figures are stored in checksummed build metadata and publication history. Older records can provide combined counts from their per-profile totals. Unique-domain measurements are unavailable until a release records them.
+
+The dashboard checks GitHub's latest stable release and latest completed production workflow. A recent successful run can support an Operational status even if unchanged filtering content kept the previous publication time. The dashboard flags confirmed run failures, publications with no recent health evidence after two six-hour intervals, and unavailable data separately.
+
 ## Rule-count protection
 
 [Production policy](../config/production.json) sets a minimum number of blocking rules for each profile, including the first build. Subsequent builds also enforce the allowed fractional reduction from the current successful build. The default allows a drop of up to 20%, subject to the absolute floor. Exceptions cannot satisfy either guard. Review the upstream feeds and exclusions before adjusting the policy for an intentional reduction.

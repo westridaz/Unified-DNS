@@ -4,6 +4,8 @@ import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual, promisify } from 'node:util';
 
+import { validGlobalStatistics } from './global-statistics.js';
+
 const exec = promisify(execFile);
 const digest = (data) => createHash('sha256').update(data).digest('hex');
 const revision = /^[a-f0-9]{40}$/;
@@ -44,6 +46,7 @@ export function publicationRecord(stats, archiveBytes = null, profiles = {}) {
     compilationDurationMs: stats.compilationDurationMs,
     peakMemoryBytes: stats.peakMemoryBytes ?? null,
     archiveBytes,
+    ...(stats.globalStatistics !== undefined && { globalStatistics: stats.globalStatistics }),
     profiles: Object.fromEntries(Object.entries(stats.profiles).map(([id, profile]) => {
       const ruleChange = profile.changes?.outputRules ?? null;
       const previous = profile.outputRules - ruleChange;
@@ -73,6 +76,7 @@ function validRecord(record) {
         : Number.isSafeInteger(p.ruleChange) && count(previous)
           && p.percentChange === (previous > 0 ? 100 * p.ruleChange / previous : null);
     })
+    && (record.globalStatistics === undefined || validGlobalStatistics(record.globalStatistics, record.profiles))
     && map(record.sources) && Object.entries(record.sources).every(([id, source]) =>
       identifier.test(id) && map(source) && provider(source.provider)
       && ['local', 'downloaded'].includes(source.status)
@@ -141,6 +145,7 @@ export async function readHistory(release) {
   if (latest.publishedAt !== stats.publishedAt || latest.sourceCommit !== stats.sourceCommit
       || latest.compilationDurationMs !== current.compilationDurationMs
       || latest.peakMemoryBytes !== current.peakMemoryBytes
+      || !isDeepStrictEqual(latest.globalStatistics, current.globalStatistics)
       || !isDeepStrictEqual(latest.sources, current.sources)
       || !isDeepStrictEqual(Object.fromEntries(Object.entries(latest.profiles).map(([id, { provider, ...p }]) => [id, p])),
         Object.fromEntries(Object.entries(current.profiles).map(([id, { provider, ...p }]) => [id, p])))) {
@@ -202,6 +207,7 @@ export async function backfillHistory(release, base, publishedAt) {
           || stats.publishedAt >= publishedAt || stats.updatedAt !== metadata.updatedAt
           || stats.compilationDurationMs !== metadata.compilationDurationMs
           || stats.peakMemoryBytes !== metadata.peakMemoryBytes
+          || !isDeepStrictEqual(stats.globalStatistics, metadata.globalStatistics)
           || !isDeepStrictEqual(reportProfiles, metadata.profiles)
           || !isDeepStrictEqual(stats.sources, metadata.sources)) continue;
       if ([...Object.values(metadata.profiles)].some((p) => files.get(`lists/${p.filename}`) !== p.outputBytes

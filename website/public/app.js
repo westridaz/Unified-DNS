@@ -1,6 +1,8 @@
+import { intervalHours, productionHealth } from './production-health.js';
 import { loadPublicationHistory } from './history.js';
 
 const repository = 'https://github.com/westridaz/Unified-DNS';
+const api = 'https://api.github.com/repos/westridaz/Unified-DNS';
 const production = 'https://raw.githubusercontent.com/westridaz/Unified-DNS/production/';
 const number = new Intl.NumberFormat();
 const signed = new Intl.NumberFormat(undefined, { signDisplay: 'exceptZero' });
@@ -248,6 +250,9 @@ function assertRelease(statistics, metadata, profiles) {
   if (statistics?.schemaVersion !== 1 || metadata?.schemaVersion !== 1
       || !isDate(statistics.publishedAt) || !isDate(metadata.updatedAt)
       || statistics.updatedAt !== metadata.updatedAt || !metadata.sources
+      || (metadata.globalStatistics !== undefined && (
+        !['uniqueBlockedDomainEntries', 'blockingRules', 'exceptionRules', 'subscriptionCount', 'duplicateDomainEntries']
+          .every((key) => count(metadata.globalStatistics?.[key]) && metadata.globalStatistics[key] === statistics.globalStatistics?.[key])))
       || !profiles.length || Object.keys(metadata.profiles ?? {}).length !== profiles.length
       || Object.keys(statistics.profiles ?? {}).length !== profiles.length
       || !profiles.every(([id, profile]) => {
@@ -318,13 +323,33 @@ function renderRelease(profiles, sources, { statistics, metadata }, metricFields
     duration(entry?.downloadDurationMs),
   )));
   byId('published').replaceChildren(utcTime(statistics.publishedAt));
-  byId('release-state').textContent = 'Release published';
-  byId('release-state').dataset.ready = '';
+  const global = metadata.globalStatistics;
+  byId('unique-blocked').textContent = displayCount(global?.uniqueBlockedDomainEntries);
+  byId('combined-blocking').textContent = displayCount(global?.blockingRules
+    ?? profiles.reduce((sum, [id]) => sum + metadata.profiles[id].blockingRules, 0));
+  byId('available-subscriptions').textContent = displayCount(profiles.length);
   byId('stats-status').hidden = true;
   byId('stats-content').hidden = false;
 }
 
+function renderHealth(publishedAt, run) {
+  const { state, label, message } = productionHealth(publishedAt, run);
+  const status = byId('release-state');
+  status.textContent = label;
+  status.dataset.health = state;
+  byId('health-detail').textContent = message;
+}
+
 async function initialise() {
+  byId('build-interval').textContent = `Every ${intervalHours} hours`;
+  const workflow = json(`${api}/actions/workflows/production.yml/runs?branch=main&status=completed&per_page=1`)
+    .then((response) => response?.workflow_runs?.[0]).catch(() => undefined);
+  void json(`${api}/releases/latest`).then((release) => {
+    if (!release.draft && !release.prerelease && /^v?\d+\.\d+\.\d+$/.test(release.tag_name)) {
+      byId('stable-version').replaceChildren(link(release.tag_name, `${repository}/releases/tag/${release.tag_name}`));
+    }
+  }).catch(() => {});
+  let publishedAt;
   const reports = Promise.all([json(`${production}statistics.json`), json(`${production}lists/metadata.json`)])
     .then(([statistics, metadata]) => ({ statistics, metadata }), () => undefined);
   try {
@@ -342,6 +367,7 @@ async function initialise() {
         profile.publish !== false && Object.hasOwn(release.metadata?.profiles ?? {}, id));
       assertRelease(release.statistics, release.metadata, published);
       renderRelease(published, sources, release, metricFields);
+      publishedAt = release.statistics.publishedAt;
       await loadPublicationHistory(production, repository, profiles, release.statistics);
     } catch {
       showUnavailable();
@@ -350,12 +376,13 @@ async function initialise() {
     byId('config-error').hidden = false;
     byId('source-error').hidden = false;
     showUnavailable();
+  } finally {
+    renderHealth(publishedAt, await workflow);
   }
 }
 
 function showUnavailable() {
-  delete byId('release-state').dataset.ready;
-  byId('release-state').textContent = 'Release data unavailable';
+  for (const id of ['unique-blocked', 'combined-blocking', 'available-subscriptions']) byId(id).textContent = 'Unavailable';
   byId('published').textContent = 'Unavailable';
   byId('stats-status').textContent = 'Published statistics could not be loaded or matched to the release metadata. Try refreshing the page or open the published report below.';
   byId('stats-status').hidden = false;

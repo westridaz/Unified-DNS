@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import { validGlobalStatistics } from './global-statistics.js';
 import { loadConfiguration } from './configuration.js';
 import { loadProductionPolicy, minimumBlockingRules } from './production.js';
 import { productionProfileIds } from './resolve-profile.js';
@@ -84,6 +85,9 @@ export async function verifySnapshot(directory, { stagedArchive = false } = {}) 
         || profile.outputBytes !== (await lstat(join(directory, filename))).size) {
       throw new Error(`Invalid production metadata for ${id}`);
     }
+  }
+  if (metadata.globalStatistics !== undefined && !validGlobalStatistics(metadata.globalStatistics, metadata.profiles)) {
+    throw new Error('Invalid production global statistics');
   }
   await verifyAttribution(join(stagedArchive ? directory : dirname(directory), 'attribution'), metadata);
   return metadata;
@@ -175,6 +179,7 @@ export async function publishRelease(source, release) {
       throw new Error('Publication would remove an existing production profile');
     }
     unchanged = prior.sourceManifestSha256 !== undefined
+      && isDeepStrictEqual(prior.globalStatistics, metadata.globalStatistics)
       && JSON.stringify(prior.attributionSha256) === JSON.stringify(metadata.attributionSha256);
     if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
     for (const [id, profile] of Object.entries(metadata.profiles)) {
@@ -199,7 +204,8 @@ export async function publishRelease(source, release) {
       } catch (error) {
         if (!(error instanceof SyntaxError)) throw error;
       }
-      if (currentStatistics?.schemaVersion === statisticsSchemaVersion) {
+      if (currentStatistics?.schemaVersion === statisticsSchemaVersion
+          && isDeepStrictEqual(currentStatistics.globalStatistics, metadata.globalStatistics)) {
         return 'Unchanged. The previous release and its metadata remain current.';
       }
     }

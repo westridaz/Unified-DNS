@@ -99,3 +99,16 @@ test('history grid keeps a nonzero plotting span for flat and zero values', () =
   assert(changes[0] <= -250 && changes.at(-1) >= 163);
   assert(changes.includes(0));
 });
+
+test('publication history preserves legacy records and validates new global counts', () => {
+  const older = publicationRecord(statistics('2026-12-01T01:00:00.000Z'));
+  const current = statistics('2026-12-01T02:00:00.000Z');
+  current.globalStatistics = { uniqueBlockedDomainEntries: 10, duplicateDomainEntries: 5,
+    blockingRules: 100, exceptionRules: 0, subscriptionCount: 5 };
+  const newer = publicationRecord(current);
+  const history = appendPublication([older], newer);
+  assert.equal(history.publications[0].globalStatistics, undefined);
+  assert.deepEqual(history.publications[1].globalStatistics, current.globalStatistics);
+  const bad = { ...newer, globalStatistics: { ...newer.globalStatistics, exceptionRules: 1 } };
+  assert.throws(() => appendPublication([older], bad), /Invalid production publication history/);
+});

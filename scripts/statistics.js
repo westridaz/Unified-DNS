@@ -27,6 +27,7 @@ export function productionStatistics(metadata, previous, publication = {}) {
   return {
     schemaVersion: statisticsSchemaVersion, updatedAt: metadata.updatedAt, compilationDurationMs: metadata.compilationDurationMs,
     ...(metadata.peakMemoryBytes !== undefined && { peakMemoryBytes: metadata.peakMemoryBytes }),
+    ...(metadata.globalStatistics && { globalStatistics: metadata.globalStatistics }),
     ...publication, profiles, sources: metadata.sources,
   };
 }
@@ -37,6 +38,8 @@ export function statisticsMarkdown(stats) {
     '',
     ...(stats.publishedAt ? [`Last successful publication (timestamp recorded before push): ${stats.publishedAt}`, ''] : []),
     `Build duration: ${stats.compilationDurationMs} ms`,
+    ...(stats.globalStatistics ? ['', `${stats.globalStatistics.uniqueBlockedDomainEntries} unique blocked domain entries across ${stats.globalStatistics.subscriptionCount} subscriptions.`,
+      `${stats.globalStatistics.blockingRules} blocking rules, ${stats.globalStatistics.exceptionRules} exceptions, ${stats.globalStatistics.duplicateDomainEntries} cross-subscription duplicate domain entries.`] : []),
     '',
     '| Profile | Blocking | Exceptions | Rejected inputs | Exact duplicate inputs | Bytes | Rule change |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
