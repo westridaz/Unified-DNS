@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- Add four focused workflows for standalone subscriptions. **Add Source** takes a URL and subscription, **Remove Source** takes a registered ID or exact URL, and **Add Domains** and **Remove Domains** each take domains and a subscription.
+- Carry Add Source checksums and analysis receipts within the workflow run. Require explicit redistribution approval and revalidate the exact source before preparing a draft.
+- Put the four shortcuts first in the read-only dashboard. Keep source ID and URL copying, searchable rule views, published statistics, and Advanced Management.
+- Preserve all eleven AdGuard Home subscriptions, original source archives, attribution, and protected publication.
+
+See the [source-only release notes](docs/release-v1.4.0.md) and [readiness report](docs/v1.4.0-readiness.md).
+
 ## 1.3.0
 
 - Detect hosts, domain, AdGuard Home, and mixed external feeds. Normalize supported hosts mappings into exact-host DNS rules.
