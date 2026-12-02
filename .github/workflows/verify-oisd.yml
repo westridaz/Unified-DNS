@@ -1,4 +1,4 @@
-name: Verify OISD publisher inputs
+name: Verify OISD canonical inputs
 
 on:
   workflow_dispatch:
