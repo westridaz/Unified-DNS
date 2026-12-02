@@ -50,10 +50,22 @@ Blank lines and full-line comments are ignored. Internationalized hostnames are 
 
 ## Propose a feed from GitHub Actions
 
-1. Open [**Actions → Add External Source**](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml), select `main`, and enter the public HTTPS feed URL and subscription type. Leave the default operation at **analyze**. The workflow summary reports DNS compatibility, counts by rule shape, duplicate normalized rules, overlap, and detected license and attribution notices.
-2. Review the report and the publisher’s grant for the exact feed. Download the `external-source-analysis` JSON artifact for the checksum, diagnostics, and per-subscription overlap. The artifact contains no raw feed rules. A license comment or public response does not itself permit redistribution.
-3. For an eligible source, rerun with **prepare-registration-pr**, a reviewed license identifier, publisher name and homepage, attribution, evidence URL, and license URL. Supply the complete copyright or additional NOTICE text when the publisher requires it. Confirm redistribution only after reviewing permission to compile, combine, redistribute and archive the exact feed. A supported identifier is not evidence that the publisher may license the input. [Reviewed license policy](source-licenses.md)
-4. Review the draft PR, the analyzed feed checksum, the licensing evidence, and all three file edits. Mark it ready for review only after checking the feed’s scope and attribution. Wait for the required `validate` checks and the repository’s normal approval. Production independently validates and archives the exact bytes it downloads at build time.
+1. Open [**Actions → Add External Source**](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) on `main`. Enter the public HTTPS feed URL and subscription. Leave the default operation at **analyze**. The execution log reports sanitized diagnostics and the summary shows copy-ready fields. The `external-source-analysis` JSON artifact includes the full receipt, observed field values, conflicts, rule counts, overlap, and source checksum.
+2. Review declared claims separately from suggested values. Confirm the publisher's authority, the exact license grant, required attribution and notices, and permission to redistribute and archive the compiled mix. Review unresolved fields and provide overrides. Metadata discovery never follows links in a feed. For extra discovery, enter an explicit public plain-text `publisher_document_url` and review that document. Its HTTPS retrieval is bounded and rejects redirects, HTML and private addresses.
+3. Rerun with **prepare-registration-pr** after explicit redistribution approval. Reuse the same source, subscription and optional document URL, then paste the `analysis_receipt` digest. The workflow reanalyzes the source and recomputes the receipt. A change to the bytes, source identity, or publisher document requires a new review. Verified receipt values fill optional fields, and manual fields override suggestions. Enter noncanonical license links and distinct evidence links explicitly before the workflow retrieves them. Alternatively supply `reviewed_sha256` and enter all reviewed fields manually. Both modes bind the proposal and subsequent compilation to the exact input checksum.
+4. Review the draft, exact source checksum, license evidence, all notices, and the three file edits. Select **Approve workflows to run** and wait for the required `validate` check before normal review. Production checks the pinned bytes and archives the exact input.
+
+GitHub supports up to 25 top-level dispatch inputs and a total input payload of 65,535 characters. The Run workflow form uses static fields, booleans and single-select choices. It cannot fill fields from an earlier run. The digest is a copyable comparison value. The workflow does not download prior artifacts or require a run ID or additional token permission. Review the summary in the workflow run you dispatched. Treat receipts as public data and keep private URLs and credentials out of all fields. [GitHub workflow dispatch reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_dispatchinputs)
+
+For example, this dispatch only analyzes the publisher's AdAway feed.
+
+```sh
+gh workflow run add-source.yml --ref main \
+  -f source_url=https://raw.githubusercontent.com/AdAway/adaway.github.io/master/hosts.txt \
+  -f subscription=blocklist -f operation=analyze
+```
+
+For a later approved draft, copy the digest into `analysis_receipt` and use **prepare-registration-pr** with the same URL and subscription. Leave `reviewed_license` at **auto** only when you have reviewed the receipt's single supported declaration. An absent declaration requires a manually selected and evidenced license. GitHub never sets the redistribution approval from the receipt.
 
 ### Repository setup and draft validation
 

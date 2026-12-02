@@ -40,13 +40,28 @@ on:
       reviewed_license:
         description: Reviewed license identifier (registration only)
         type: choice
-        default: GPL-3.0
-        options: [GPL-3.0, CC-BY-3.0, CC-BY-4.0, CC0-1.0]
+        default: auto
+        options: [auto, GPL-3.0, CC-BY-3.0, CC-BY-4.0, CC0-1.0]
       copyright_notice:
         description: Required copyright text, if supplied by the publisher
         type: string
       additional_notice:
         description: Complete additional publisher NOTICE or attribution text, if required
+        type: string
+      analysis_receipt:
+        description: Digest from a previous analysis summary to reuse its reviewed suggestions
+        type: string
+      reviewed_sha256:
+        description: Reviewed source SHA-256 for manual registration or extra verification
+        type: string
+      publisher_document_url:
+        description: Optional public plain-text publisher document, explicitly selected for analysis
+        type: string
+      feed_title:
+        description: Optional reviewed feed title override
+        type: string
+      feed_description:
+        description: Optional reviewed feed description override
         type: string
 
 permissions: {}
@@ -93,6 +108,11 @@ jobs:
           PUBLISHER_HOMEPAGE: ${{ inputs.publisher_homepage }}
           SOURCE_ATTRIBUTION: ${{ inputs.attribution }}
           EVIDENCE_URL: ${{ inputs.evidence_url }}
+          ANALYSIS_RECEIPT: ${{ inputs.analysis_receipt }}
+          REVIEWED_SHA256: ${{ inputs.reviewed_sha256 }}
+          PUBLISHER_DOCUMENT_URL: ${{ inputs.publisher_document_url }}
+          FEED_TITLE: ${{ inputs.feed_title }}
+          FEED_DESCRIPTION: ${{ inputs.feed_description }}
           REVIEWED_LICENSE: ${{ inputs.reviewed_license }}
           SOURCE_COPYRIGHT: ${{ inputs.copyright_notice }}
           SOURCE_NOTICE: ${{ inputs.additional_notice }}

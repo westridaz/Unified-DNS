@@ -17,7 +17,7 @@ The maintainer must review the exact feed, publisher authority, constituent noti
 
 For official CC legal-code URLs the analyzer verifies the pinned publisher text in the checkout. This works even when the public URL serves HTML. A source-specific plain-text URL must return bytes identical to that reviewed document. Documents are data and are never executed. Put the original legal-code or mirror URL in the registry and the public evidence for applying those terms to the exact feed in `evidenceUrl`. The latter is checked for direct public HTTPS accessibility during workflow proposal creation. [Publisher document provenance](../licenses/README.md)
 
-New non-GPL approvals are bound to the exact source SHA-256. A changed input or inconsistent license checksum stops compilation or publication. Use immutable source URLs to avoid interruptions. The manifest binds license documents and review metadata to the same atomic publication as the lists and attribution. Older snapshots remain untouched. Existing unreviewed archive schema 1 denotes the legacy GPL approval structure. No feed is automatically registered.
+New workflow approvals are bound to the exact source SHA-256 for every supported license. The legacy GPL proposal CLI still accepts a receipt without a source pin for backward compatibility. A changed input or inconsistent license checksum stops compilation or publication. Use immutable source URLs to avoid interruptions. The manifest binds license documents and review metadata to the same atomic publication as the lists and attribution. Older snapshots remain untouched. Existing unreviewed archive schema 1 denotes the legacy GPL approval structure. No feed is automatically registered.
 
 ## AdAway example for review
 
@@ -43,4 +43,4 @@ This example approval receipt is documentation. It has not been applied. The CLI
 }
 ```
 
-For workflow analysis use the pinned URL as `source_url`, `blocklist` as `subscription`, and `analyze` as `operation`. For a later approved draft, choose `prepare-registration-pr` and copy the receipt values into `publisher_name`, `publisher_homepage`, `reviewed_license`, `license_url`, `evidence_url`, `attribution`, `copyright_notice` and `additional_notice`. The workflow computes the source checksum. Leave `redistribution_approved` false unless the maintainer has completed the review.
+For workflow analysis use the pinned URL as `source_url`, `blocklist` as `subscription`, and `analyze` as `operation`. For a later approved draft, choose `prepare-registration-pr` and copy the receipt values into `publisher_name`, `publisher_homepage`, `reviewed_license`, `license_url`, `evidence_url`, `attribution`, `copyright_notice` and `additional_notice`. Run analysis first and copy the receipt digest or reviewed checksum. Leave `redistribution_approved` false unless the maintainer has completed the review.
