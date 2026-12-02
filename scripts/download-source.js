@@ -30,7 +30,7 @@ async function request(url, fetch, signal, allowRedirects) {
 
 export async function downloadSource(url, destination, {
   fetch = globalThis.fetch, timeoutMs = 45_000, attempts = 3, retryDelayMs = 500,
-  log = console.log, allowRedirects = true, maxBytes = MAX_BYTES,
+  log = console.log, allowRedirects = true, maxBytes = MAX_BYTES, allowJson = false,
 } = {}) {
   const started = performance.now();
   const failures = [];
@@ -39,7 +39,7 @@ export async function downloadSource(url, destination, {
     try {
       const response = await request(url, fetch, signal, allowRedirects);
       const contentType = response.headers.get('content-type') ?? '';
-      if (response.status !== 200 || !response.body || response.headers.has('content-range') || /html|json|xml/i.test(contentType)) {
+      if (response.status !== 200 || !response.body || response.headers.has('content-range') || (/html|xml/i.test(contentType) || (!allowJson && /json/i.test(contentType)))) {
         await response.body?.cancel();
         if (response.status !== 200) {
           const status = response.status;
