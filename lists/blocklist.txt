@@ -2,8 +2,8 @@
 ! Description: Independent AdGuard Home blocklist.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T10:27:37.199Z
-! Rule count: 165
+! Last updated: 2026-12-02T11:12:34.545Z
+! Rule count: 166
 ! External source count: 1
 ! Format: AdGuard Home DNS filtering rules
 ! Detailed attribution: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/blocklist.txt
@@ -60,6 +60,7 @@
 ||gymplaza.net^
 ||healsdaily.com^
 ||hollandsemedici.com^
+||homanovao.com^
 ||hornbachnl.com^
 ||huisblossom.com^
 ||huistechnica.com^
