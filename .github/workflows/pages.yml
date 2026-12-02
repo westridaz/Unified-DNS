@@ -1,4 +1,4 @@
-name: Deploy Unified-DNS website
+name: Website
 
 on:
   push:
