@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { analyzeExternalSource } from '../scripts/external-source-analysis.js';
 import { metadataCollector, registrationReceipt, repositoryLicense, reviewedReceipt, simpleAddReview } from '../scripts/feed-receipt.js';
 import { createFeedProposal } from '../scripts/feed-proposal.js';
-import { sourceLicenses } from '../scripts/source-licenses.js';
+import { canonicalLicense, hashBytes, sourceLicenses } from '../scripts/source-licenses.js';
 
 const sourceUrl = 'https://publisher.example.org/hosts.txt';
 const ccUrl = sourceLicenses['CC-BY-3.0'].url;
@@ -286,4 +286,67 @@ test('repository license lookup verifies pinned and branch feeds, and defers pat
     child.tree = [entry('dns.txt'), entry(notice)];
     await assert.rejects(repositoryLicense(report, transport), /path-specific licensing terms/);
   }
+});
+
+test('repository-backed source review and proposal use the same verified revision end to end', async () => {
+  const commit = 'd'.repeat(40);
+  const other = 'e'.repeat(40);
+  const base = 'https://raw.githubusercontent.com/Owner/repo/';
+  const licenseUrl = base + commit + '/LICENSE';
+  const licenseFile = new URL('../LICENSE', import.meta.url);
+  const licenseBytes = await readFile(licenseFile);
+  const digest = (await canonicalLicense('GPL-3.0')).sha256;
+  const entry = (path) => ({ path, type: 'blob', mode: '100644' });
+  const fixtures = new Map([
+    ...['main', 'master'].map((ref) => ['git/ref/heads/' + ref, { ref: 'refs/heads/' + ref, object: { type: 'commit', sha: commit } }]),
+    ['git/trees/' + commit, { truncated: false, tree: [entry('feed.txt'), entry('LICENSE')] }],
+  ]);
+  const analyze = async (ref, {
+    licenseLink = 'https://github.com/Owner/repo/blob/' + ref + '/LICENSE',
+    extra = '', pinnedExtra = extra,
+  } = {}) => {
+    const sourceUrl = base + ref + '/feed.txt';
+    const body = ['! Title: Fixture', '! Publisher: Example', '! Homepage: https://github.com/Owner/repo',
+      '! License: ' + licenseLink, '|blocked.example^', ''].join('\n');
+    const report = await run(body + extra, { url: sourceUrl });
+    const linked = await repositoryLicense(report, {
+      readJson: async (url) => fixtures.get(url.split('/Owner/repo/')[1]),
+      readHash: async (url) => {
+        assert.equal(url, base + commit + '/feed.txt');
+        return hashBytes(body + pinnedExtra);
+      },
+    });
+    let document;
+    if (linked) {
+      assert.equal(linked.url, licenseUrl);
+      assert.equal(hashBytes(licenseBytes), digest);
+      report.publisherCommit = linked.revision;
+      report.publisherMetadata.licenseUrl = [linked.url];
+      report.publisherMetadata.feedLicense = ['GPL-3.0'];
+      document = { status: 'downloaded', url: linked.url, sha256: digest, declaredLicenses: ['GPL-3.0'] };
+    }
+    return { report, receipt: registrationReceipt(report, document) };
+  };
+
+  for (const ref of ['main', 'master', commit]) {
+    const first = await analyze(ref);
+    const input = simpleAddReview(first.report, first.receipt);
+    assert.equal(input.LICENSE_URL, licenseUrl);
+    const fresh = await analyze(ref);
+    const approved = simpleAddReview(fresh.report, fresh.receipt, input.ANALYSIS_RECEIPT);
+    const values = reviewedReceipt(fresh.report, fresh.receipt, approved);
+    const proposal = await createFeedProposal({ ...values, id: 'verified-fixture', kind: 'blocklist',
+      url: fresh.report.sourceUrl, description: 'Fixture', licenseFile, sourceSha256: fresh.report.sha256 }, true);
+    assert.equal(proposal.sourceLine, base + ref + '/feed.txt');
+    assert.equal(proposal.preservation.sourceSha256, first.report.sha256);
+
+    const changed = await analyze(ref, { extra: '|changed.example^\n' });
+    assert.throws(() => simpleAddReview(changed.report, changed.receipt, input.ANALYSIS_RECEIPT), /bytes or reviewed metadata changed/);
+  }
+  await assert.rejects(analyze('main', { pinnedExtra: '|changed.example^\n' }), /branch feed differs/);
+  await assert.rejects(analyze('main', { licenseLink: 'https://github.com/Owner/repo/blob/' + other + '/LICENSE' }), /same commit/);
+  const unrelated = await analyze('main', { licenseLink: 'https://github.com/Other/repo/blob/main/LICENSE' });
+  assert.throws(() => simpleAddReview(unrelated.report, unrelated.receipt), /Advanced Management/);
+  const conflicting = await analyze('main', { extra: '! License: CC-BY-3.0\n' });
+  assert.throws(() => simpleAddReview(conflicting.report, conflicting.receipt), /Conflicting publisher metadata/);
 });

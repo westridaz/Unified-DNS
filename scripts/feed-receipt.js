@@ -207,11 +207,12 @@ export function reviewedReceipt(report, receipt, input, replacingId) {
 
 const commitId = /^[0-9a-f]{40}$/;
 const branchName = /^(?:main|master)$/;
+const repositoryFeedPath = /^\/([\w-]+)\/([\w.-]+)\/(main|master|[0-9a-f]{40})\/([\w./-]+)$/;
 
 export async function repositoryLicense(report, { readJson, readHash }) {
   const source = new URL(report.sourceUrl);
   const match = source.hostname === 'raw.githubusercontent.com'
-    && /^\/([\w-]+)\/([\w.-]+)\/(main|master|[0-9a-f]{40})\/([\w./-]+)$/.exec(source.pathname);
+    && repositoryFeedPath.exec(source.pathname);
   const links = report.publisherMetadata?.licenseUrl ?? [];
   if (!match || links.length !== 1) return undefined;
   const [, owner, repo, ref, path] = match;
@@ -304,6 +305,20 @@ export function simpleAddReview(report, receipt, priorDigest) {
     // above it. The download still uses the public IPv4/TLS/size safeguards.
     const source = externalUrl(report.sourceUrl);
     const terms = externalUrl(licenseUrl);
+    if (report.publisherCommit) {
+      // repositoryLicense has already checked the tree and matched the branch bytes.
+      // Compare paths at that verified commit, without changing the registered URL.
+      const pinned = commitId.test(report.publisherCommit);
+      const match = source.hostname === 'raw.githubusercontent.com'
+        && repositoryFeedPath.exec(source.pathname);
+      if (!pinned || !match || (commitId.test(match[3]) && match[3] !== report.publisherCommit)
+          || licenseUrl !== receipt.documentUrl) {
+        advanced('The repository license does not match the verified feed revision.');
+      }
+      const root = `/${match[1]}/${match[2]}/${report.publisherCommit}/`;
+      if (!terms.pathname.startsWith(root)) advanced('The repository license does not match the verified feed revision.');
+      source.pathname = root + match[4];
+    }
     const directory = new URL('.', terms).pathname;
     if (terms.origin !== source.origin || !source.pathname.startsWith(directory) || terms.href === source.href) {
       advanced('The GPL-3.0 license document must be a directly accessible plain-text file on the feed origin.');
