@@ -2,7 +2,7 @@
 ! Description: Adult-content filtering limited by OISD to names in the Tranco top million.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T03:47:51.236Z
+! Last updated: 2026-12-02T04:37:51.220Z
 ! Rule count: 16506
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
