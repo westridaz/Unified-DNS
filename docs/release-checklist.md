@@ -16,6 +16,10 @@
 - [x] Run `npm ci`, `npm audit --json`, `npm run validate`, `npm test`, and `actionlint`. Record AdGuard Home import and DNS behavior checks.
 - [x] Review production workflow triggers, permissions, source safety, repository growth, and recommended branch protection in the [readiness report](v1.1.0-readiness.md).
 - [x] Exercise the website in Chromium at desktop and mobile sizes and run axe in both themes.
-- [ ] Merge the readiness PR with maintainer approval, verify its validation and Pages deployment, and complete a direct public Pages smoke test for the deployed revision.
-- [ ] Obtain explicit maintainer approval to tag the verified `main` commit as `v1.1.0` and publish the source-only GitHub Release. Keep generated blocklists on the production branch.
+- [x] Verify PR #25 merged and Pages deployed from the merged revision. Record the maintainer's ten successful live Pages smoke tests.
+- [x] Record active main branch protection and successful scheduled and manual production runs. See the [final approval evidence](v1.1.0-readiness.md#final-approval-evidence) for the source of each result.
+- [x] Complete release preparation and record the GO recommendation. Review the [final source-only release text](release-v1.1.0.md).
+### Publication steps
+
+- [ ] After the approval PR merges and publication is explicitly authorized, tag the verified `main` commit as `v1.1.0` and publish the source-only GitHub Release. Keep generated blocklists on the production branch.
 - [ ] Verify the tag, GitHub source archives, and release-note links after publication.
