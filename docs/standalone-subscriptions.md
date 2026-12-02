@@ -21,6 +21,33 @@ Use one domain or native AdGuard Home DNS rule per line. Blank lines and comment
 
 The compiler normalizes and deduplicates entries and applies [compile-time exclusions](../custom/exclusions.txt) to both lists. Local builds support `npm run compile -- --profile blocklist` and `npm run compile -- --profile allowlist`. Empty standalone lists produce valid zero-rule production files. AdGuard Home v1.0.0 rejects adding comment-only subscriptions, so add them after they contain a rule. An isolated instance accepted both populated feeds and verified exact-host blocking and both plain-domain and native-exception precedence.
 
+## Manage local rules from GitHub Actions
+
+Use [**Actions → Manage Custom Rules**](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) from `main` to edit the local Blocklist or Allowlist. Use **Add External Source** for external feed URLs and their licensing review.
+
+1. Choose **Subscription** (`blocklist` or `allowlist`) and **Operation** (`add` or `remove`).
+2. Choose a **Matching method**. In the **rules** string input, use bare hostnames for domain modes. Native mode requires explicit AdGuard Home DNS syntax and the correct rule polarity.
+
+   | Matching method | Blocklist example | Allowlist example |
+   | --- | --- | --- |
+   | `exact-host` | `\|example.com^` | `@@\|example.com^` |
+   | `include-subdomains` | `\|\|example.com^` | `@@\|\|example.com^` |
+   | `native-rules` | `\|\|example.com^$dnstype=A,important` | `@@\|\|example.com^$dnstype=A,important` |
+
+3. Leave **Mode** at `analyze` to preview changes. Review the summary and download the `custom-rules-analysis` JSON artifact for the normalized rules, invalid entries, and duplicates. Production overlap uses exact rule strings and literal hostnames from a verified snapshot. It does not evaluate parent/subdomain coverage, modifier interactions, or effective DNS filtering. Removing a local rule can leave a hostname blocked by another rule or subscription.
+4. Rerun with `prepare-rules-pr` to propose the changes. A valid batch with changes opens a draft touching only `custom/blocklist.txt` or `custom/allowlist.txt`. A single invalid entry rejects the whole batch. Removal matches normalized local rules at the requested scope and reports missing entries.
+5. Review the diff, select **Approve workflows to run**, and wait for the required `validate` check. Normal branch protection applies. After a maintainer merges the PR, Production rebuilds, validates and atomically publishes the subscription snapshot when the production content changes.
+
+The workflow accepts up to **16 KiB of UTF-8 input and 250 entries**. GitHub also caps the overall dispatch input payload at 65,535 characters. Separate hostnames with commas, whitespace or newlines. Use one native rule per line so commas in modifiers and regexes stay intact. If the web form makes multiline input inconvenient, dispatch with the GitHub CLI and pass the batch from a public text file.
+
+```sh
+gh workflow run manage-rules.yml --ref main \
+  -f subscription=blocklist -f operation=add -f matching=native-rules \
+  -f mode=analyze -F rules=@public-rules.txt
+```
+
+Blank lines and full-line comments are ignored. Internationalized hostnames are normalized to ASCII. **Treat all inputs, reports, and proposed rules as public.** [Repository setup and draft validation](#repository-setup-and-draft-validation)
+
 ## Propose a feed from GitHub Actions
 
 1. Open [**Actions → Add External Source**](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml), select `main`, and enter the public HTTPS feed URL and subscription type. Leave the default operation at **analyze**. The workflow summary reports DNS compatibility, counts by rule shape, duplicate normalized rules, overlap, and detected license and attribution notices.
@@ -30,7 +57,7 @@ The compiler normalizes and deduplicates entries and applies [compile-time exclu
 
 ### Repository setup and draft validation
 
-Keep the `external-source-registration` environment restricted to `main`. Under **Settings → Actions → General → Workflow permissions**, keep the repository default at **Read repository contents and packages permissions** and enable **Allow GitHub Actions to create and approve pull requests**. GitHub combines creation and approval in this setting. Other workflows with pull-request write access can also use those capabilities, so review changes that grant write permissions. The registration workflow uses the automatic `GITHUB_TOKEN` to open a draft and has no approval or merge step. Analysis and proposal validation use read-only tokens. Only the draft creation job receives contents and pull-request write access.
+Keep the `external-source-registration` environment restricted to `main`. Under **Settings → Actions → General → Workflow permissions**, keep the repository default at **Read repository contents and packages permissions** and enable **Allow GitHub Actions to create and approve pull requests**. GitHub combines creation and approval in this setting. Other workflows with pull-request write access can also use those capabilities, so review changes that grant write permissions. Both proposal workflows use the automatic `GITHUB_TOKEN` to open drafts and have no approval or merge step. Analysis and proposal validation use read-only tokens. Only the draft creation job receives contents and pull-request write access.
 
 After the workflow opens a draft, a maintainer with repository write access must open it and select **Approve workflows to run** in the merge box. GitHub puts pull-request workflows triggered by `GITHUB_TOKEN` into an approval-required state. The bot's branch push does not trigger validation. Wait for the required `validate` check to pass and review the proposed configuration normally. If a bot update requires another workflow approval, repeat the same step. Keep branch protection enabled. [GitHub token trigger behavior](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)
 
