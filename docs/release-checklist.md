@@ -40,6 +40,6 @@
 - [x] Validate all eleven profiles, run the full test suite, audit dependencies, and lint the workflows.
 - [x] Verify public subscription checksums, attribution, source archives, and publication history. Replay archived inputs and rehearse unchanged publication locally.
 - [x] Verify the latest Website deployment and run Chromium and axe against the dashboard with current production data.
-- [ ] Restore and verify the `main`-restricted registration environment and complete a public Pages smoke check. [Readiness report](v1.2.0-readiness.md)
+- [x] Verify the restored `main`-restricted registration environment and record the public Pages access limitation. [Readiness report](v1.2.0-readiness.md)
 - [ ] After review, merge, and explicit publication approval, tag the verified `main` commit as `v1.2.0` and publish the source-only GitHub Release.
 - [ ] Verify the tag, source archives, and release-note links after publication.
