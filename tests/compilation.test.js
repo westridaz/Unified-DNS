@@ -17,7 +17,8 @@ import { buildProduction } from '../scripts/production.js';
 import { prepareRelease, publishRelease, verifySnapshot } from '../scripts/release.js';
 import { applyLifecycleProposal, selectStandalone } from '../scripts/feed-lifecycle.js';
 import { createFeedProposal } from '../scripts/feed-proposal.js';
-import { sourceLicenses } from '../scripts/source-licenses.js';
+import { analyzeExternalSource } from '../scripts/external-source-analysis.js';
+import { requiredReview, sourceLicenses } from '../scripts/source-licenses.js';
 import { verifySourceArchive } from '../scripts/source-preservation.js';
 import { acquireBuildLock, publishLists } from '../scripts/publish-lists.js';
 
@@ -937,6 +938,60 @@ test('standalone subscriptions migrate atomically and preserve approved external
   assert.equal(replayMixed.profiles.blocklist.blockingRules, mixed.profiles.blocklist.blockingRules);
   assert.deepEqual(rules(await readFile(new URL('blocklist.txt', staged), 'utf8')), rules(mixedList));
 
+  const mutableEndpoint = proposal.sourceLine;
+  const initial = await analyzeExternalSource({ url: mutableEndpoint, kind: 'blocklist',
+    transport: { fetch: async () => new Response(approved) } });
+  const mutable = await createFeedProposal({
+    id: 'cc-fixture', kind: 'blocklist', name: 'CC Fixture', description: 'Fixture data',
+    url: mutableEndpoint, homepage: 'https://feeds.example.org/', attribution: 'A. Fixture and contributors',
+    copyright: 'A. Fixture', notice: 'Additional credit for contributors', license: cc,
+    licenseUrl: sourceLicenses[cc].url, evidenceUrl: mutableEndpoint, sourceSha256: initial.sha256,
+    mutableScope: { format: initial.format.detected, noticesSha256: initial.mutableNoticesSha256 },
+  }, true);
+  for (const change of [{ source: 'https://other.example/cc' }, { attribution: 'Different credits' }]) {
+    assert.throws(() => requiredReview({ ...mutable.registry['cc-fixture'], ...change }, mutable.preservation),
+      /Invalid mutable source approval scope/);
+  }
+  await put('config/sources.json', { ...registry, ...mutable.registry });
+  await put('config/source-preservation.json', { upstreams: [...archive.upstreams, mutable.preservation] });
+  const routine = Buffer.concat([Buffer.from('# Version: 2.0.1\r\n'), approved,
+    Buffer.from('0.0.0.0 refreshed.example.com\r\n')]);
+  ccBytes = routine;
+  const updated = await buildMixed();
+  const mutableRelease = join(work, 'mutable');
+  await prepareRelease(directory, mutableRelease);
+  assert.match(await publishRelease(directory, mutableRelease), /Published production commit/);
+  const updatedTip = await tip();
+  const updatedPointer = await readlink(new URL('production/lists', root));
+  const updatedManifest = await verifySourceArchive(join(mutableRelease, 'sources'), updated);
+  const archivedUpdate = updatedManifest.upstreamInputs['cc-fixture'];
+  assert.equal(archivedUpdate.licenseReview.sourceSha256, initial.sha256);
+  assert.equal(archivedUpdate.sha256, createHash('sha256').update(routine).digest('hex'));
+  assert.deepEqual(await readFile(join(mutableRelease, 'sources', archivedUpdate.archive)), routine);
+  assert(rules(await readFile(new URL('blocklist.txt', staged), 'utf8')).includes('|refreshed.example.com^'));
+  for (const [body, reason] of [
+    [routine.toString().replace('CC-BY-3.0', 'CC0-1.0'), /license declaration conflicts/],
+    [routine.toString().replace('Copyright A. Fixture', 'Copyright Another Publisher'), /publisher notices changed/],
+    [routine.toString().replace(/0\.0\.0\.0 /g, ''), /Source format or publisher notices changed/],
+    [routine.toString() + '@@|wrong.example^\n', /Rule polarity/],
+    [routine.toString() + 'bad_host.example\n', /Malformed DNS entries exceed/],
+  ]) {
+    ccBytes = Buffer.from(body);
+    await assert.rejects(buildMixed(), reason);
+    assert.equal(await tip(), updatedTip);
+    assert.equal(await readlink(new URL('production/lists', root)), updatedPointer);
+  }
+  ccBytes = Buffer.concat([routine, Buffer.from('\r\n')]);
+  await buildMixed();
+  const rawChange = join(work, 'raw-revision');
+  await prepareRelease(directory, rawChange);
+  assert.match(await publishRelease(directory, rawChange), /Published production commit/);
+  const rawRevisionTip = await tip();
+  assert.notEqual(rawRevisionTip, updatedTip);
+  const identical = join(work, 'raw-revision-noop');
+  await prepareRelease(directory, identical);
+  assert.match(await publishRelease(directory, identical), /Unchanged/);
+
   // Remove both external sources with no upstream download. The existing
   // standalone floor permits an intentional reduction while provider floors
   // and the historical source snapshots remain intact.
@@ -951,7 +1006,7 @@ test('standalone subscriptions migrate atomically and preserve approved external
   assert(removed.profiles.blocklist.blockingRules < mixed.profiles.blocklist.blockingRules * 0.8);
   assert.deepEqual(rules(await readFile(new URL('unified-light.txt', staged), 'utf8')), rules(firstRules));
   await publishRelease(directory, removalRelease);
-  assert.equal(await git(remote, 'rev-parse', 'refs/heads/production^'), publishedMixed);
+  assert.equal(await git(remote, 'rev-parse', 'refs/heads/production^'), rawRevisionTip);
   const retained = await git(remote, 'show', `${publishedMixed}:sources/manifest.json`);
   assert.equal(JSON.parse(retained).upstreamInputs['cc-fixture'].sha256, verified.upstreamInputs['cc-fixture'].sha256);
 });

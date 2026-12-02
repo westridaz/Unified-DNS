@@ -127,7 +127,7 @@ export async function preserveSources({
       }
       evidence.set(source.source, { sha256: digest, bytes, archive, immutableUrl });
     }
-    if (review?.sourceSha256 && review.sourceSha256 !== evidence.get(source.source).sha256) {
+    if (!review?.mutableScope && review?.sourceSha256 && review.sourceSha256 !== evidence.get(source.source).sha256) {
       throw new Error(`Approved source bytes changed for ${id}; redistribution must be reviewed again`);
     }
     upstreamInputs[id] = {
@@ -196,13 +196,14 @@ export async function verifySourceArchive(directory, metadata) {
       throw new Error(`Invalid archived input metadata: ${id}`);
     }
     if (source.licenseReview) {
-      const { documentSha256, evidenceUrl, sourceSha256 } = source.licenseReview;
-      requiredReview(source, { licenseSha256: documentSha256, evidenceUrl, sourceSha256 });
+      const { documentSha256, evidenceUrl, sourceSha256, mutableScope } = source.licenseReview;
+      requiredReview(source, { licenseSha256: documentSha256, evidenceUrl, sourceSha256, mutableScope });
       const path = licenseDocumentPath(source.license);
       const policyDigest = source.license === 'GPL-3.0' ? manifest.licenseSha256 : sourceLicenses[source.license].sha256;
       if (manifest.schemaVersion !== 2 || input.licenseDocument !== path
           || !isDeepStrictEqual(input.licenseReview, source.licenseReview)
-          || documentSha256 !== policyDigest || (sourceSha256 && sourceSha256 !== input.sha256)) {
+          || documentSha256 !== policyDigest || (sourceSha256 && !mutableScope && sourceSha256 !== input.sha256)
+          || (mutableScope && source.sourceFormat !== mutableScope.format)) {
         throw new Error(`Invalid archived license review: ${id}`);
       }
       expected.set(path, documentSha256);

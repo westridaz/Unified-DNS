@@ -187,7 +187,11 @@ export async function publishRelease(source, release) {
         source.sourceFormat === prior.sources?.[id]?.sourceFormat
         && isDeepStrictEqual(source.dnsExclusions, prior.sources?.[id]?.dnsExclusions));
     }
-    if (unchanged) await verifySourceArchive(join(release, 'sources'), prior);
+    if (unchanged) {
+      const priorManifest = await verifySourceArchive(join(release, 'sources'), prior);
+      unchanged = Object.entries(manifest.upstreamInputs).every(([id, input]) => !input.licenseReview?.mutableScope
+        || input.sha256 === priorManifest.upstreamInputs[id]?.sha256);
+    }
     for (const [id, profile] of Object.entries(metadata.profiles)) {
       if (!prior.profiles[id] || await comparableList(join(snapshot, profile.filename))
           !== await comparableList(join(lists, profile.filename))) unchanged = false;

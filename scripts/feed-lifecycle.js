@@ -38,6 +38,7 @@ export function standaloneInventory(sources, snapshot) {
     return {
       id, name: entry.name, url: entry.source, subscription: entry.standaloneKind,
       license: entry.license, attribution: entry.attribution, reviewedSha256,
+      revisionPolicy: entry.licenseReview?.mutableScope ? 'Routine updates' : reviewedSha256 ? 'Pinned' : 'Legacy',
       publishedSha256: published?.sha256 ?? null,
       publishedUrl: published?.url ?? null,
       publishedRuleCount: snapshot?.metadata.sources[id]?.validRules ?? null,
@@ -46,7 +47,7 @@ export function standaloneInventory(sources, snapshot) {
         : published.url === entry.source && published.license === entry.license
           && published.licenseUrl === entry.licenseUrl && published.attribution === entry.attribution
           && isDeepStrictEqual(published.licenseReview, entry.licenseReview)
-          && (!reviewedSha256 || published.sha256 === reviewedSha256)
+          && (entry.licenseReview?.mutableScope || !reviewedSha256 || published.sha256 === reviewedSha256)
           ? 'published' : 'different reviewed configuration',
       upstreamMatchesReviewed: null,
     };

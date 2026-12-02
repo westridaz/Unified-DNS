@@ -1,6 +1,6 @@
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
-import { canonicalLicense, modificationDisclosure, requiredReview, sourceLicenses, supportedSourceLicense } from './source-licenses.js';
+import { canonicalLicense, modificationDisclosure, mutableFeedIdentity, requiredReview, sourceLicenses, supportedSourceLicense } from './source-licenses.js';
 import { externalUrl } from './standalone.js';
 
 export async function createFeedProposal(receipt, approved) {
@@ -39,6 +39,11 @@ export async function createFeedProposal(receipt, approved) {
     allowStandalone: true, references: { [feed]: null }, license, licenseUrl: terms,
     licenseSha256: canonical.sha256, evidenceUrl: evidence, sourceSha256: receipt.sourceSha256,
   };
+  if (receipt.mutableScope !== undefined) {
+    licenseReview.mutableScope = { format: receipt.mutableScope.format, noticesSha256: receipt.mutableScope.noticesSha256,
+      identitySha256: mutableFeedIdentity(entry) };
+    preservation.mutableScope = licenseReview.mutableScope;
+  }
   requiredReview(entry, preservation);
   return { registry: { [id]: entry }, preservation, sourceFile: `custom/${kind}-sources.txt`, sourceLine: feed };
 }
