@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeExternalSource, classifyFeedLine } from '../scripts/external-source-analysis.js';
-import { assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
+import { applyFeedProposal, assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
 
 const url = 'https://test-feed.example.org/filters.txt';
 const run = (body, options = {}) => analyzeExternalSource({
@@ -101,4 +102,42 @@ test('registration fails closed for missing evidence, declined approval and dupl
   assert.throws(() => assertNewFeed(proposal, { previous: { source: url } }, { upstreams: [] }), /already registered/);
   assert.throws(() => assertNewFeed(proposal, {}, { upstreams: [{ references: { [url]: null } }] }), /already registered/);
   assert.doesNotThrow(() => assertNewFeed(proposal, {}, { upstreams: [] }));
+});
+
+test('a reviewed allowlist proposal stages only the three required files and validates', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'unified-feed-proposal-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const root = pathToFileURL(directory + '/');
+  for (const name of ['config', 'custom']) {
+    await cp(new URL(`../${name}/`, import.meta.url), new URL(`${name}/`, root), { recursive: true });
+  }
+  await copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', root));
+  const read = (file) => readFile(new URL(file, root), 'utf8');
+  const blocklistBefore = await read('custom/blocklist-sources.txt');
+  const profilesBefore = await read('config/profiles.json');
+  const proposal = await createFeedProposal({
+    id: 'external-test', kind: 'allowlist', name: 'Publisher', description: 'Fixture',
+    url, homepage: 'https://example.org/', attribution: 'Publisher', license: 'GPL-3.0',
+    licenseUrl: 'https://example.org/license.txt', evidenceUrl: 'https://example.org/grant',
+    licenseFile: join(directory, 'LICENSE'),
+  }, true);
+  await applyFeedProposal(proposal, root);
+  assert((await read('custom/allowlist-sources.txt')).split('\n').includes(url));
+  assert.equal(JSON.parse(await read('config/sources.json'))['external-test'].standaloneKind, 'allowlist');
+  assert.equal(JSON.parse(await read('config/source-preservation.json')).upstreams.at(-1).evidenceUrl,
+    'https://example.org/grant');
+  assert.equal(await read('custom/blocklist-sources.txt'), blocklistBefore);
+  assert.equal(await read('config/profiles.json'), profilesBefore);
+  await assert.rejects(applyFeedProposal(proposal, root), /already registered/);
+});
+
+test('allowlist analysis leaves explicit blocking rules in the wrong polarity', async () => {
+  const options = { kind: 'allowlist' };
+  const clean = await run('example.com\n@@||other.example.com^\n', options);
+  assert(clean.compatible);
+  assert.equal(clean.rules.exceptions, 2);
+  const mixed = await run('example.com\n||other.example.com^\n', options);
+  assert.equal(mixed.compatible, false);
+  assert.equal(mixed.rules.blocking, 1);
+  assert.equal(mixed.rules.exceptions, 1);
 });

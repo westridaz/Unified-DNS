@@ -14,7 +14,13 @@ import { externalUrl, publicFeedFetch } from './standalone.js';
 const cosmetics = /^(?:[\w.*~,\-]+)?(?:##|#@#|#\?#|#@\?#|#\$#|#@\$#|#\$\?#|#@\$\?#)/;
 const scriptlet = /^(?:[\w.*~,\-]+)?(?:#@?%#|#@?#\+js\s*\(|#@?\$#.*\babp-snippets?\b)/i;
 const regexPattern = /^(?:@@)?\/(?:[^/\\]|\\.)+\/(?:\$[^\s]+)?$/;
-const literal = (rule) => blockedDomainEntry(rule.replace(/^@@/, ''));
+function literal(rule) {
+  const pattern = rule.replace(/^@@/, '');
+  const [unmodified, modifiers] = pattern.split('$', 2);
+  if (modifiers !== undefined && !modifiers.split(',').every((modifier) =>
+    /^(?:important|(?:client|ctag|dnstype|denyallow)=[^,\s]+)$/.test(modifier))) return undefined;
+  return blockedDomainEntry(unmodified);
+}
 
 export function classifyFeedLine(line, kind) {
   if (!line) return { type: 'blank' };
@@ -144,10 +150,16 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     } catch {
       return { ...report, contentStatus: 'invalid text', recommendation: 'Provide a complete UTF-8 feed with valid line lengths.' };
     }
-    const accepted = pending.size ? await compile({
-      name: 'External DNS source analysis',
-      sources: [{ source: normalized, type: 'adblock', transformations: ['Validate'] }],
-    }) : [];
+    let accepted;
+    try {
+      accepted = pending.size ? await compile({
+        name: 'External DNS source analysis',
+        sources: [{ source: normalized, type: 'adblock', transformations: ['Validate'] }],
+      }) : [];
+    } catch {
+      return { ...report, contentStatus: 'compiler validation failed',
+        recommendation: 'Do not register. Hostlist Compiler could not validate the candidate rules.' };
+    }
     const domains = new Set();
     const candidates = new Set();
     for (const rule of accepted) {
@@ -162,6 +174,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
       if (hostname) domains.add(hostname);
     }
     for (const { count } of pending.values()) metrics.invalid += count;
+    pending.clear();
     metrics.uniqueLiteralDomains = domains.size;
     report.rules = metrics;
     report.shapes = shapes;
