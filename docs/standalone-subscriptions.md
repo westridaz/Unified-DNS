@@ -23,7 +23,7 @@ The compiler normalizes and deduplicates entries and applies [compile-time exclu
 
 ## Manage local rules from GitHub Actions
 
-Use [**Actions → Manage Custom Rules**](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) from `main` to edit the local Blocklist or Allowlist. Use **Add External Source** for external feed URLs and their licensing review.
+Use [**Actions → Manage Custom Rules**](https://github.com/westridaz/Unified-DNS/actions/workflows/manage-rules.yml) from `main` to edit the local Blocklist or Allowlist. Use **Manage External Sources** for external feed URLs and their licensing review.
 
 1. Choose **Subscription** (`blocklist` or `allowlist`) and **Operation** (`add` or `remove`).
 2. Choose a **Matching method**. In the **rules** string input, use bare hostnames for domain modes. Native mode requires explicit AdGuard Home DNS syntax and the correct rule polarity.
@@ -50,7 +50,7 @@ Blank lines and full-line comments are ignored. Internationalized hostnames are 
 
 ## Propose a feed from GitHub Actions
 
-1. Open [**Actions → Add External Source**](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) on `main`. Enter the public HTTPS feed URL and subscription. Leave the default operation at **analyze**. The execution log reports sanitized diagnostics and the summary shows copy-ready fields. The `external-source-analysis` JSON artifact includes the full receipt, observed field values, conflicts, rule counts, overlap, and source checksum.
+1. Open [**Actions → Manage External Sources**](https://github.com/westridaz/Unified-DNS/actions/workflows/add-source.yml) on `main`. Enter the public HTTPS feed URL and subscription. Leave the default operation at **analyze**. The execution log reports sanitized diagnostics and the summary shows copy-ready fields. The `external-source-analysis` JSON artifact includes the full receipt, observed field values, conflicts, rule counts, overlap, and source checksum.
 2. Review declared claims separately from suggested values. Confirm the publisher's authority, the exact license grant, required attribution and notices, and permission to redistribute and archive the compiled mix. Review unresolved fields and provide overrides. Metadata discovery never follows links in a feed. For extra discovery, enter an explicit public plain-text `publisher_document_url` and review that document. Its HTTPS retrieval is bounded and rejects redirects, HTML and private addresses.
 3. Rerun with **prepare-registration-pr** after explicit redistribution approval. Reuse the same source, subscription and optional document URL, then paste the `analysis_receipt` digest. The workflow reanalyzes the source and recomputes the receipt. A change to the bytes, source identity, or publisher document requires a new review. Verified receipt values fill optional fields, and manual fields override suggestions. Enter noncanonical license links and distinct evidence links explicitly before the workflow retrieves them. Alternatively supply `reviewed_sha256` and enter all reviewed fields manually. Both modes bind the proposal and subsequent compilation to the exact input checksum.
 4. Review the draft, exact source checksum, license evidence, all notices, and the three file edits. Select **Approve workflows to run** and wait for the required `validate` check before normal review. Production checks the pinned bytes and archives the exact input.
@@ -66,6 +66,15 @@ gh workflow run add-source.yml --ref main \
 ```
 
 For a later approved draft, copy the digest into `analysis_receipt` and use **prepare-registration-pr** with the same URL and subscription. Leave `reviewed_license` at **auto** only when you have reviewed the receipt's single supported declaration. An absent declaration requires a manually selected and evidenced license. GitHub never sets the redistribution approval from the receipt.
+
+### Inspect, remove or update a registered feed
+
+- **Inspect** with no selector to list registered standalone feeds. The report separates checkout registration details from verified published counts and source checksums. Upstream is unchecked by default. To compare current bytes, set `source_selector` to an exact registered ID or URL and enable `check_upstream`. Legacy feeds without a reviewed pin show the upstream match as unavailable.
+- **Prepare removal PR** with an exact `source_selector`. The summary previews the affected subscription and reports archived rule counts and exact overlap where available. It uses the published archive, so an unavailable upstream does not block removal. The draft removes the selected URL, registry entry, and any unshared preservation reference. Provider feeds, local rules and historical production commits remain intact.
+- **Analyze an update** by selecting the existing source and optionally supplying a replacement `source_url`. Omit the URL to review new bytes at the same address. Use a newer immutable URL for a commit-pinned feed. The comparison uses the verified archive for the previous publication and reports checksums, accepted and unique added or removed rules, format, declared license, attribution, notice fingerprints and overlap. Exact source-rule changes can differ from compiled subscription changes after exclusions and deduplication.
+- **Prepare update PR** with the same selector, URL and receipt digest after reviewing the comparison and renewing redistribution approval. Reanalysis must match both the proposed input and the comparison identity. The draft retains the source ID and updates its checksum and reviewed license metadata. Missing historical comparisons are reported when the feed has never been published.
+
+A mutable URL with an approved checksum will stop a production update if upstream changes the bytes. Production retains the previous successful snapshot until a reviewed update or removal is merged. A commit-pinned URL avoids routine content drift. Standalone subscriptions already permit zero rules and do not inherit provider release-to-release floors. The proposal does not change any reduction thresholds, required provider checks, or atomic publication behavior.
 
 ### Repository setup and draft validation
 

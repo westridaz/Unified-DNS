@@ -8,6 +8,7 @@ import { downloadSource } from './download-source.js';
 import { analyzeExternalSource } from './external-source-analysis.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from './feed-proposal.js';
 import { metadataCollector, publicMetadataUrl, registrationReceipt, reviewedReceipt } from './feed-receipt.js';
+import { applyLifecycleProposal, archivedAnalysis, compareNormalizedRules, publishedSources, selectStandalone, standaloneInventory } from './feed-lifecycle.js';
 import { textLines } from './filter-format.js';
 import { declaredSourceLicenses, hashBytes, sourceLicenses } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
@@ -68,6 +69,8 @@ function receiptSummary(receipt) {
   ];
 }
 
+const acceptedCount = (rules) => rules ? rules.blocking + rules.exceptions : undefined;
+
 function summary(report) {
   const rows = [
     ['Source', report.sourceUrl], ['Subscription', report.subscription], ['Download', report.downloadStatus],
@@ -101,6 +104,22 @@ function summary(report) {
       `| Ignored standard hosts aliases | ${report.format.hosts.ignoredBoilerplate} |`,
       `| Unsupported IP mappings | ${report.format.hosts.unsupportedMappings} |`,
       `| Invalid or missing hosts aliases | ${report.format.hosts.invalidHostnames} |`, ''] : []),
+    ...(report.comparison ? [
+      '### Published versus proposed input', '',
+      '| Metric | Published | Proposed |', '| --- | --- | --- |',
+      ...[
+        ['SHA-256', report.comparison.previous?.sha256, report.sha256],
+        ['Accepted rules', acceptedCount(report.comparison.previous?.rules), acceptedCount(report.rules)],
+        ['Format', report.comparison.previous?.format?.detected, report.format?.detected],
+        ['Declared license', report.comparison.previous?.declaredLicenses?.join(', '), report.licensing?.declaredLicenses?.join(', ')],
+        ['Attribution', report.comparison.previous?.attribution, report.comparison.proposed.reviewed?.attribution ?? report.receipt.candidates.attribution?.value],
+        ['Notice fingerprint', report.comparison.previous?.noticesSha256, report.noticesSha256],
+      ].map((values) => `| ${values.map(display).join(' | ')} |`),
+      '', report.comparison.ruleChanges
+        ? `Exact normalized rule changes: +${report.comparison.ruleChanges.added} / −${report.comparison.ruleChanges.removed}.`
+        : 'No verified published rule comparison is available.', '',
+      'The report artifact contains both sets of overlap counts and discovered notice metadata.', '',
+    ] : []),
     ...receiptSummary(report.receipt),
     '### Production overlap', '',
     ...(report.overlap ? ['| Subscription | Exact rule strings | Literal hostname matches |', '| --- | ---: | ---: |',
@@ -109,8 +128,12 @@ function summary(report) {
   ].join('\n');
 }
 
-async function proposalFor(report, sources) {
-  const values = reviewedReceipt(report, report.receipt, process.env);
+async function proposalFor(report, sources, target) {
+  const values = reviewedReceipt(report, report.receipt, process.env, target?.id);
+  if (target && !process.env.ANALYSIS_RECEIPT) throw new Error('Review the update comparison and provide its analysis receipt digest.');
+  if (target && Object.entries(sources).some(([id, entry]) => id !== target.id && entry.source === report.sourceUrl)) {
+    throw new Error('Replacement URL is already registered.');
+  }
   const { license, licenseUrl, evidenceUrl } = values;
   const url = externalUrl(report.sourceUrl);
   try {
@@ -133,28 +156,102 @@ async function proposalFor(report, sources) {
         throw new Error('Could not retrieve the reviewed plain-text license document.');
       }
     }
-    const id = 'external-' + createHash('sha256').update(url.href).digest('hex').slice(0, 16);
+    const id = target?.id ?? 'external-' + createHash('sha256').update(url.href).digest('hex').slice(0, 16);
     const proposed = await createFeedProposal({
       ...values, id, kind: report.subscription, name: values.title ?? values.name, description: values.description ?? 'External DNS filtering source.',
       url: url.href, licenseFile, sourceSha256: report.sha256,
     }, true);
-    assertNewFeed(proposed, sources, await json('config/source-preservation.json'));
+    if (!target) assertNewFeed(proposed, sources, await json('config/source-preservation.json'));
     return { proposal: proposed, reviewed: values };
   } finally {
     await rm(work, { recursive: true, force: true });
   }
 }
 
+async function lifecycleReport(operation, sources) {
+  const selector = process.env.SOURCE_SELECTOR || process.env.SOURCE_URL;
+  const lists = process.env.PRODUCTION_LISTS;
+  const snapshot = await publishedSources(lists);
+  const target = selector ? selectStandalone(sources, selector) : undefined;
+  if (!target && operation === 'prepare-removal-pr') throw new Error('Select the standalone source to remove.');
+  const inventory = standaloneInventory(sources, snapshot).filter(({ id }) => !target || id === target.id);
+  if (operation === 'inspect' && process.env.CHECK_UPSTREAM === 'true') {
+    if (!target) throw new Error('Select one registered source for an upstream comparison.');
+    const current = await analyzeExternalSource({ url: target.entry.source, kind: target.entry.standaloneKind });
+    inventory[0].upstreamStatus = current.downloadStatus;
+    inventory[0].currentUpstreamSha256 = current.sha256 ?? null;
+    if (inventory[0].reviewedSha256 && current.sha256) {
+      inventory[0].upstreamMatchesReviewed = inventory[0].reviewedSha256 === current.sha256;
+    }
+  }
+  const previous = operation === 'prepare-removal-pr' ? await archivedAnalysis(snapshot, target, lists) : undefined;
+  const report = { operation, snapshotVerified: Boolean(snapshot), inventory, affectedSubscriptions: target ? [target.entry.standaloneKind] : [],
+    previous, productionOverlap: previous?.overlap ?? null };
+  const rendered = [
+    '| ID | Name | Subscription | Registered URL | Published URL | License | Attribution | Reviewed SHA-256 | Published SHA-256 | Published rules | Registration | Publication | Upstream matches review |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |',
+    ...inventory.map((entry) => `| ${[entry.id, entry.name, entry.subscription, entry.url, entry.publishedUrl, entry.license, entry.attribution,
+      entry.reviewedSha256, entry.publishedSha256, entry.publishedRuleCount, entry.registrationStatus,
+      entry.publicationStatus, entry.upstreamMatchesReviewed].map(display).join(' | ')} |`),
+    '', snapshot ? 'Production snapshot verified.' : 'Production snapshot unavailable or unverified.', '',
+    ...(target && operation === 'prepare-removal-pr' ? [
+      `Proposed removal affects **${display(target.entry.standaloneKind)}** only. Historical production snapshots are retained.`,
+      'Published source rule counts and exact overlap do not measure unique rules lost after compilation.', '',
+      ...(previous?.overlap ? ['| Subscription | Exact rule overlap | Literal hostname overlap |', '| --- | ---: | ---: |',
+        ...Object.entries(previous.overlap).map(([id, counts]) => `| ${id} | ${counts.exactRules} | ${counts.literalDomainNames} |`)] : ['Published overlap unavailable.']),
+    ] : []),
+  ].join('\n');
+  await writeFile(process.env.ANALYSIS_REPORT, JSON.stringify(report, null, 2) + '\n');
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rendered + '\n');
+  else console.log(rendered);
+  if (operation === 'prepare-removal-pr') {
+    await outputProposal({ operation: 'remove', target }, target.entry.standaloneKind);
+  }
+}
+
+async function outputProposal(proposal, kind, sha256) {
+  if (!process.env.GITHUB_OUTPUT) return;
+  await appendFile(process.env.GITHUB_OUTPUT, `proposal=${JSON.stringify(proposal)}\nsubscription=${kind}\nsha256=${sha256 ?? ''}\n`);
+}
+
 async function analyze() {
   const { sources } = await loadConfiguration();
+  const operation = process.env.SOURCE_OPERATION;
+  if (['inspect', 'prepare-removal-pr'].includes(operation)) {
+    await lifecycleReport(operation, sources);
+    return;
+  }
+  const updating = operation === 'prepare-update-pr';
+  const selector = process.env.SOURCE_SELECTOR;
+  const target = selector ? selectStandalone(sources, selector) : undefined;
+  if (updating && !target) throw new Error('Select the registered source to update.');
+  if (target && !updating && operation !== 'analyze') throw new Error('Use analyze or prepare-update-pr for a registered source selector.');
+  const lists = process.env.PRODUCTION_LISTS;
+  let nextRules;
   const report = await analyzeExternalSource({
-    url: process.env.SOURCE_URL, kind: process.env.SUBSCRIPTION_KIND,
-    productionDirectory: process.env.PRODUCTION_LISTS, sources,
+    url: process.env.SOURCE_URL || target?.entry.source, kind: target?.entry.standaloneKind ?? process.env.SUBSCRIPTION_KIND,
+    productionDirectory: lists, sources, onRules: target ? (rules) => { nextRules = rules; } : undefined,
   });
+  if (target) {
+    const snapshot = await publishedSources(lists);
+    let priorRules;
+    const previous = await archivedAnalysis(snapshot, target, lists, (rules) => { priorRules = rules; });
+    report.lifecycleTarget = { id: target.id, configurationSha256: hashBytes(JSON.stringify(target.entry)),
+      publishedSha256: previous?.sha256 };
+    report.comparison = {
+      previous, currentRegistration: { id: target.id, url: target.entry.source,
+        license: target.entry.license, attribution: target.entry.attribution, licenseReview: target.entry.licenseReview },
+      proposed: { sha256: report.sha256, rules: report.rules, format: report.format,
+        declaredLicenses: report.licensing?.declaredLicenses, noticesSha256: report.noticesSha256,
+        publisherMetadata: report.publisherMetadata, overlap: report.overlap },
+      ruleChanges: compareNormalizedRules(priorRules, nextRules),
+    };
+    if (!snapshot) report.overlap = null;
+  }
   const document = await publisherDocument(process.env.PUBLISHER_DOCUMENT_URL);
   report.receipt = registrationReceipt(report, document);
   if (document?.status === 'failed') (report.rejectionReasons ??= []).push('Public publisher document download or text verification failed.');
-  const register = process.env.SOURCE_OPERATION === 'prepare-registration-pr';
+  const register = updating || operation === 'prepare-registration-pr';
   let proposal;
   if (report.licensing) {
     report.licensing.maintainerApproved = register && process.env.APPROVE_REDISTRIBUTION === 'true';
@@ -162,12 +259,13 @@ async function analyze() {
   }
   if (register) {
     try {
-      const result = await proposalFor(report, sources);
+      const result = await proposalFor(report, sources, target);
       proposal = result.proposal;
       report.registrationEligible = true;
       report.licensing.status = 'approved';
       report.licensing.reviewedIdentifier = proposal.preservation.license;
       report.receipt.reviewed = result.reviewed;
+      if (report.comparison) report.comparison.proposed.reviewed = result.reviewed;
       report.licensing.redistributionVerified = true;
       report.licensing.evidenceUrl = proposal.preservation.evidenceUrl;
       report.licensing.licenseUrl = proposal.preservation.licenseUrl;
@@ -190,23 +288,27 @@ async function analyze() {
   await writeFile(process.env.ANALYSIS_REPORT, `${JSON.stringify(report, null, 2)}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary(report));
   else console.log(summary(report));
-  if (proposal && process.env.GITHUB_OUTPUT) {
-    await appendFile(process.env.GITHUB_OUTPUT, `proposal=${JSON.stringify(proposal)}\nsha256=${report.sha256}\n`);
-  }
+  if (proposal) await outputProposal(updating ? { operation: 'update', target, replacement: proposal } : proposal,
+    report.subscription, report.sha256);
   if (register && !proposal) process.exitCode = 1;
 }
 
 async function apply() {
   const proposal = JSON.parse(process.env.FEED_PROPOSAL);
   const sha = process.env.FEED_SHA256;
-  if (!/^[a-f0-9]{64}$/.test(sha) || proposal.preservation.sourceSha256 !== sha) {
+  const lifecycle = ['remove', 'update'].includes(proposal.operation);
+  const feed = proposal.replacement ?? proposal;
+  if (proposal.operation !== 'remove' && (!/^[a-f0-9]{64}$/.test(sha) || feed.preservation.sourceSha256 !== sha)) {
     throw new Error('Missing or inconsistent analyzed source checksum');
   }
-  await applyFeedProposal(proposal);
-  const title = basename(proposal.sourceFile).replace('-sources.txt', '');
+  if (lifecycle) await applyLifecycleProposal(proposal);
+  else await applyFeedProposal(proposal);
+  const title = lifecycle ? proposal.target.entry.standaloneKind : basename(proposal.sourceFile).replace('-sources.txt', '');
+  const action = lifecycle ? proposal.operation : 'add';
   await writeFile(process.env.PROPOSAL_BODY, [
-    `Propose adding one external DNS feed to the standalone ${title}.`, '',
-    `Analyzed SHA-256: \`${sha}\``, '',
+    `Propose to ${action} one external DNS feed in the standalone ${title}.`, '',
+    ...(lifecycle ? [`Registered source ID: ${proposal.target.id}`, ''] : []),
+    ...(sha ? [`Analyzed SHA-256: \`${sha}\``, ''] : ['Historical publication archives are retained.', '']),
     'Review the analysis artifact, exact URL, publisher evidence and attribution before approving.',
     `Workflow run: https://github.com/westridaz/Unified-DNS/actions/runs/${process.env.GITHUB_RUN_ID}`,
   ].join('\n'));
@@ -216,8 +318,15 @@ try {
   if (process.argv[2] === 'analyze') await analyze();
   else if (process.argv[2] === 'apply') await apply();
   else throw new Error('Expected analyze or apply');
-} catch {
-  // Avoid disclosing unchecked dispatch input or downloaded content in logs.
-  console.error('External source operation failed. Verify the input, checkout, or proposal and see the analysis report if available.');
+} catch (error) {
+  // Lifecycle selection errors are constant strings. Other exceptions can include unchecked inputs.
+  const safe = /^(?:Unknown source ID|Select (?:one registered|one registered standalone|the standalone|the registered)|Use analyze or prepare-update-pr|The reviewed update would make no changes)/.test(error.message);
+  const message = safe ? display(error.message)
+    : 'External source operation failed. Verify the input, checkout, or proposal and see the analysis report if available.';
+  console.error(message);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
+  if (safe && process.argv[2] === 'analyze' && process.env.ANALYSIS_REPORT) {
+    await writeFile(process.env.ANALYSIS_REPORT, JSON.stringify({ rejectionReasons: [error.message] }) + '\n');
+  }
   process.exitCode = 1;
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -40,7 +41,7 @@ export async function productionRuleOverlap(directory, candidates, domains = new
   })));
 }
 
-export async function analyzeExternalSource({ url, kind, productionDirectory, sources = {}, transport = {} }) {
+export async function analyzeExternalSource({ url, kind, productionDirectory, sources = {}, transport = {}, onRules }) {
   const security = { policy: 'Credential-free HTTPS, public IPv4 pinning, verified TLS, no redirects, bounded download' };
   const subscription = ['blocklist', 'allowlist'].includes(kind) ? kind : undefined;
   const report = { schemaVersion: 1, subscription, security: { ...security, status: 'unverified' }, compatible: false, registrationEligible: false, overlap: null };
@@ -87,6 +88,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     const declaredLicenses = new Set();
     let attributionNotice = false;
     let noticeBytes = 0;
+    const noticeHash = createHash('sha256');
     const publisher = metadataCollector();
     let inHeader = true;
     const normalized = join(work, 'normalized.txt');
@@ -110,6 +112,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
           if (notice) {
             if (inHeader || /copyright|©/i.test(notice)) publisher.add(notice);
             noticeBytes += Buffer.byteLength(notice) + 1;
+            noticeHash.update(notice + '\n');
             for (const id of declaredSourceLicenses(notice)) declaredLicenses.add(id);
             attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits|contributions by)\s*:/i.test(notice);
           }
@@ -156,6 +159,8 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     metrics.uniqueLiteralDomains = domains.size;
     report.publisherMetadata = publisher.values;
     report.rules = metrics;
+    report.noticesSha256 = noticeHash.digest('hex');
+    onRules?.(candidates);
     report.shapes = shapes;
     report.licensing = { declaredLicenses: [...declaredLicenses], attributionNotice, redistributionVerified: false };
     const detected = Object.keys(formats).filter((format) => formats[format]);

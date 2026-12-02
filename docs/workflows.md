@@ -2,7 +2,7 @@
 
 | Workflow | Purpose |
 | --- | --- |
-| [Add External Source](../.github/workflows/add-source.yml) | Manually analyze a public HTTPS feed for standalone Blocklist or Allowlist. With reviewed licensing and redistribution approval, propose registration in a draft PR. |
+| [Manage External Sources](../.github/workflows/add-source.yml) | Analyze public HTTPS feeds, inspect registered standalone feeds, and prepare draft registration, removal, or update proposals. Registrations and updates require explicit redistribution review. |
 | [Manage Custom Rules](../.github/workflows/manage-rules.yml) | Manually analyze batch additions or removals of local domains or native AdGuard Home DNS rules. A valid batch with changes can produce a draft PR for the selected standalone file. |
 | [Dependabot Updates](../.github/dependabot.yml) | Check npm and GitHub Actions dependencies for updates weekly and open dependency PRs. GitHub manages the workflow from the Dependabot configuration. |
 | [Production](../.github/workflows/production.yml) | Compile and verify all eleven subscriptions, then publish the production snapshot atomically when its content changes. Runs on the six-hour schedule, relevant changes to `main`, and manual dispatch. |

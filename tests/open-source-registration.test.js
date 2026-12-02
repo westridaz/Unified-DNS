@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 const exec = promisify(execFile);
 const script = fileURLToPath(new URL('../scripts/open-source-registration.sh', import.meta.url));
 
-for (const mode of ['feed', 'rules']) {
+for (const mode of ['feed', 'rules', 'prepare-removal-pr', 'prepare-update-pr']) {
   test(`opens a ${mode} draft only from the allowed files`, (t) => exerciseDraft(t, mode));
 }
 
@@ -29,7 +29,9 @@ async function exerciseDraft(t, mode) {
   await mkdir(join(checkout, 'config'));
   await mkdir(join(checkout, 'custom'));
   const allowed = mode === 'rules' ? ['custom/allowlist.txt']
-    : ['config/source-preservation.json', 'config/sources.json', 'custom/allowlist-sources.txt'];
+    : mode === 'prepare-removal-pr' ? ['config/sources.json', 'custom/allowlist-sources.txt']
+      : mode === 'prepare-update-pr' ? ['config/source-preservation.json', 'config/sources.json']
+        : ['config/source-preservation.json', 'config/sources.json', 'custom/allowlist-sources.txt'];
   const unrelated = 'README.md';
   for (const file of [...allowed, unrelated]) {
     await writeFile(join(checkout, file), 'original\n');

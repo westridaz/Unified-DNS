@@ -1,23 +1,29 @@
-name: Add External Source
+name: Manage External Sources
 
 on:
   workflow_dispatch:
     inputs:
       source_url:
         description: Public HTTPS feed URL without credentials, queries or fragments
-        required: true
         type: string
       subscription:
-        description: Standalone subscription
-        required: true
+        description: Standalone subscription for new feeds
+        default: blocklist
         type: choice
         options: [blocklist, allowlist]
       operation:
-        description: Analyze only or prepare a registration PR
+        description: Analyze, inspect, or prepare a draft proposal
         required: true
         default: analyze
         type: choice
-        options: [analyze, prepare-registration-pr]
+        options: [analyze, inspect, prepare-registration-pr, prepare-removal-pr, prepare-update-pr]
+      source_selector:
+        description: Exact registered source ID or URL for inspection, removal or update
+        type: string
+      check_upstream:
+        description: Contact the selected feed during inspection to compare current bytes
+        type: boolean
+        default: false
       redistribution_approved:
         description: I approve the reviewed license, exact archiving, and redistribution of the compiled mix
         default: false
@@ -76,6 +82,7 @@ jobs:
     outputs:
       proposal: ${{ steps.analyze.outputs.proposal }}
       sha256: ${{ steps.analyze.outputs.sha256 }}
+      subscription: ${{ steps.analyze.outputs.subscription }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +96,7 @@ jobs:
           sparse-checkout: |
             lists
             attribution
+            sources
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
@@ -100,6 +108,8 @@ jobs:
         id: analyze
         working-directory: source
         env:
+          SOURCE_SELECTOR: ${{ inputs.source_selector }}
+          CHECK_UPSTREAM: ${{ inputs.check_upstream }}
           SOURCE_URL: ${{ inputs.source_url }}
           SUBSCRIPTION_KIND: ${{ inputs.subscription }}
           SOURCE_OPERATION: ${{ inputs.operation }}
@@ -129,8 +139,10 @@ jobs:
           retention-days: 7
 
   validate-proposal:
-    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main' && inputs.operation == 'prepare-registration-pr' && inputs.redistribution_approved && needs.analysis.outputs.proposal != ''
+    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main' && (inputs.operation == 'prepare-removal-pr' || ((inputs.operation == 'prepare-registration-pr' || inputs.operation == 'prepare-update-pr') && inputs.redistribution_approved)) && needs.analysis.outputs.proposal != ''
     needs: analysis
+    outputs:
+      subscription: ${{ needs.analysis.outputs.subscription }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -165,7 +177,7 @@ jobs:
           retention-days: 7
 
   registration:
-    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main' && inputs.operation == 'prepare-registration-pr' && inputs.redistribution_approved
+    if: github.repository == 'westridaz/Unified-DNS' && github.ref == 'refs/heads/main' && (inputs.operation == 'prepare-removal-pr' || ((inputs.operation == 'prepare-registration-pr' || inputs.operation == 'prepare-update-pr') && inputs.redistribution_approved))
     needs: validate-proposal
     environment: external-source-registration
     runs-on: ubuntu-latest
@@ -181,8 +193,9 @@ jobs:
         with:
           name: validated-source-proposal
           path: ${{ runner.temp }}/registration
-      - name: Open a draft registration pull request
+      - name: Open a draft external source pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          SUBSCRIPTION_KIND: ${{ inputs.subscription }}
-        run: bash scripts/open-source-registration.sh "$RUNNER_TEMP/registration"
+          SUBSCRIPTION_KIND: ${{ needs.validate-proposal.outputs.subscription }}
+          SOURCE_OPERATION: ${{ inputs.operation }}
+        run: bash scripts/open-source-registration.sh "$RUNNER_TEMP/registration" "$SOURCE_OPERATION"
