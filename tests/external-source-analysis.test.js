@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeExternalSource, classifyFeedLine } from '../scripts/external-source-analysis.js';
 import { canonicalLicense, sourceLicenses } from '../scripts/source-licenses.js';
 import { planCustomRules } from '../scripts/manage-custom-rules.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
+import { standaloneFixture, standaloneFixtureId } from './fixtures/standalone-registration.js';
 
 const url = 'https://test-feed.example.org/filters.txt';
 const run = (body, options = {}) => analyzeExternalSource({
@@ -111,15 +111,9 @@ test('registration fails closed for missing evidence, declined approval and dupl
   assert.doesNotThrow(() => assertNewFeed(proposal, {}, { upstreams: [] }));
 });
 
-test('a reviewed allowlist proposal stages only the three required files and validates', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'unified-feed-proposal-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const root = pathToFileURL(directory + '/');
-  for (const name of ['config', 'custom']) {
-    await cp(new URL(`../${name}/`, import.meta.url), new URL(`${name}/`, root), { recursive: true });
-  }
-  await copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', root));
-  const read = (file) => readFile(new URL(file, root), 'utf8');
+test('a reviewed GPL allowlist proposal validates alongside an existing Creative Commons feed', async (t) => {
+  const { directory, root, read, json } = await standaloneFixture(t, 'CC-BY-3.0');
+  const existing = (await json('config/sources.json'))[standaloneFixtureId];
   const blocklistBefore = await read('custom/blocklist-sources.txt');
   const profilesBefore = await read('config/profiles.json');
   const proposal = await createFeedProposal({
@@ -130,8 +124,11 @@ test('a reviewed allowlist proposal stages only the three required files and val
   }, true);
   await applyFeedProposal(proposal, root);
   assert((await read('custom/allowlist-sources.txt')).split('\n').includes(url));
-  assert.equal(JSON.parse(await read('config/sources.json'))['external-test'].standaloneKind, 'allowlist');
-  assert.equal(JSON.parse(await read('config/source-preservation.json')).upstreams.at(-1).evidenceUrl,
+  const updated = await json('config/sources.json');
+  assert.equal(updated['external-test'].standaloneKind, 'allowlist');
+  assert.equal(existing.license, 'CC-BY-3.0');
+  assert.deepEqual(updated[standaloneFixtureId], existing);
+  assert.equal((await json('config/source-preservation.json')).upstreams.at(-1).evidenceUrl,
     'https://example.org/grant');
   assert.equal(await read('custom/blocklist-sources.txt'), blocklistBefore);
   assert.equal(await read('config/profiles.json'), profilesBefore);

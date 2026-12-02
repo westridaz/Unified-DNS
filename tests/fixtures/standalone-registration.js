@@ -3,10 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { applyFeedProposal, createFeedProposal } from '../../scripts/feed-proposal.js';
+import { sourceLicenses } from '../../scripts/source-licenses.js';
 
 export const standaloneFixtureId = 'standalone-fixture';
 
-export async function standaloneFixture(t) {
+export async function standaloneFixture(t, license = 'GPL-3.0') {
   const directory = await mkdtemp(join(tmpdir(), 'udns-standalone-fixture-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const root = pathToFileURL(directory + '/');
@@ -33,7 +34,10 @@ export async function standaloneFixture(t) {
   const proposal = await createFeedProposal({
     id: standaloneFixtureId, kind: 'blocklist', name: 'Standalone fixture', description: 'Fixture data',
     url: 'https://publisher.example.org/fixture.txt', homepage: 'https://publisher.example.org/',
-    license: 'GPL-3.0', licenseUrl: 'https://publisher.example.org/LICENSE.txt', licenseFile: join(directory, 'LICENSE'),
+    license,
+    ...(license === 'GPL-3.0'
+      ? { licenseUrl: 'https://publisher.example.org/LICENSE.txt', licenseFile: join(directory, 'LICENSE') }
+      : { licenseUrl: sourceLicenses[license].url, sourceSha256: 'a'.repeat(64) }),
     evidenceUrl: 'https://publisher.example.org/approval', attribution: 'Fixture publisher',
   }, true);
   await applyFeedProposal(proposal, root);
