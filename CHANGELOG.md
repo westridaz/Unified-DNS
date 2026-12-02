@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Add **Add External Source** to analyze public DNS feeds and propose standalone source registration after licensing and redistribution review.
+- Use GitHub Actions' built-in `GITHUB_TOKEN` for draft proposals. Maintainers approve workflow runs manually and wait for the required `validate` check.
+- Add **Manage Custom Rules** for batch editing local Blocklist and Allowlist domains or native AdGuard Home DNS rules. Both management workflows default to analysis.
+- Rename the GitHub Pages workflow to **Website** and document the seven permanent workflows.
+
+See the [source-only release notes](docs/release-v1.2.0.md) and [readiness report](docs/v1.2.0-readiness.md).
+
 ## 1.1.1
 
 - Show production health, the latest stable source release, the last publication time, and the build schedule. Successful unchanged builds can remain operational.

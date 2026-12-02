@@ -32,3 +32,14 @@
 - [x] Verify branch protection compatibility and document the OISD timeout and recovery. Run dependency installation, configuration validation, automated tests, the audit, and workflow linting. Record the [GO recommendation and verification evidence](v1.1.1-readiness.md).
 - [ ] After approval and merge, tag the verified `main` revision as `v1.1.1` and publish the source-only GitHub Release when authorized.
 - [ ] Verify the tag, source archives, and release-note links after publication.
+
+## v1.2.0 source-only release checklist
+
+- [x] Confirm merged PRs #32 through #35 and closed, unmerged test drafts #36 and #37.
+- [x] Verify version `1.2.0` in both manifests, the [changelog](../CHANGELOG.md), and the [proposed release notes](release-v1.2.0.md).
+- [x] Validate all eleven profiles, run the full test suite, audit dependencies, and lint the workflows.
+- [x] Verify public subscription checksums, attribution, source archives, and publication history. Replay archived inputs and rehearse unchanged publication locally.
+- [x] Verify the latest Website deployment and run Chromium and axe against the dashboard with current production data.
+- [x] Verify the restored `main`-restricted registration environment and record the public Pages access limitation. [Readiness report](v1.2.0-readiness.md)
+- [ ] After review, merge, and explicit publication approval, tag the verified `main` commit as `v1.2.0` and publish the source-only GitHub Release.
+- [ ] Verify the tag, source archives, and release-note links after publication.
