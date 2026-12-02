@@ -1,10 +1,9 @@
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 import { BlockList, isIP } from 'node:net';
 import { Readable } from 'node:stream';
+import { canonicalLicense, requiredReview, supportedSourceLicense } from './source-licenses.js';
 import { isComment, textLines } from './filter-format.js';
 
 const blocked = new BlockList();
@@ -29,7 +28,7 @@ export function externalUrl(value) {
 export async function standaloneSourceIds(file, root, kind, sources, policy, licenseRoot) {
   const ids = new Set();
   let lineNumber = 0;
-  let licenseSha256;
+  const licenses = new Map();
   for await (const line of textLines(createReadStream(new URL(file, root)))) {
     lineNumber += 1;
     if (!line || isComment(line)) continue;
@@ -37,14 +36,23 @@ export async function standaloneSourceIds(file, root, kind, sources, policy, lic
       const url = externalUrl(line).href;
       const match = Object.entries(sources).find(([, source]) =>
         source.enabled && source.type === 'adblock' && source.standaloneKind === kind && source.source === url);
-      const approval = policy.upstreams.find((entry) => entry.allowStandalone === true
-        && Object.hasOwn(entry.references ?? {}, url) && entry.license === match?.[1].license
-        && entry.licenseUrl === match?.[1].licenseUrl && entry.license === 'GPL-3.0');
-      if (!match || !approval) {
+      const approvals = policy.upstreams.filter((entry) => entry.allowStandalone === true
+        && Object.hasOwn(entry.references ?? {}, url));
+      if (approvals.length > 1) throw new Error('Conflicting standalone redistribution approvals');
+      const [approval] = approvals;
+      if (!match || !approval || !supportedSourceLicense(approval.license)
+          || approval.license !== match[1].license || approval.licenseUrl !== match[1].licenseUrl) {
         throw new Error('Feed requires a matching registry entry and explicit redistribution approval. Keep the line commented until approved, then use npm run propose:feed to prepare the configuration');
       }
-      licenseSha256 ??= createHash('sha256').update(await readFile(new URL('LICENSE', licenseRoot))).digest('hex');
-      if (approval.licenseSha256 !== licenseSha256) throw new Error('Feed approval must match the archived GPL-3.0 license');
+      const review = requiredReview(match[1], approval);
+      if (review) {
+        externalUrl(review.evidenceUrl);
+        externalUrl(approval.licenseUrl);
+      }
+      if (!licenses.has(approval.license)) licenses.set(approval.license, await canonicalLicense(approval.license, licenseRoot));
+      if (approval.licenseSha256 !== licenses.get(approval.license).sha256) {
+        throw new Error(`Feed approval must match the archived ${approval.license} license`);
+      }
       if (approval.git && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\.git$/.test(approval.git)) {
         throw new Error('Feed reference repository must use a public GitHub HTTPS URL');
       }

@@ -30,7 +30,7 @@ async function request(url, fetch, signal, allowRedirects) {
 
 export async function downloadSource(url, destination, {
   fetch = globalThis.fetch, timeoutMs = 45_000, attempts = 3, retryDelayMs = 500,
-  log = console.log, allowRedirects = true,
+  log = console.log, allowRedirects = true, maxBytes = MAX_BYTES,
 } = {}) {
   const started = performance.now();
   const failures = [];
@@ -52,7 +52,7 @@ export async function downloadSource(url, destination, {
       await pipeline(response.body, async function* (chunks) {
         for await (const chunk of chunks) {
           bytes += chunk.length;
-          if (bytes > MAX_BYTES) throw new DownloadError('Response exceeds 128 MiB');
+          if (bytes > maxBytes) throw new DownloadError(maxBytes === MAX_BYTES ? 'Response exceeds 128 MiB' : 'Response exceeds document size limit');
           yield chunk;
         }
       }, createWriteStream(destination), { signal });

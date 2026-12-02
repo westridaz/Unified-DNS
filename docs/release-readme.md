@@ -20,4 +20,4 @@ Open **Filters → DNS blocklists → Add blocklist → Add a custom list**. Ent
 
 Verify a downloaded snapshot from its `lists/` directory with `sha256sum -c checksums.sha256`. Use a commit-pinned raw URL when retrieving several files from the same snapshot.
 
-See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md) for GPL-3.0 and upstream credits. Each generated file retains applicable upstream notices. The compilation scripts, source registry, and custom rules are available in the [Unified-DNS source repository](https://github.com/westridaz/Unified-DNS/tree/main).
+Unified-DNS code is licensed under [GPL-3.0](LICENSE). Third-party rules retain their source terms. Each generated file retains applicable notices. The [source manifest](sources/manifest.json) identifies the archived licenses and exact inputs for this snapshot. See [ATTRIBUTION.md](ATTRIBUTION.md) for provider credits. The compilation scripts, source registry, and custom rules are available in the [Unified-DNS source repository](https://github.com/westridaz/Unified-DNS/tree/main).

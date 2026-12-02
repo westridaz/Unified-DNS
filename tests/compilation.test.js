@@ -6,7 +6,7 @@ import { chmod, mkdtemp, mkdir, readFile, readdir, readlink, rm, writeFile } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { loadConfiguration } from '../scripts/configuration.js';
 import { compileTrialProfile, readTrialRules, trialConfiguration } from '../scripts/source-trials.js';
@@ -15,6 +15,9 @@ import { downloadSource } from '../scripts/download-source.js';
 import { externalUrl, isPublicIPv4 } from '../scripts/standalone.js';
 import { buildProduction } from '../scripts/production.js';
 import { prepareRelease, publishRelease, verifySnapshot } from '../scripts/release.js';
+import { createFeedProposal } from '../scripts/feed-proposal.js';
+import { sourceLicenses } from '../scripts/source-licenses.js';
+import { verifySourceArchive } from '../scripts/source-preservation.js';
 import { acquireBuildLock, publishLists } from '../scripts/publish-lists.js';
 
 const exec = promisify(execFile);
@@ -536,7 +539,7 @@ test('publishes atomically to a new Git branch, skips unchanged builds and rejec
   assert.notEqual(later.updatedAt, metadata.updatedAt);
   const pointer = await readlink(new URL('production/lists', root));
   await writeFile(join(directory, 'LICENSE'), 'Unreviewed license');
-  await assert.rejects(build({ baseline: unchanged.baseline }), /no approved redistribution terms/);
+  await assert.rejects(build({ baseline: unchanged.baseline }), /Source license checksum does not match/);
   assert.equal(await readlink(new URL('production/lists', root)), pointer);
   assert.equal(await tip(), published);
   await writeFile(join(directory, 'LICENSE'), fixtureLicense);
@@ -873,6 +876,65 @@ test('standalone subscriptions migrate atomically and preserve approved external
   const replay = await build(metadata);
   assert.equal(replay.profiles.blocklist.blockingRules, complete.profiles.blocklist.blockingRules);
   assert.deepEqual(rules(await readFile(new URL('production/lists/blocklist.txt', root), 'utf8')), rules(block));
+
+  // Keep the historical GPL-only snapshot readable before adding a second
+  // license to the same subscription.
+  assert.equal((await verifySourceArchive(join(retry, 'sources'), metadata)).schemaVersion, 1);
+  const cc = 'CC-BY-3.0';
+  const policyFile = sourceLicenses[cc].file;
+  await mkdir(join(directory, 'licenses'));
+  const document = await readFile(new URL(`../${policyFile}`, import.meta.url));
+  await write(policyFile, document);
+  const approved = Buffer.from('# License: CC-BY-3.0\r\n# Copyright A. Fixture\r\n0.0.0.0 cc.example.com\r\n');
+  const proposal = await createFeedProposal({
+    id: 'cc-fixture', kind: 'blocklist', name: 'CC Fixture', description: 'Fixture data',
+    url: 'https://feeds.example.org/cc', homepage: 'https://feeds.example.org/',
+    attribution: 'A. Fixture and contributors', copyright: 'A. Fixture',
+    notice: 'Additional credit for contributors', license: cc, licenseUrl: sourceLicenses[cc].url,
+    evidenceUrl: 'https://feeds.example.org/grant', sourceSha256: createHash('sha256').update(approved).digest('hex'),
+  }, true);
+  await put('config/sources.json', { ...registry, ...proposal.registry });
+  await put('config/source-preservation.json', { upstreams: [...archive.upstreams, proposal.preservation] });
+  await write('custom/blocklist-sources.txt', `${url}\n${proposal.sourceLine}\n`);
+  let ccBytes = Buffer.concat([approved, Buffer.from('0.0.0.0 drift.example.com\n')]);
+  const fetch = (requested, requestOptions) => requested === proposal.sourceLine
+    ? Promise.resolve(new Response(ccBytes)) : options.transport.fetch(requested, requestOptions);
+  const buildMixed = () => buildProduction({ ...options, baseline: metadata, preservation: {}, transport: { ...options.transport, fetch } });
+  await assert.rejects(buildMixed(), /Approved source bytes changed/);
+  assert.equal(await tip(), published);
+  ccBytes = approved;
+  const mixed = await buildMixed();
+  const staged = new URL('production/lists/', root);
+  const manifest2 = await verifySourceArchive(fileURLToPath(new URL('sources/', staged)), mixed);
+  assert.equal(manifest2.schemaVersion, 2);
+  const input = manifest2.upstreamInputs['cc-fixture'];
+  assert.equal(input.licenseDocument, 'licenses/CC-BY-3.0.txt');
+  assert.deepEqual(await readFile(new URL('sources/' + input.licenseDocument, staged)), document);
+  assert.deepEqual(await readFile(new URL('sources/' + input.archive, staged)), approved);
+  for (const file of ['blocklist.txt', 'attribution/blocklist.txt']) {
+    const list = await readFile(new URL(file, staged), 'utf8');
+    assert.match(list, /Additional credit for contributors/);
+    assert.match(list, /Modifications: Unified-DNS normalizes/);
+    assert.match(list, /License: CC-BY-3.0/);
+  }
+  const mixedList = await readFile(new URL('blocklist.txt', staged), 'utf8');
+  assert.match(mixedList, /Third-party rules retain their respective source terms/);
+  assert(rules(mixedList).includes('|cc.example.com^'));
+  const release2 = join(work, 'mixed');
+  await prepareRelease(directory, release2);
+  await writeFile(new URL('sources/' + input.licenseDocument, staged), 'tampered license');
+  await assert.rejects(publishRelease(directory, release2), /Missing or corrupt source archive file/);
+  assert.equal(await tip(), published);
+  await writeFile(new URL('sources/' + input.licenseDocument, staged), document);
+  await publishRelease(directory, release2);
+  const publishedMixed = await tip();
+  assert.notEqual(publishedMixed, published);
+  const mixedMetadata = await verifySnapshot(join(release2, 'lists'));
+  const verified = await verifySourceArchive(join(release2, 'sources'), mixedMetadata);
+  ccBytes = await readFile(join(release2, 'sources', verified.upstreamInputs['cc-fixture'].archive));
+  const replayMixed = await buildMixed();
+  assert.equal(replayMixed.profiles.blocklist.blockingRules, mixed.profiles.blocklist.blockingRules);
+  assert.deepEqual(rules(await readFile(new URL('blocklist.txt', staged), 'utf8')), rules(mixedList));
 });
 
 test('standalone feeds reject credentialed URLs and non-public resolved addresses', () => {

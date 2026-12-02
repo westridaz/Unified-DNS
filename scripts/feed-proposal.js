@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
+import { canonicalLicense, modificationDisclosure, requiredReview, sourceLicenses, supportedSourceLicense } from './source-licenses.js';
 import { externalUrl } from './standalone.js';
 
 export async function createFeedProposal(receipt, approved) {
@@ -8,35 +8,39 @@ export async function createFeedProposal(receipt, approved) {
   const { id, kind, name, description, url, homepage, license, licenseUrl, licenseFile,
     attribution, evidenceUrl } = receipt;
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id)
-      || !['blocklist', 'allowlist'].includes(kind) || license !== 'GPL-3.0'
-      || ![name, description, attribution, licenseFile].every((value) =>
+      || !['blocklist', 'allowlist'].includes(kind) || !supportedSourceLicense(license)
+      || ![name, description, attribution].every((value) =>
         typeof value === 'string' && value.trim() && !/[\r\n]/.test(value))) {
-    throw new Error('Provide an ID, standalone kind, name, description, attribution, and reviewed GPL-3.0 license file');
+    throw new Error('Provide an ID, standalone kind, name, description, attribution, and supported reviewed license file');
   }
   const feed = externalUrl(url).href;
   const project = externalUrl(homepage).href;
   const terms = externalUrl(licenseUrl).href;
   const evidence = externalUrl(evidenceUrl).href;
-  const licenseText = await readFile(licenseFile).catch(() => {
-    throw new Error('Could not read the reviewed license file');
-  });
-  const archived = await readFile(new URL('../LICENSE', import.meta.url));
-  if (!licenseText.equals(archived)) throw new Error('Reviewed license bytes must match the archived GPL-3.0 text');
+  const canonical = await canonicalLicense(license);
+  // Official CC URLs identify the version. The pinned plain-text publisher
+  // document is the archived legal code, independent of the site's HTML.
+  if (licenseFile || terms !== sourceLicenses[license].url) {
+    const licenseText = await readFile(licenseFile).catch(() => {
+      throw new Error('Could not read the reviewed license file');
+    });
+    if (!licenseText.equals(canonical.bytes)) throw new Error(`Reviewed license bytes must match the archived ${license} text`);
+  }
 
-  // Print reviewable edits only. The repository and production remain untouched.
-  return {
-    registry: { [id]: {
-      name, description, source: feed, homepage: project, license, licenseUrl: terms,
-      attribution, category: 'general', type: 'adblock', enabled: true, standaloneKind: kind,
-    } },
-    preservation: {
-      allowStandalone: true, references: { [feed]: null }, license, licenseUrl: terms,
-      licenseSha256: createHash('sha256').update(licenseText).digest('hex'),
-      evidenceUrl: evidence,
-    },
-    sourceFile: `custom/${kind}-sources.txt`,
-    sourceLine: feed,
+  const licenseReview = {
+    evidenceUrl: evidence, documentSha256: canonical.sha256, sourceSha256: receipt.sourceSha256,
+    copyright: receipt.copyright ?? '', notice: receipt.notice ?? '', modifications: modificationDisclosure,
   };
+  const entry = {
+    name, description, source: feed, homepage: project, license, licenseUrl: terms, licenseReview,
+    attribution, category: 'general', type: 'adblock', enabled: true, standaloneKind: kind,
+  };
+  const preservation = {
+    allowStandalone: true, references: { [feed]: null }, license, licenseUrl: terms,
+    licenseSha256: canonical.sha256, evidenceUrl: evidence, sourceSha256: receipt.sourceSha256,
+  };
+  requiredReview(entry, preservation);
+  return { registry: { [id]: entry }, preservation, sourceFile: `custom/${kind}-sources.txt`, sourceLine: feed };
 }
 
 export function assertNewFeed(proposal, sources, policy) {

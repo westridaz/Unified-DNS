@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeExternalSource, classifyFeedLine } from '../scripts/external-source-analysis.js';
+import { canonicalLicense, sourceLicenses } from '../scripts/source-licenses.js';
 import { planCustomRules } from '../scripts/manage-custom-rules.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
 
@@ -191,12 +192,56 @@ test('rejects unsupported, ambiguous and wrong-polarity mappings while reporting
   assert.equal(allow.rules.exceptions, 1);
 });
 
-test('reports format compatibility independently of a non-GPL hosts license', async () => {
+test('a supported hosts license still requires reviewed evidence and approval', async () => {
   const report = await run('# License:\n# CC Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)\n0.0.0.0 blocked.example');
   assert.equal(report.format.detected, 'hosts');
   assert.equal(report.compatible, true);
   assert.equal(report.registrationEligible, false);
-  assert.equal(report.licensing.status, 'unsupported');
+  assert.equal(report.licensing.status, 'requires-review');
   assert.deepEqual(report.licensing.declaredLicenses, ['CC-BY-3.0']);
-  assert.match(report.recommendation, /outside the current GPL-3.0 policy/);
+});
+
+test('reports conflicting and unsupported terms separately from DNS compatibility', async () => {
+  for (const [notice, status] of [
+    ['# License: CC-BY-3.0\n# License: GPL-3.0', 'conflicting'],
+    ['# License: CC-BY-NC-4.0', 'unsupported'],
+    ['# License: CC-BY-SA-4.0', 'unsupported'],
+    ['# License: CC-BY-ND-3.0', 'unsupported'],
+    ['# License: custom terms', 'unsupported'],
+    ['# License: MIT', 'unsupported'],
+    ['# License: Apache-2.0', 'unsupported'],
+  ]) {
+    const report = await run(notice + '\nexample.org\n');
+    assert.equal(report.compatible, true);
+    assert.equal(report.registrationEligible, false);
+    assert.equal(report.licensing.status, status);
+  }
+});
+
+test('proposals verify canonical CC documents, source-specific mirrors and the reviewed source checksum', async () => {
+  const receipt = {
+    id: 'external-test', kind: 'blocklist', name: 'Publisher', description: 'Fixture',
+    url, homepage: 'https://example.org/', attribution: 'Publisher and contributors',
+    copyright: 'Copyright Fixture', notice: 'Credit One\nCredit Two',
+    evidenceUrl: 'https://example.org/grant', sourceSha256: 'a'.repeat(64),
+  };
+  for (const license of ['CC-BY-3.0', 'CC-BY-4.0', 'CC0-1.0']) {
+    const canonical = { ...receipt, license, licenseUrl: sourceLicenses[license].url };
+    const proposal = await createFeedProposal(canonical, true);
+    const review = proposal.registry['external-test'].licenseReview;
+    assert.equal(review.documentSha256, (await canonicalLicense(license)).sha256);
+    assert.equal(review.sourceSha256, receipt.sourceSha256);
+    assert.equal(review.notice, receipt.notice);
+    assert.match(review.modifications, /normalizes DNS syntax/);
+    const licenseFile = new URL(`../${sourceLicenses[license].file}`, import.meta.url).pathname;
+    const mirror = { ...canonical, licenseUrl: 'https://example.org/license.txt' };
+    await createFeedProposal({ ...mirror, licenseFile }, true);
+    await assert.rejects(createFeedProposal({ ...mirror, licenseFile: new URL('../LICENSE', import.meta.url).pathname }, true),
+      /license bytes must match/);
+    await assert.rejects(createFeedProposal({ ...canonical, sourceSha256: 'wrong' }, true), /license review, checksum, or notices/);
+    await assert.rejects(createFeedProposal({ ...canonical, copyright: '\x00' }, true), /license review, checksum, or notices/);
+  }
+  for (const license of ['MIT', 'Apache-2.0', 'CC-BY-ND-4.0', 'unrecognized']) {
+    await assert.rejects(createFeedProposal({ ...receipt, license }, true), /supported reviewed license/);
+  }
 });
