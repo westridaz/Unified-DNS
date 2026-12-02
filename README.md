@@ -2,14 +2,17 @@
 
 ![Unified-DNS shield and wordmark. Unified protection. Simplified DNS.](assets/banner.svg)
 
-**Unified protection. Simplified DNS.**
-
 Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) with the official [AdGuard Hostlist Compiler](https://github.com/AdguardTeam/HostlistCompiler). The production configuration includes five HaGeZi profiles, four OISD profiles, and two standalone subscriptions.
+
+[Open the dashboard](https://westridaz.github.io/Unified-DNS/) · [Subscription URLs](#subscription-urls) · [AdGuard Home installation](#adguard-home-installation)
 
 ## Live status
 
-[![Publish production blocklists](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml/badge.svg?branch=main)](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml)
-[![Validate foundation](https://github.com/westridaz/Unified-DNS/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/westridaz/Unified-DNS/actions/workflows/validate.yml)
+[![Build and publish production lists](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml/badge.svg?branch=main)](https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml)
+[![Validate configuration and tests](https://github.com/westridaz/Unified-DNS/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/westridaz/Unified-DNS/actions/workflows/validate.yml)
+[![Unique blocked domain entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.globalStatistics.uniqueBlockedDomainEntries&label=Unique%20blocked%20domains)](https://westridaz.github.io/Unified-DNS/#statistics)
+[![Combined blocking rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.globalStatistics.blockingRules&label=Blocking%20rules)](https://westridaz.github.io/Unified-DNS/#statistics)
+[![Available subscriptions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.globalStatistics.subscriptionCount&label=Subscriptions)](https://westridaz.github.io/Unified-DNS/#statistics)
 
 [![Light rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.light.outputRules&label=Light&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
 [![Normal rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.normal.outputRules&label=Normal&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
@@ -17,21 +20,56 @@ Unified-DNS compiles independent DNS filtering profiles for [AdGuard Home](https
 [![Ultimate rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.ultimate.outputRules&label=Ultimate&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
 [![Security rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.security.outputRules&label=Security&suffix=%20rules)](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md)
 
-The publication badge shows the workflow result. The counts come from the last published release and include blocking rules and exceptions.
-
-OISD badges read the same production report. They have no rule count until the corresponding profiles are published.
-
 [![OISD Big rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-big%27%5D.outputRules&label=OISD%20Big&suffix=%20rules)](docs/oisd-integration.md)
 [![OISD Small rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-small%27%5D.outputRules&label=OISD%20Small&suffix=%20rules)](docs/oisd-integration.md)
 [![OISD NSFW rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-nsfw%27%5D.outputRules&label=OISD%20NSFW&suffix=%20rules)](docs/oisd-integration.md)
 [![OISD NSFW Small rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles%5B%27oisd-nsfw-small%27%5D.outputRules&label=OISD%20NSFW%20Small&suffix=%20rules)](docs/oisd-integration.md)
 
-## Features
+[![Blocklist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.blocklist.outputRules&label=Blocklist&suffix=%20rules)](docs/standalone-subscriptions.md)
+[![Allowlist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.allowlist.outputRules&label=Allowlist&suffix=%20rules)](docs/standalone-subscriptions.md)
 
-- Independent AdGuard Home filtering profiles with stable production URLs.
-- Shared custom blocking rules, exceptions, and compile-time exclusions.
-- Published rule counts, source health, build metadata, and SHA-256 checksums.
-- Validated releases with blocking-rule safeguards and an atomic branch update.
+Workflow badges show the latest run results. The global badges show the published totals, and profile badges count each list’s blocking rules and exceptions. These figures measure list content. See the [counting method](docs/production.md#global-statistics).
+
+## Subscription URLs
+
+Copy the link for your chosen profile. These URLs follow the `production` branch.
+
+| Profile | Subscription |
+| --- | --- |
+| Light | [unified-light.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-light.txt) |
+| Normal | [unified-normal.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-normal.txt) |
+| Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
+| Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
+| Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
+
+### OISD subscriptions
+
+| Profile | Subscription |
+| --- | --- |
+| Unified OISD Big | [unified-oisd-big.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-big.txt) |
+| Unified OISD Small | [unified-oisd-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-small.txt) |
+| Unified OISD NSFW | [unified-oisd-nsfw.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw.txt) |
+| Unified OISD NSFW Small | [unified-oisd-nsfw-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw-small.txt) |
+
+### Blocklist
+
+[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/blocklist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist-sources.txt)
+
+### Allowlist
+
+[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist-sources.txt)
+
+Input files and generated rules are public. Keep credentials, private hostnames, and internal service details out of them.
+
+## AdGuard Home installation
+
+1. Open the AdGuard Home web interface and go to **Filters → DNS blocklists**.
+2. Select **Add blocklist → Add a custom list**.
+3. Enter a recognizable name such as **Unified-DNS Normal**, paste the corresponding subscription URL, and save.
+4. Confirm the list is enabled and displays a rule count after downloading. Use **Check for updates** to fetch it again if needed.
+5. Check the **Query Log** to confirm that the devices you want to filter are using AdGuard Home and that their queries match the expected rules.
+
+Add **Blocklist** under **Filters → DNS blocklists**. Add **Allowlist** under **Filters → DNS allowlists**. AdGuard Home v1.0.0 rejects adding an empty subscription, so wait until it contains a rule. The [standalone guide](docs/standalone-subscriptions.md) covers syntax, approved external feeds, and migration from shared rules.
 
 ## Available filtering profiles
 
@@ -56,62 +94,22 @@ Start with **Normal** for everyday use or **Light** if you prefer a conservative
 | Unified OISD NSFW | Adult-content filtering | [NSFW](https://nsfw.oisd.nl/) |
 | Unified OISD NSFW Small | Adult-content filtering scoped to domains in the Tranco top million | [NSFW Small](https://nsfw-small.oisd.nl/) |
 
-Choose one general-purpose profile. The OISD adult-content profiles serve a separate purpose and use only their respective upstream lists. The four OISD subscription URLs become usable after their first verified production publication. For direct upstream use, follow [OISD’s AdGuard Home setup](https://oisd.nl/setup/adguardhome). See the [integration and verification report](docs/oisd-integration.md).
+Choose one general-purpose profile. The OISD adult-content profiles serve a separate purpose and use only their respective upstream lists. For direct upstream use, follow [OISD’s AdGuard Home setup](https://oisd.nl/setup/adguardhome). See the [integration and verification report](docs/oisd-integration.md).
 
-## Subscription URLs
+## Features
 
-Copy the link for your chosen profile. These URLs follow the `production` branch.
-
-| Profile | Subscription |
-| --- | --- |
-| Light | [unified-light.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-light.txt) |
-| Normal | [unified-normal.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-normal.txt) |
-| Pro | [unified-pro.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-pro.txt) |
-| Ultimate | [unified-ultimate.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-ultimate.txt) |
-| Security | [unified-security.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-security.txt) |
-
-### OISD subscriptions
-
-These links will resolve after the first successful OISD production publication. The website shows download and copy controls once it verifies the published snapshot.
-
-| Profile | Subscription |
-| --- | --- |
-| Unified OISD Big | [unified-oisd-big.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-big.txt) |
-| Unified OISD Small | [unified-oisd-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-small.txt) |
-| Unified OISD NSFW | [unified-oisd-nsfw.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw.txt) |
-| Unified OISD NSFW Small | [unified-oisd-nsfw-small.txt](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/unified-oisd-nsfw-small.txt) |
-
-### Blocklist
-
-[![Blocklist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.blocklist.outputRules&label=Blocklist&suffix=%20rules)](docs/standalone-subscriptions.md)
-
-[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/blocklist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/blocklist-sources.txt)
-
-### Allowlist
-
-[![Allowlist rule count](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwestridaz%2FUnified-DNS%2Fproduction%2Fstatistics.json&query=%24.profiles.allowlist.outputRules&label=Allowlist&suffix=%20rules)](docs/standalone-subscriptions.md)
-
-[Subscription](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/allowlist.txt) · [Edit rules](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist.txt) · [Edit source URLs](https://github.com/westridaz/Unified-DNS/edit/main/custom/allowlist-sources.txt)
-
-The standalone URLs become available after the first successful expanded production publication. Input files and generated rules are public. Keep credentials, private hostnames, and internal service details out of them.
-
-## AdGuard Home installation
-
-1. Open the AdGuard Home web interface and go to **Filters → DNS blocklists**.
-2. Select **Add blocklist → Add a custom list**.
-3. Enter a recognizable name such as **Unified-DNS Normal**, paste the corresponding subscription URL, and save.
-4. Confirm the list is enabled and displays a rule count after downloading. Use **Check for updates** to fetch it again if needed.
-5. Check the **Query Log** to confirm that the devices you want to filter are using AdGuard Home and that their queries match the expected rules.
-
-Add **Blocklist** under **Filters → DNS blocklists**. Add **Allowlist** under **Filters → DNS allowlists**. AdGuard Home v1.0.0 rejects adding an empty subscription, so wait until it contains a rule. The [standalone guide](docs/standalone-subscriptions.md) covers syntax, approved external feeds, and migration from shared rules.
+- Independent AdGuard Home filtering profiles with stable production URLs.
+- Shared custom blocking rules, exceptions, and compile-time exclusions.
+- Published rule counts, source health, build metadata, and SHA-256 checksums.
+- Validated releases with blocking-rule safeguards and an atomic branch update.
 
 ## Live statistics
 
-The [production report](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md) shows rule counts by profile, changes since the previous release, and build and source health metrics. For automation, use [statistics.json](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json), [build metadata](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/metadata.json), and the [checksum manifest](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/checksums.sha256). Pin downloads to the same [production commit](https://github.com/westridaz/Unified-DNS/commits/production/) when verifying multiple files together.
+The [production report](https://github.com/westridaz/Unified-DNS/blob/production/STATISTICS.md) shows global domain and rule totals, per-profile counts, changes since the previous publication, and build and source health metrics. For automation, use [statistics.json](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/statistics.json), [build metadata](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/metadata.json), and the [checksum manifest](https://raw.githubusercontent.com/westridaz/Unified-DNS/production/lists/checksums.sha256). Pin downloads to the same [production commit](https://github.com/westridaz/Unified-DNS/commits/production/) when verifying multiple files together.
 
 AdGuard Home may display a different count depending on how it processes rules and combines enabled lists. Scheduled runs can succeed without publishing a new release, so the timestamp in the report is the last publication time.
 
-The [publication history dashboard](https://westridaz.github.io/Unified-DNS/#history) offers UTC daily charts and publication-level details. See [history storage and verification](docs/history.md).
+The [publication history dashboard](https://westridaz.github.io/Unified-DNS/#history) offers per-publication and daily UTC views, profile comparisons, and historical global totals. See [history storage and verification](docs/history.md).
 
 ## Upstream sources
 

@@ -1,4 +1,4 @@
-name: Publish production blocklists
+name: Build and publish production lists
 
 on:
   schedule:

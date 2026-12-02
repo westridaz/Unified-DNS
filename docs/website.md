@@ -6,7 +6,7 @@ The static website is built for the GitHub Pages project path `/Unified-DNS/`. I
 
 1. In the repository, open **Settings → Pages** and choose **GitHub Actions** under **Build and deployment → Source**.
 2. Keep the **github-pages** environment restricted to deployments from `main` if configuring environment protection rules.
-3. After the workflow is on `main`, open **Actions → Deploy Unified-DNS website → Run workflow**, select `main`, and run it. Relevant pushes to `main` also deploy automatically.
+3. After the workflow is on `main`, open **Actions → Build and deploy GitHub Pages → Run workflow**, select `main`, and run it. Relevant pushes to `main` also deploy automatically.
 4. Verify that the deployment job succeeded, then open the environment URL shown in the job. The expected address is [https://westridaz.github.io/Unified-DNS/](https://westridaz.github.io/Unified-DNS/). Check both the page and its published statistics.
 
 The Pages workflow and the production blocklist workflow are separate. Website deployments occur on website, brand, or packaged configuration changes. The browser requests the public `statistics.json` and `lists/metadata.json` directly from the `production` branch, so subsequent blocklist releases appear without a website rebuild. The site checks the reports describe the same snapshot and retains subscription links when release data is unavailable.

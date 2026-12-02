@@ -32,7 +32,7 @@ Run builds against the same production directory or restore the previous snapsho
 
 ## GitHub Actions publication
 
-The **Publish production blocklists** workflow runs at 00:17, 06:17, 12:17, and 18:17 UTC every day. Changes to compilation inputs, scripts, or release documentation on `main` also trigger it. To run it manually, open **Actions → Publish production blocklists → Run workflow**, select `main`, and click **Run workflow**. GitHub may delay scheduled jobs. The workflow compiles the latest `main` when its job starts and serializes production runs.
+The **Build and publish production lists** workflow runs at 00:17, 06:17, 12:17, and 18:17 UTC every day. Changes to compilation inputs, scripts, or release documentation on `main` also trigger it. To run it manually, open **Actions → Build and publish production lists → Run workflow**, select `main`, and click **Run workflow**. GitHub may delay scheduled jobs. The workflow compiles the latest `main` when its job starts and serializes production runs.
 
 The publication job uses the built-in `GITHUB_TOKEN` with `contents: write` to update the dedicated `production` branch. Checkout does not persist credentials, and the push step configures authentication for the built-in token. Pull request validation runs separately with read access. Configure repository rules to permit the Actions bot to create and update `production`. Production triggers are limited to `main`.
 
