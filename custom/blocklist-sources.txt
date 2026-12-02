@@ -1,2 +1,3 @@
 ! Public input. Add one reviewed HTTPS blocklist feed URL per line.
 https://politie-dns.fournine.nl/politie-adguard.txt
+https://easylist-downloads.adblockplus.org/abp-filters-anti-cv.txt
