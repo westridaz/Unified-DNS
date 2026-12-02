@@ -1,28 +1,14 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { applyLifecycleProposal, compareNormalizedRules, selectStandalone, standaloneInventory } from '../scripts/feed-lifecycle.js';
 import { createFeedProposal } from '../scripts/feed-proposal.js';
 import { registrationReceipt, reviewedReceipt } from '../scripts/feed-receipt.js';
 import { sourceLicenses } from '../scripts/source-licenses.js';
 
-async function fixture(t) {
-  const directory = await mkdtemp(join(tmpdir(), 'udns-lifecycle-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const root = pathToFileURL(directory + '/');
-  for (const file of ['config', 'custom', 'licenses', 'LICENSE']) {
-    await cp(new URL('../' + file, import.meta.url), new URL(file, root), { recursive: true });
-  }
-  const read = (file) => readFile(new URL(file, root), 'utf8');
-  return { root, read, json: async (file) => JSON.parse(await read(file)),
-    write: (file, value) => writeFile(new URL(file, root), JSON.stringify(value, null, 2) + '\n') };
-}
+import { standaloneFixture } from './fixtures/standalone-registration.js';
 
 test('inspection distinguishes current registration from verified published metadata without network access', async (t) => {
-  const { json } = await fixture(t);
+  const { json } = await standaloneFixture(t);
   const sources = await json('config/sources.json');
   const inventory = standaloneInventory(sources, null);
   assert.equal(inventory.length, 1);
@@ -38,7 +24,7 @@ test('inspection distinguishes current registration from verified published meta
   assert.throws(() => selectStandalone(sources, 'https://big.oisd.nl/'), /Built-in providers/);
   const snapshot = { manifest: { upstreamInputs: { [id]: {
     url, license: target.entry.license, licenseUrl: target.entry.licenseUrl,
-    attribution: target.entry.attribution, sha256: 'a'.repeat(64),
+    attribution: target.entry.attribution, licenseReview: target.entry.licenseReview, sha256: 'a'.repeat(64),
   } } }, metadata: { sources: { [id]: { validRules: 163 } } } };
   const [published] = standaloneInventory(sources, snapshot);
   assert.equal(published.publishedRuleCount, 163);
@@ -49,7 +35,7 @@ test('inspection distinguishes current registration from verified published meta
 });
 
 test('removal preserves shared preservation references and unrelated inputs', async (t) => {
-  const { root, read, json, write } = await fixture(t);
+  const { root, read, json, write } = await standaloneFixture(t);
   const sources = await json('config/sources.json');
   const [{ id, url }] = standaloneInventory(sources, null);
   const target = selectStandalone(sources, id);
@@ -71,7 +57,7 @@ test('removal preserves shared preservation references and unrelated inputs', as
 });
 
 test('reviewed update preserves the source ID, pins replacement bytes and rejects stale or no-op proposals', async (t) => {
-  const { root, json, read } = await fixture(t);
+  const { root, json, read } = await standaloneFixture(t);
   const sources = await json('config/sources.json');
   const [{ id }] = standaloneInventory(sources, null);
   const target = selectStandalone(sources, id);

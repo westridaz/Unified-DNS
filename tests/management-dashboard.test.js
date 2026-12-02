@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { managementConfiguration } from '../website/management-config.mjs';
 import { publishedMatches, publishedProfile, readConfiguration, readProduction, ruleDetails, safePublicLink,
   selectRules, sha256, sourceInventory } from '../website/public/management-data.js';
+
+import { standaloneFixture, standaloneFixtureId } from './fixtures/standalone-registration.js';
 
 const bytes = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value));
 const pin = 'a'.repeat(64);
@@ -39,19 +39,14 @@ async function productionFixture() {
 }
 
 test('site configuration uses normalized local input and active standalone registrations', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'udns-management-config-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  for (const file of ['config', 'custom', 'licenses', 'LICENSE']) {
-    await cp(fileURLToPath(new URL('../' + file, import.meta.url)), join(directory, file), { recursive: true });
-  }
-  const root = pathToFileURL(directory + '/');
+  const { directory, root } = await standaloneFixture(t);
   const body = '! Comment\nEXACT.example\n|exact.example^\n||tree.example^\n/^other\\.example$/\n';
   await writeFile(join(directory, 'custom', 'blocklist.txt'), body);
   const config = readConfiguration(bytes(await managementConfiguration(root, 'b'.repeat(40))));
   assert.equal(config.profiles.blocklist.sha256, await sha256(bytes(body)));
   assert.deepEqual(new Set(config.profiles.blocklist.rules), new Set(['/^other\\.example$/', '|exact.example^', '||tree.example^']));
   assert.deepEqual(config.profiles.allowlist.rules, []);
-  assert(config.feeds['politie-dns']);
+  assert(config.feeds[standaloneFixtureId]);
   assert.equal(config.feeds['hagezi-light'], undefined);
   assert.throws(() => readConfiguration(bytes({ ...config, feeds: [] })), /Invalid management configuration/);
 });
