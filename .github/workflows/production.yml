@@ -1,4 +1,4 @@
-name: Publish production blocklists
+name: Production
 
 on:
   schedule:

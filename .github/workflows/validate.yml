@@ -1,4 +1,4 @@
-name: Validate foundation
+name: Validation
 
 on: [push, pull_request]
 
