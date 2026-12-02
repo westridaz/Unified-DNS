@@ -14,6 +14,14 @@ const valueOf = (value, format = numbers.format) => Number.isFinite(value) ? for
 const providers = { hagezi: 'HaGeZi', oisd: 'OISD', blocklist: 'Blocklist', allowlist: 'Allowlist' };
 const metrics = {
   rules: { label: 'Rules', get: (_record, p) => p ? p.blockingRules + p.exceptionRules : null, format: numbers.format },
+  unique: { label: 'Unique blocked domain entries', global: true,
+    get: (record) => record.globalStatistics?.uniqueBlockedDomainEntries, format: numbers.format },
+  combined: { label: 'Combined blocking rules', global: true,
+    get: (record) => record.globalStatistics?.blockingRules
+      ?? Object.values(record.profiles).reduce((sum, profile) => sum + profile.blockingRules, 0), format: numbers.format },
+  'combined-exceptions': { label: 'Combined exception rules', global: true,
+    get: (record) => record.globalStatistics?.exceptionRules
+      ?? Object.values(record.profiles).reduce((sum, profile) => sum + profile.exceptionRules, 0), format: numbers.format },
   change: { label: 'Rule-count change', get: (_record, p) => p?.ruleChange, format: signed.format },
   bytes: { label: 'Generated file size', get: (_record, p) => p?.bytes, format: exactBytes, axis: axisBytes, axisUnit: ' B' },
   build: { label: 'Build duration', global: true, get: (record) => record.compilationDurationMs, format: exactSeconds, axis: seconds, axisUnit: ' ms' },

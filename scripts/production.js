@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stageLists } from './compilation.js';
 import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches } from './filter-format.js';
+import { domainEntries } from './global-statistics.js';
 import { acquireBuildLock } from './publish-lists.js';
 import { enabledSourceIds, productionProfileIds } from './resolve-profile.js';
 import { hashFile, preserveSources, stageSourceConfiguration, verifySourceArchive } from './source-preservation.js';
@@ -49,7 +50,7 @@ function validateBaseline(metadata) {
   return metadata;
 }
 
-export async function validateProfile(file, profile) {
+export async function validateProfile(file, profile, onBlock) {
   const hash = createHash('sha256');
   const stream = createReadStream(file);
   stream.on('data', (chunk) => hash.update(chunk));
@@ -68,7 +69,10 @@ export async function validateProfile(file, profile) {
       if (profile.kind) normalizeStandaloneRule(line, profile.kind);
       else normalizeRule(line, isIP(line.split(' ', 1)[0]) ? 'hosts' : 'adblock');
       if (line.startsWith('@@')) exceptions += 1;
-      else blocking += 1;
+      else {
+        blocking += 1;
+        onBlock?.(line);
+      }
     }
   }
 
@@ -125,6 +129,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
       production: updatedAt, baseline: baseline ?? previous.metadata, sourceRuleRatio: policy.sourceRuleRatio, onSource, attributionDirectory,
     });
     const checksums = [];
+    const domains = domainEntries();
     for (const id of ids) {
       const profile = stats.profiles[id];
       const priorCount = (baseline ?? previous.metadata)?.profiles[id]?.blockingRules ?? 0;
@@ -133,7 +138,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
         throw new Error(`Profile ${id}: ${profile.blockingRules} blocking rules below minimum ${minimum}`);
       }
       try {
-        profile.sha256 = await validateProfile(join(snapshot, profile.filename), profile);
+        profile.sha256 = await validateProfile(join(snapshot, profile.filename), profile, (rule) => domains.add(rule, id));
       } catch (error) {
         throw new Error(`Profile ${id}: ${error.message}`, { cause: error });
       }
@@ -142,7 +147,7 @@ export async function buildProduction({ root = repositoryRoot, log = console.log
 
     const metadata = {
       schemaVersion: 1, updatedAt, compilationDurationMs: Math.round(performance.now() - started),
-      policy, exclusionsSources: usedExclusions, ...stats,
+      policy, exclusionsSources: usedExclusions, ...stats, globalStatistics: domains.finish(stats.profiles),
     };
     if (attributionDirectory) {
       metadata.attributionSha256 = Object.fromEntries(await Promise.all(standalone.map(async (kind) => {

@@ -36,11 +36,16 @@
         <img class="mark-light" src="./assets/logo-light.svg" alt="" width="128" height="128">
       </div>
       <dl class="release-strip">
-        <div><dt>Production status</dt><dd><span id="release-state" role="status">Release data pending</span></dd></div>
+        <div><dt>Production status</dt><dd><span id="release-state" role="status">Checking production health</span></dd></div>
+        <div><dt>Latest stable release</dt><dd id="stable-version">Unavailable</dd></div>
+        <div><dt>Unique blocked domain entries</dt><dd class="production-counter" id="unique-blocked">Unavailable</dd></div>
+        <div><dt>Total blocking rules</dt><dd class="production-counter" id="combined-blocking">Unavailable</dd></div>
+        <div><dt>Available subscriptions</dt><dd class="production-counter" id="available-subscriptions">Unavailable</dd></div>
         <div><dt>Last successful publication</dt><dd id="published">Unavailable</dd></div>
-        <div><dt>Scheduled build interval</dt><dd>Every 6 hours</dd></div>
+        <div><dt>Scheduled build interval</dt><dd id="build-interval">Every 6 hours</dd></div>
         <div><dt>Workflow history</dt><dd><a href="https://github.com/westridaz/Unified-DNS/actions/workflows/production.yml">View production runs</a></dd></div>
       </dl>
+      <p class="production-note"><span id="health-detail"></span> Domain entries and rules measure published list content. <a href="https://github.com/westridaz/Unified-DNS/blob/main/docs/production.md#global-statistics">Counting method</a></p>
     </section>
 
     <noscript><p class="shell notice">Enable JavaScript to load release data and copy subscriptions, or <a href="https://github.com/westridaz/Unified-DNS#subscription-urls">get subscription links on GitHub</a>.</p></noscript>
@@ -151,6 +156,9 @@
             <label for="history-metric">Chart metric
               <select id="history-metric">
                 <option value="rules">Rule count</option>
+                <option value="unique">Unique blocked domain entries</option>
+                <option value="combined">Combined blocking rules</option>
+                <option value="combined-exceptions">Combined exception rules</option>
                 <option value="change">Rule-count change</option>
                 <option value="bytes">Generated file size</option>
                 <option value="build">Build duration</option>
