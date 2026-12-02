@@ -2,7 +2,7 @@
 ! Description: Broader general-purpose OISD filtering for ads, trackers and threats.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T08:13:31.769Z
+! Last updated: 2026-12-02T08:27:58.119Z
 ! Rule count: 212425
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
