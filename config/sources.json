@@ -178,5 +178,18 @@
     "enabled": true,
     "attribution": "Politie NL - Bekende malafide handelspartijen (served by Fournine)",
     "standaloneKind": "blocklist"
+  },
+  "external-0d02d8a0a806c1f2": {
+    "name": "HaGeZi Apple Tracker",
+    "description": "External DNS blocklist from HaGeZi Apple Tracker.",
+    "source": "https://raw.githubusercontent.com/hagezi/dns-blocklists/bd2a748625649921f71dbf762576924e6650e8ee/adblock/native.apple.txt",
+    "homepage": "https://github.com/hagezi/dns-blocklists",
+    "license": "GPL-3.0",
+    "licenseUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/LICENSE",
+    "attribution": "HaGeZi Apple Tracker by HaGeZi — GPL-3.0",
+    "category": "general",
+    "type": "adblock",
+    "enabled": true,
+    "standaloneKind": "blocklist"
   }
 }
