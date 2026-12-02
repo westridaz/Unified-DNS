@@ -19,7 +19,7 @@ on:
         type: choice
         options: [analyze, prepare-registration-pr]
       redistribution_approved:
-        description: I have reviewed and approved GPL-3.0 redistribution and exact input archiving
+        description: I approve the reviewed license, exact archiving, and redistribution of the compiled mix
         default: false
         type: boolean
       publisher_name:
@@ -35,7 +35,18 @@ on:
         description: Reviewed public grant for the exact feed (registration only)
         type: string
       license_url:
-        description: Plain-text GPL-3.0 URL matching the repository LICENSE (registration only)
+        description: Official legal-code URL or exact plain-text license mirror (registration only)
+        type: string
+      reviewed_license:
+        description: Reviewed license identifier (registration only)
+        type: choice
+        default: GPL-3.0
+        options: [GPL-3.0, CC-BY-3.0, CC-BY-4.0, CC0-1.0]
+      copyright_notice:
+        description: Required copyright text, if supplied by the publisher
+        type: string
+      additional_notice:
+        description: Complete additional publisher NOTICE or attribution text, if required
         type: string
 
 permissions: {}
@@ -82,6 +93,9 @@ jobs:
           PUBLISHER_HOMEPAGE: ${{ inputs.publisher_homepage }}
           SOURCE_ATTRIBUTION: ${{ inputs.attribution }}
           EVIDENCE_URL: ${{ inputs.evidence_url }}
+          REVIEWED_LICENSE: ${{ inputs.reviewed_license }}
+          SOURCE_COPYRIGHT: ${{ inputs.copyright_notice }}
+          SOURCE_NOTICE: ${{ inputs.additional_notice }}
           LICENSE_URL: ${{ inputs.license_url }}
           PRODUCTION_LISTS: ${{ github.workspace }}/production-snapshot/lists
           ANALYSIS_REPORT: ${{ runner.temp }}/external-source-analysis.json

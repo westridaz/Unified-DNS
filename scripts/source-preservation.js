@@ -4,8 +4,9 @@ import { createReadStream } from 'node:fs';
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { downloadSource } from './download-source.js';
+import { canonicalLicense, licenseDocumentPath, requiredReview, sourceLicenses, supportedSourceLicense } from './source-licenses.js';
 import { publicFeedFetch } from './standalone.js';
 
 const exec = promisify(execFile);
@@ -68,6 +69,7 @@ export async function preserveSources({
   const upstreamInputs = {};
   const revisions = new Map();
   const evidence = new Map();
+  const licenseDocuments = new Map([['GPL-3.0', licenseSha256]]);
 
   for (const [id, source] of Object.entries(sources)) {
     if (!source.source.startsWith('https://')) continue;
@@ -75,10 +77,21 @@ export async function preserveSources({
       || (rule.prefix && source.source.startsWith(rule.prefix)
         && /^[a-zA-Z0-9._-]+$/.test(source.source.slice(rule.prefix.length))))
       && (!source.standaloneKind || rule.allowStandalone === true)
-      && rule.license === 'GPL-3.0' && source.license === rule.license
-      && source.licenseUrl === rule.licenseUrl && rule.licenseSha256 === licenseSha256);
+      && supportedSourceLicense(rule.license) && source.license === rule.license
+      && source.licenseUrl === rule.licenseUrl);
     if (!approval || !source.attribution?.trim()) {
       throw new Error(`Source preservation has no approved redistribution terms for ${id}`);
+    }
+    const review = requiredReview(source, approval);
+    const archiveDocument = licenseDocumentPath(source.license);
+    if (!licenseDocuments.has(source.license)) {
+      const canonical = await canonicalLicense(source.license, root);
+      await mkdir(join(directory, 'licenses'), { recursive: true });
+      await writeFile(join(directory, archiveDocument), canonical.bytes);
+      licenseDocuments.set(source.license, canonical.sha256);
+    }
+    if (approval.licenseSha256 !== licenseDocuments.get(source.license)) {
+      throw new Error(`Source license checksum does not match the reviewed document for ${id}`);
     }
     const { raw, bytes } = downloads.get(source.source);
     // GitHub rejects Git blobs over 100 MiB. Keep every archived input below that limit.
@@ -114,13 +127,17 @@ export async function preserveSources({
       }
       evidence.set(source.source, { sha256: digest, bytes, archive, immutableUrl });
     }
+    if (review?.sourceSha256 && review.sourceSha256 !== evidence.get(source.source).sha256) {
+      throw new Error(`Approved source bytes changed for ${id}; redistribution must be reviewed again`);
+    }
     upstreamInputs[id] = {
       url: source.source, attribution: source.attribution, license: source.license,
       licenseUrl: source.licenseUrl, ...evidence.get(source.source),
+      ...(review && { licenseDocument: archiveDocument, licenseReview: review }),
     };
   }
   const manifest = {
-    schemaVersion: 1,
+    schemaVersion: Object.values(upstreamInputs).some((input) => input.licenseReview) ? 2 : 1,
     sourceCommit: await sourceRevision(root),
     compilerVersion: require('@adguard/hostlist-compiler/package.json').version,
     nodeVersion: process.version,
@@ -157,7 +174,7 @@ export async function verifySourceArchive(directory, metadata) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   const upstreams = Object.entries(metadata.sources).filter(([, source]) => source.source.startsWith('https://'));
   const localPaths = Object.values(metadata.sources).map((source) => source.source).filter((url) => !url.startsWith('https://'));
-  if (manifest.schemaVersion !== 1 || !commit.test(manifest.sourceCommit)
+  if (![1, 2].includes(manifest.schemaVersion) || !commit.test(manifest.sourceCommit)
       || !/^\d+\.\d+\.\d+$/.test(manifest.compilerVersion)
       || ![...configFiles, ...localPaths, ...metadata.exclusionsSources,
         ...Object.values(metadata.profiles).map(({ sourcesFile }) => sourcesFile).filter(Boolean)]
@@ -177,6 +194,20 @@ export async function verifySourceArchive(directory, metadata) {
         || input.bytes !== source.bytes || !sha256.test(input.sha256)
         || input.archive !== `inputs/${input.sha256}.txt`) {
       throw new Error(`Invalid archived input metadata: ${id}`);
+    }
+    if (source.licenseReview) {
+      const { documentSha256, evidenceUrl, sourceSha256 } = source.licenseReview;
+      requiredReview(source, { licenseSha256: documentSha256, evidenceUrl, sourceSha256 });
+      const path = licenseDocumentPath(source.license);
+      const policyDigest = source.license === 'GPL-3.0' ? manifest.licenseSha256 : sourceLicenses[source.license].sha256;
+      if (manifest.schemaVersion !== 2 || input.licenseDocument !== path
+          || !isDeepStrictEqual(input.licenseReview, source.licenseReview)
+          || documentSha256 !== policyDigest || (sourceSha256 && sourceSha256 !== input.sha256)) {
+        throw new Error(`Invalid archived license review: ${id}`);
+      }
+      expected.set(path, documentSha256);
+    } else if (source.license !== 'GPL-3.0' || input.licenseReview || input.licenseDocument) {
+      throw new Error(`Missing or unexpected archived license review: ${id}`);
     }
     expected.set(input.archive, input.sha256);
   }

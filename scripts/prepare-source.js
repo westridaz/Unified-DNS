@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
 import { externalFeedLineError, parseExternalFeedLine } from './external-feed-format.js';
+import { declaredSourceLicenses } from './source-licenses.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches, textLines } from './filter-format.js';
 
 async function localInput(path, root) {
@@ -25,7 +27,11 @@ export async function prepareSource(entry, root, directory, index, download, { a
   let inputRules = 0;
   let malformedLines = 0;
 
-  await pipeline(createReadStream(raw), async function* (chunks) {
+  const pinnedSource = remote && entry.licenseReview?.sourceSha256;
+  const digest = pinnedSource ? createHash('sha256') : undefined;
+  const stream = createReadStream(raw);
+  if (digest) stream.on('data', (chunk) => digest.update(chunk));
+  await pipeline(stream, async function* (chunks) {
     let batch = '';
     for await (const lines of textLineBatches(chunks)) {
       for (const line of lines) {
@@ -37,6 +43,9 @@ export async function prepareSource(entry, root, directory, index, download, { a
           if (error) throw new Error(error);
           const notice = parsed ? parsed.notice : isComment(line) ? line : undefined;
           if (remote && notice) {
+            if (entry.licenseReview && declaredSourceLicenses(notice).some((id) => id !== entry.license)) {
+              throw new Error('Upstream license declaration conflicts with the reviewed license');
+            }
             noticeBytes += Buffer.byteLength(notice) + 1;
             if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
             notices.push(notice);
@@ -59,6 +68,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
     }
     if (batch) yield batch;
   }, createWriteStream(normalized));
+  if (digest && digest.digest('hex') !== pinnedSource) throw new Error('Approved source bytes changed; redistribution must be reviewed again');
   if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
 
   const compilerStarted = performance.now();

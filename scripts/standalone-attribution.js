@@ -1,5 +1,6 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { licenseDocumentPath } from './source-licenses.js';
 import { hashFile } from './source-preservation.js';
 
 const project = 'https://github.com/westridaz/Unified-DNS';
@@ -7,11 +8,20 @@ const raw = 'https://raw.githubusercontent.com/westridaz/Unified-DNS/production'
 const politie = 'https://politie-dns.fournine.nl/politie-adguard.txt';
 
 export function sourceAttribution(entry, notices) {
+  const review = entry.licenseReview;
   return [
     `! Source: ${entry.name} (${entry.source})`,
     `! Attribution: ${entry.attribution}`,
     `! Homepage: ${entry.homepage}`,
     `! License: ${entry.license} (${entry.licenseUrl})`,
+    ...(review ? [
+      `! Archived license document: ${raw}/sources/${licenseDocumentPath(entry.license)}`,
+      `! License document SHA-256: ${review.documentSha256}`,
+      `! Redistribution evidence: ${review.evidenceUrl}`,
+      `! Modifications: ${review.modifications}`,
+      ...review.copyright.split('\n').filter(Boolean).map((line) => `! Copyright: ${line}`),
+      ...review.notice.split('\n').filter(Boolean).map((line) => `! NOTICE: ${line}`),
+    ] : []),
     ...notices.map((line) => `! Upstream: ${line}`),
   ].join('\n');
 }
@@ -28,11 +38,14 @@ function optionalMetadata(line, source) {
 export function* standaloneHeader(profile, inputs, timestamp, count) {
   const { kind, name, description } = profile;
   const external = inputs.filter(({ entry }) => entry.source.startsWith('https://'));
+  const mixedTerms = external.some(({ entry }) => entry.license !== 'GPL-3.0');
   yield [
     `! Title: ${name}`,
     `! Description: ${description}`,
     `! Homepage: ${project}`,
-    `! License: GPL-3.0-only (${project}/blob/main/LICENSE)`,
+    mixedTerms ? `! Unified-DNS code: GPL-3.0-only (${project}/blob/main/LICENSE)`
+      : `! License: GPL-3.0-only (${project}/blob/main/LICENSE)`,
+    ...(mixedTerms ? ['! Third-party rules retain their respective source terms. See the source notices and detailed attribution.'] : []),
     `! Last updated: ${timestamp}`,
     `! Rule count: ${count}`,
     `! External source count: ${external.length}`,
@@ -42,8 +55,8 @@ export function* standaloneHeader(profile, inputs, timestamp, count) {
     '',
   ].join('\n');
   for (const { entry, prepared } of external) {
-    const notices = prepared.notices.filter((line) => !optionalMetadata(line, entry.source));
-    if (notices.length) yield `!\n${sourceAttribution(entry, notices)}\n`;
+    const notices = entry.licenseReview ? prepared.notices : prepared.notices.filter((line) => !optionalMetadata(line, entry.source));
+    if (entry.licenseReview || notices.length) yield `!\n${sourceAttribution(entry, notices)}\n`;
   }
   yield '!\n';
 }

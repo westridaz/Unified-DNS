@@ -6,6 +6,7 @@ import { loadConfiguration, repositoryRoot } from './configuration.js';
 import { downloadSource } from './download-source.js';
 import { analyzeExternalSource } from './external-source-analysis.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from './feed-proposal.js';
+import { sourceLicenses, supportedSourceLicense } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
 const json = async (path) => JSON.parse(await readFile(new URL(path, repositoryRoot), 'utf8'));
@@ -29,12 +30,14 @@ function summary(report) {
     ['Registration eligibility', report.registrationEligible ? 'Eligible for draft review' : 'Not eligible yet'],
     ['Rejection reasons', report.rejectionReasons?.join(', ') || 'None detected'],
     ['License policy status', report.licensing?.status],
+    ['Reviewed license identifier', report.licensing?.reviewedIdentifier],
+    ['Maintainer approval', report.licensing?.maintainerApproved ? 'Attested' : 'Not attested'],
     ['Compatibility', report.compatible ? 'Compatible at this checksum' : 'Incompatible or unverified'],
     ['Exact archive limits', report.preservationLimitsMet === undefined ? undefined : report.preservationLimitsMet ? 'Met' : 'Exceeded'],
     ['Security checks', `${report.security.status}. ${report.security.policy}`], ['Registered IDs', report.registeredSourceIds?.join(', ') || 'None found'],
     ['Declared license identifiers', report.licensing?.declaredLicenses?.join(', ') || 'None detected'],
     ['Upstream attribution notice', report.licensing?.attributionNotice ? 'Detected' : 'None detected'],
-    ['Redistribution', report.licensing?.redistributionVerified ? 'Maintainer approval and exact GPL-3.0 text recorded'
+    ['Redistribution', report.licensing?.redistributionVerified ? 'Maintainer approval and verified license document recorded'
       : 'Unverified. Public access or a feed comment does not grant permission.'],
     ['Recommendation', report.recommendation],
     ['Maintainer action', report.maintainerAction],
@@ -63,6 +66,8 @@ async function proposalFor(report, sources) {
   if (process.env.APPROVE_REDISTRIBUTION !== 'true') throw new Error('Select explicit redistribution approval after reviewing the publisher’s grant.');
   if (!report.compatible || !report.preservationLimitsMet || !report.overlap) throw new Error('Registration requires a compatible feed and a verified production overlap baseline.');
   if (report.registeredSourceIds.length) throw new Error('This URL is already registered.');
+  const license = process.env.REVIEWED_LICENSE || 'GPL-3.0';
+  if (!supportedSourceLicense(license)) throw new Error('Unsupported or deferred source license.');
   const url = externalUrl(report.sourceUrl);
   const licenseUrl = externalUrl(process.env.LICENSE_URL).href;
   const evidenceUrl = externalUrl(process.env.EVIDENCE_URL).href;
@@ -72,7 +77,7 @@ async function proposalFor(report, sources) {
   if (![name, attribution].every((v) => v && v.length <= 300 && !/[\x00-\x1f\x7f]/.test(v))) {
     throw new Error('Provide the reviewed publisher name and attribution.');
   }
-  if (report.licensing.declaredLicenses.some((license) => license !== 'GPL-3.0')) {
+  if (report.licensing.declaredLicenses.some((licenseId) => licenseId !== license)) {
     throw new Error('The feed contains a different declared license identifier. Reconcile it with the rights holder.');
   }
   try {
@@ -84,21 +89,23 @@ async function proposalFor(report, sources) {
   }
   const work = await mkdtemp(join(tmpdir(), 'unified-dns-license-'));
   try {
-    const licenseFile = join(work, 'LICENSE');
-    const archived = await readFile(new URL('LICENSE', repositoryRoot));
-    let bytes;
-    try {
-      ({ bytes } = await downloadSource(licenseUrl, licenseFile, {
-        fetch: publicFeedFetch, allowRedirects: false, log: () => {},
-      }));
-    } catch {
-      throw new Error('Could not retrieve the reviewed plain-text GPL-3.0 license through the standalone downloader.');
+    let licenseFile;
+    if (licenseUrl !== sourceLicenses[license].url) {
+      licenseFile = join(work, 'LICENSE');
+      try {
+        await downloadSource(licenseUrl, licenseFile, {
+          fetch: publicFeedFetch, allowRedirects: false, maxBytes: 256 * 1024, log: () => {},
+        });
+      } catch {
+        throw new Error('Could not retrieve the reviewed plain-text license document.');
+      }
     }
-    if (bytes !== archived.length) throw new Error('Reviewed license bytes must match the archived GPL-3.0 text.');
     const id = 'external-' + createHash('sha256').update(url.href).digest('hex').slice(0, 16);
     const proposed = await createFeedProposal({
       id, kind: report.subscription, name, description: `External DNS ${report.subscription} from ${name}.`,
-      url: url.href, homepage, license: 'GPL-3.0', licenseUrl, licenseFile, attribution, evidenceUrl,
+      url: url.href, homepage, license, licenseUrl, licenseFile, attribution, evidenceUrl,
+      sourceSha256: license === 'GPL-3.0' ? undefined : report.sha256,
+      copyright: process.env.SOURCE_COPYRIGHT, notice: process.env.SOURCE_NOTICE,
     }, true);
     assertNewFeed(proposed, sources, await json('config/source-preservation.json'));
     return proposed;
@@ -115,6 +122,10 @@ async function analyze() {
   });
   const register = process.env.SOURCE_OPERATION === 'prepare-registration-pr';
   let proposal;
+  if (report.licensing) {
+    report.licensing.maintainerApproved = register && process.env.APPROVE_REDISTRIBUTION === 'true';
+    report.licensing.reviewedIdentifier = register ? process.env.REVIEWED_LICENSE || 'GPL-3.0' : undefined;
+  }
   if (register) {
     try {
       proposal = await proposalFor(report, sources);
@@ -128,9 +139,10 @@ async function analyze() {
       report.maintainerAction = 'Review the draft PR, exact feed hash, evidence and attribution. Wait for the required validate check.';
     } catch (error) {
       report.maintainerAction = error.message;
+      (report.rejectionReasons ??= []).push(error.message);
     }
   } else {
-    report.maintainerAction = report.compatible && report.preservationLimitsMet && report.licensing?.status !== 'unsupported' && !report.registeredSourceIds?.length
+    report.maintainerAction = report.compatible && report.preservationLimitsMet && report.licensing?.status === 'requires-review' && !report.registeredSourceIds?.length
       ? 'Review the publisher grant. To propose registration, rerun with the evidence inputs and explicit approval.'
       : 'Review the analysis before considering any registration.';
   }

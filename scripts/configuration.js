@@ -47,6 +47,8 @@ export async function loadConfiguration(root = repositoryRoot, { checkLocalFiles
     assert.equal(typeof enabled, 'boolean', `Source ${id} must set enabled to true or false`);
     assert(entry.standaloneKind === undefined || ['blocklist', 'allowlist'].includes(entry.standaloneKind),
       `Invalid standalone source kind for ${id}`);
+    assert(entry.licenseReview === undefined || (entry.standaloneKind && typeof source === 'string' && source.startsWith('https://')),
+      `License review is reserved for standalone upstream sources: ${id}`);
     assert(entry.provider === undefined || ['hagezi', 'oisd'].includes(entry.provider), `Invalid provider for ${id}`);
     checkHttps(homepage, `homepage for ${id}`);
     checkHttps(licenseUrl, `license for ${id}`);

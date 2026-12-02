@@ -10,6 +10,7 @@ import { isComment, textLines } from './filter-format.js';
 import { blockedDomainEntry } from './global-statistics.js';
 import { verifySnapshot } from './release.js';
 import { hashFile } from './source-preservation.js';
+import { declaredSourceLicenses, supportedSourceLicense } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
 export { classifyFeedLine } from './external-feed-format.js';
@@ -104,14 +105,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
           if (error) rejectionReasons.add(error);
           if (notice) {
             noticeBytes += Buffer.byteLength(notice) + 1;
-            if (/licen[cs]e/i.test(notice)) {
-              for (const match of notice.matchAll(/\b(?:A?GPL-[123]\.0|LGPL-[23]\.[01]|MPL-2\.0|CC0-1\.0|CC[- ]BY(?:[- ](?:SA|NC|ND))*[- ]?[1-4]\.0|Unlicense|MIT)\b/gi)) {
-                declaredLicenses.add(match[0].toUpperCase());
-              }
-            }
-            for (const match of notice.matchAll(/creativecommons\.org\/licenses\/([a-z-]+)\/([1-4]\.0)\//gi)) {
-              declaredLicenses.add(`CC-${match[1].toUpperCase()}-${match[2]}`);
-            }
+            for (const id of declaredSourceLicenses(notice)) declaredLicenses.add(id);
             attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits|contributions by)\s*:/i.test(notice);
           }
           for (const rule of rules) {
@@ -167,10 +161,10 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     report.rejectionReasons = [...rejectionReasons];
     if (!report.preservationLimitsMet) report.rejectionReasons.push('Exact archive or upstream notice size exceeds the limit');
     if (report.registeredSourceIds.length) report.rejectionReasons.push('The source URL is already registered');
-    report.licensing.status = [...declaredLicenses].some((license) => license !== 'GPL-3.0')
-      ? 'unsupported' : 'requires-review';
-    if (report.licensing.status === 'unsupported') {
-      report.rejectionReasons.push('Declared terms are outside the current GPL-3.0 registration policy');
+    report.licensing.status = declaredLicenses.size > 1 ? 'conflicting'
+      : [...declaredLicenses].some((license) => !supportedSourceLicense(license)) ? 'unsupported' : 'requires-review';
+    if (report.licensing.status !== 'requires-review') {
+      report.rejectionReasons.push('Declared terms are conflicting or outside the current registration policy');
     }
     try {
       report.overlap = await productionRuleOverlap(productionDirectory, candidates, domains);
@@ -180,7 +174,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     }
     report.recommendation = report.registeredSourceIds.length ? 'This URL already exists in the source registry.'
       : !report.compatible ? 'Do not register. The feed must contain only compatible DNS rules for the selected subscription.'
-      : report.licensing.status === 'unsupported' ? 'DNS-compatible, but the declared license is outside the current GPL-3.0 policy.'
+      : report.licensing.status !== 'requires-review' ? 'DNS-compatible, but the declared license is conflicting or outside the current registration policy.'
       : !report.preservationLimitsMet ? 'DNS-compatible, but exact archiving exceeds repository limits.'
       : 'DNS-compatible at this checksum. Review licensing evidence, attribution, and overlap before proposing registration.';
     return report;
