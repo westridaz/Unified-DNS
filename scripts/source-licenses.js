@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { readFile } from 'node:fs/promises';
 
 export const sourceLicenses = Object.freeze({
@@ -42,10 +43,31 @@ function validNotice(value) {
     && !/[\x00-\x09\x0b-\x1f\x7f]/.test(value);
 }
 
+// These fields commonly change on routine builds. Keep all other notices
+// in the fingerprint, including inline notices and contributor credits.
+const buildNotice = /^(?:[!#]+\s*)?(?:(?:version)\s*:\s*v?\d+(?:[.-]\d+)*(?:Z)?|(?:last modified|updated|generated|updated at)\s*:\s*\d{4}-\d{2}-\d{2}(?:[T ][0-9:.]+(?:Z| ?UTC)?)?|(?:number of entries|entries|rule count)\s*:\s*\d+)$/i;
+
+export function mutableFeedNotices() {
+  const hash = createHash('sha256');
+  return {
+    add(notice) {
+      if (!buildNotice.test(notice)) hash.update(notice + '\n');
+    },
+    digest: () => hash.digest('hex'),
+  };
+}
+
+export function mutableFeedIdentity(source) {
+  return hashBytes(JSON.stringify([source.source, source.standaloneKind, source.license,
+    source.licenseUrl, source.homepage, source.name, source.description, source.attribution,
+    source.licenseReview?.evidenceUrl, source.licenseReview?.documentSha256, source.licenseReview?.copyright,
+    source.licenseReview?.notice]));
+}
+
 export function requiredReview(source, approval) {
   const review = source.licenseReview;
   if (!review) {
-    if (source.license !== 'GPL-3.0' || approval.sourceSha256 !== undefined) {
+    if (source.license !== 'GPL-3.0' || approval.sourceSha256 !== undefined || approval.mutableScope !== undefined) {
       throw new Error('Source requires a documented license review');
     }
     return;
@@ -59,6 +81,14 @@ export function requiredReview(source, approval) {
       || !validNotice(review.copyright) || !validNotice(review.notice)) {
     throw new Error('Invalid source license review, checksum, or notices');
   }
+  const scope = review.mutableScope;
+  if (!isDeepStrictEqual(scope, approval.mutableScope) || (scope !== undefined && (
+    !scope || !digest.test(review.sourceSha256) || scope.identitySha256 !== mutableFeedIdentity(source)
+    || !['blocklist', 'allowlist'].includes(source.standaloneKind)
+    || source.license === 'GPL-3.0' || source.licenseUrl !== sourceLicenses[source.license].url
+    || source.source !== review.evidenceUrl || !['hosts', 'domains', 'adguard', 'mixed'].includes(scope.format)
+    || !digest.test(scope.noticesSha256)
+  ))) throw new Error('Invalid mutable source approval scope');
   return review;
 }
 

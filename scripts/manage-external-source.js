@@ -134,6 +134,19 @@ function summary(report) {
   ].join('\n');
 }
 
+function simpleMutableScope(report) {
+  const values = report.receipt.candidates;
+  const license = values.reviewed_license?.value;
+  const source = new URL(report.sourceUrl);
+  const immutable = source.hostname === 'raw.githubusercontent.com' && /^\/[^/]+\/[^/]+\/[0-9a-f]{40}\//.test(source.pathname);
+  if (!immutable && values.evidence_url?.value === report.sourceUrl
+      && sourceLicenses[license]?.url && values.license_url?.value === sourceLicenses[license].url
+      && (report.publisherMetadata?.feedLicense?.length || report.publisherMetadata?.redistributionGrant?.length)) {
+    return { format: report.format.detected, noticesSha256: report.mutableNoticesSha256 };
+  }
+  return undefined;
+}
+
 async function proposalFor(report, sources, target, simpleInput) {
   const values = reviewedReceipt(report, report.receipt, simpleInput ?? process.env, target?.id);
   if (target && !process.env.ANALYSIS_RECEIPT) throw new Error('Review the update comparison and provide its analysis receipt digest.');
@@ -168,7 +181,7 @@ async function proposalFor(report, sources, target, simpleInput) {
     const id = target?.id ?? 'external-' + createHash('sha256').update(url.href).digest('hex').slice(0, 16);
     const proposed = await createFeedProposal({
       ...values, id, kind: report.subscription, name: values.title ?? values.name, description: values.description ?? 'External DNS filtering source.',
-      url: url.href, licenseFile, sourceSha256: report.sha256,
+      url: url.href, licenseFile, sourceSha256: report.sha256, mutableScope: report.mutableScope,
     }, true);
     if (!target) assertNewFeed(proposed, sources, await json('config/source-preservation.json'));
     return { proposal: proposed, reviewed: values };
@@ -197,10 +210,10 @@ async function lifecycleReport(operation, sources) {
   const report = { operation, snapshotVerified: Boolean(snapshot), inventory, affectedSubscriptions: target ? [target.entry.standaloneKind] : [],
     previous, productionOverlap: previous?.overlap ?? null };
   const rendered = [
-    '| ID | Name | Subscription | Registered URL | Published URL | License | Attribution | Reviewed SHA-256 | Published SHA-256 | Published rules | Registration | Publication | Upstream matches review |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |',
+    '| ID | Name | Subscription | Registered URL | Published URL | License | Attribution | Revision policy | Initially reviewed SHA-256 | Published SHA-256 | Published rules | Registration | Publication | Upstream matches review |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |',
     ...inventory.map((entry) => `| ${[entry.id, entry.name, entry.subscription, entry.url, entry.publishedUrl, entry.license, entry.attribution,
-      entry.reviewedSha256, entry.publishedSha256, entry.publishedRuleCount, entry.registrationStatus,
+      entry.revisionPolicy, entry.reviewedSha256, entry.publishedSha256, entry.publishedRuleCount, entry.registrationStatus,
       entry.publicationStatus, entry.upstreamMatchesReviewed].map(display).join(' | ')} |`),
     '', snapshot ? 'Production snapshot verified.' : 'Production snapshot unavailable or unverified.', '',
     ...(target && operation === 'prepare-removal-pr' ? [
@@ -242,6 +255,7 @@ function simpleReviewSummary(report) {
     ['DNS rejection reasons', report.dnsRejectionReasons?.join('; ') || 'None detected'],
     ['Malformed entries found', report.dnsExclusions?.malformedEntries],
     ['Malformed entries excluded', report.dnsExclusions?.excludedEntries],
+    ['Revision policy', report.mutableScope ? 'Routine updates within the reviewed scope' : 'Exact reviewed revision'],
     ['Decision', report.simpleReview],
   ];
   return [
@@ -251,7 +265,10 @@ function simpleReviewSummary(report) {
       ...report.dnsExclusions.examples.map(({ line, sample }) => `- Line ${line}: ${display(sample)}`), ''] : []),
     ...(report.simpleReview === 'Ready for review' ? [
       'Approve only after verifying that the publisher has the right to grant these terms and that the license and attribution are complete.',
-      'Approval authorizes exact-byte archiving, normalization and public redistribution of this exact feed in the compiled subscription. It lets the workflow create a draft for review. Merging and production publication remain separate.',
+      report.mutableScope
+        ? 'Approval covers redistribution of the reviewed feed and routine revisions from the same URL with the same format, licensing and publisher notices. Material changes require a new review.'
+        : 'Approval covers redistribution of the exact reviewed revision.',
+      'This run creates a draft for review. Merging and production publication remain separate.',
     ] : []), '',
     `[Advanced Management](${repositoryUrl}/actions/workflows/add-source.yml)`, '',
   ].join('\n');
@@ -350,6 +367,7 @@ async function analyze() {
       if (simple) {
         report.simpleReview = register ? 'Verified' : 'Ready for review';
         report.simpleAttribution = simpleInput.SOURCE_ATTRIBUTION;
+        report.mutableScope = simpleMutableScope(report);
       }
       if (register) {
         const result = await proposalFor(report, sources, target, simpleInput);

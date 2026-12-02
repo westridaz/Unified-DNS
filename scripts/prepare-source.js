@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import compile from '@adguard/hostlist-compiler';
 import { externalFeedLineError, malformedDnsEntries, parseExternalFeedLine } from './external-feed-format.js';
-import { declaredSourceLicenses } from './source-licenses.js';
+import { declaredSourceLicenses, mutableFeedNotices } from './source-licenses.js';
 import { isComment, normalizeRule, normalizeStandaloneRule, textLineBatches, textLines } from './filter-format.js';
 
 async function localInput(path, root) {
@@ -29,7 +29,9 @@ export async function prepareSource(entry, root, directory, index, download, { a
   const formats = new Set();
   const malformed = malformedDnsEntries();
 
-  const pinnedSource = remote && entry.licenseReview?.sourceSha256;
+  const scope = remote && entry.licenseReview?.mutableScope;
+  const reviewedNotices = scope && mutableFeedNotices();
+  const pinnedSource = remote && !scope && entry.licenseReview?.sourceSha256;
   const digest = pinnedSource ? createHash('sha256') : undefined;
   const stream = createReadStream(raw);
   if (digest) stream.on('data', (chunk) => digest.update(chunk));
@@ -50,6 +52,7 @@ export async function prepareSource(entry, root, directory, index, download, { a
             if (entry.licenseReview && declaredSourceLicenses(notice).some((id) => id !== entry.license)) {
               throw new Error('Upstream license declaration conflicts with the reviewed license');
             }
+            reviewedNotices?.add(notice);
             noticeBytes += Buffer.byteLength(notice) + 1;
             if (noticeBytes > 1024 * 1024) throw new Error('Upstream notices exceed 1 MiB');
             notices.push(notice);
@@ -73,6 +76,10 @@ export async function prepareSource(entry, root, directory, index, download, { a
     if (batch) yield batch;
   }, createWriteStream(normalized));
   if (digest && digest.digest('hex') !== pinnedSource) throw new Error('Approved source bytes changed; redistribution must be reviewed again');
+  const sourceFormat = formats.size > 1 ? 'mixed' : [...formats][0];
+  if (scope && (scope.format !== sourceFormat || scope.noticesSha256 !== reviewedNotices.digest())) {
+    throw new Error('Source format or publisher notices changed; redistribution must be reviewed again');
+  }
   const exclusions = malformed.finish();
   if (exclusions.reason) throw new Error(`${exclusions.reason} (${exclusions.malformedEntries} entries in ${exclusions.candidateLines} candidate lines)`);
   if (remote && !inputRules) throw new Error('Upstream list contains no filtering rules');
@@ -105,7 +112,6 @@ export async function prepareSource(entry, root, directory, index, download, { a
     throw new Error(`Hostlist Compiler accepted ${validRules} of ${inputRules} rules`);
   }
   await rm(normalized);
-  const sourceFormat = formats.size > 1 ? 'mixed' : [...formats][0];
   return { filename, notices, inputRules, validRules,
     malformedLines: malformedLines + exclusions.malformedEntries,
     ...(exclusions.malformedEntries && { dnsExclusions: { excludedEntries: exclusions.malformedEntries,

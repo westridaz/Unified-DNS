@@ -86,10 +86,14 @@ export function sourceInventory(config, production) {
     const pin = main?.review?.sourceSha256;
     const publishedPin = source?.licenseReview?.sourceSha256;
     const reviewedPin = main ? pin : publishedPin;
+    const configuredScope = main?.review?.mutableScope;
+    const publishedScope = source?.licenseReview?.mutableScope;
+    const scope = main ? configuredScope : publishedScope;
     const reviewFields = ['evidenceUrl', 'documentSha256', 'copyright', 'notice', 'modifications'];
     const differs = main && source && (main.url !== source.source || main.kind !== source.standaloneKind
       || main.name !== source.name || main.license !== source.license || main.licenseUrl !== source.licenseUrl
       || main.attribution !== source.attribution || main.homepage !== source.homepage || pin !== publishedPin
+      || ['format', 'identitySha256', 'noticesSha256'].some((field) => configuredScope?.[field] !== publishedScope?.[field])
       || reviewFields.some((field) => main.review?.[field] !== source.licenseReview?.[field]));
     return {
       id, main, source,
@@ -100,7 +104,7 @@ export function sourceInventory(config, production) {
       publishedSha256: verified ? input.sha256 : undefined,
       publishedRules: verified && availableCount(source.validRules) ? source.validRules : undefined,
       format: verified && ['hosts', 'domains', 'adguard', 'mixed'].includes(source.sourceFormat) ? source.sourceFormat : undefined,
-      approval: hex.test(reviewedPin) ? 'Checksum-pinned'
+      approval: scope ? 'Routine updates approved' : hex.test(reviewedPin) ? 'Checksum-pinned'
         : main || verified ? 'Legacy approval' : 'Unavailable',
     };
   });

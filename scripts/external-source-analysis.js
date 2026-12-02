@@ -12,7 +12,7 @@ import { isComment, textLines } from './filter-format.js';
 import { blockedDomainEntry } from './global-statistics.js';
 import { verifySnapshot } from './release.js';
 import { hashFile } from './source-preservation.js';
-import { declaredSourceLicenses, supportedSourceLicense } from './source-licenses.js';
+import { declaredSourceLicenses, mutableFeedNotices, supportedSourceLicense } from './source-licenses.js';
 import { externalUrl, publicFeedFetch } from './standalone.js';
 
 export { classifyFeedLine } from './external-feed-format.js';
@@ -89,6 +89,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     const declaredLicenses = new Set();
     let attributionNotice = false;
     let noticeBytes = 0;
+    const mutableNotices = mutableFeedNotices();
     const noticeHash = createHash('sha256');
     const publisher = metadataCollector();
     let inHeader = true;
@@ -115,6 +116,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
             if (inHeader || /copyright|©/i.test(notice)) publisher.add(notice);
             noticeBytes += Buffer.byteLength(notice) + 1;
             noticeHash.update(notice + '\n');
+            mutableNotices.add(notice);
             for (const id of declaredSourceLicenses(notice)) declaredLicenses.add(id);
             attributionNotice ||= /copyright|©|^\W*(?:author|attribution|source|credits|contributions by)\s*:/i.test(notice);
           }
@@ -161,6 +163,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     metrics.uniqueLiteralDomains = domains.size;
     report.publisherMetadata = publisher.values;
     report.rules = metrics;
+    report.mutableNoticesSha256 = mutableNotices.digest();
     report.noticesSha256 = noticeHash.digest('hex');
     onRules?.(candidates);
     report.shapes = shapes;

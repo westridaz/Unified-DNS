@@ -66,9 +66,24 @@ redistribute third-party rules in an aggregate.
 
 The workflow handles checksums and receipts. Start a fresh run if the
 initial review is rejected or the source changes before registration.
-Existing production approvals stay tied to their approved bytes in this
-phase. Routine updates within reviewed licensing terms require a separate
-production validation change.
+
+### Routine source updates
+
+Add Source can propose ongoing approval when a direct feed carries its
+own supported Creative Commons declaration and uses the canonical license
+text. The approval screen shows whether it covers routine updates or
+only the exact reviewed revision. Sources whose permission depends on
+repository or mirror evidence remain pinned in this phase. Existing
+approvals remain pinned unless explicitly changed.
+
+The Production workflow downloads and validates each revision. Same-URL
+updates can proceed when the format, polarity, publisher notices, and
+licensing scope still match the approved feed and the DNS exclusion limits
+are met. Ordinary numeric version, date, and rule-count notices may change.
+The original notices and exact bytes of each published revision are archived,
+even when the filtered rule output is unchanged. Review changes in publisher
+identity, attribution, source URL, or other material terms before accepting
+the new scope. Failed builds leave the previous production snapshot intact.
 
 ### Malformed entries in external feeds
 
