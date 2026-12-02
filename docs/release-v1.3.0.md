@@ -15,4 +15,4 @@ Unified-DNS v1.3.0 expands standalone source management for AdGuard Home and add
 
 Politie DNS remains configured as before. AdAway remains inactive. The project license, existing filtering behavior, source archives, and publication history are preserved. This is a source-only release. Generated blocklists continue to publish atomically on the `production` branch.
 
-[Standalone subscriptions](standalone-subscriptions.md) · [License policy](source-licenses.md) · [Readiness and verification](v1.3.0-readiness.md)
+[Standalone subscriptions](https://github.com/westridaz/Unified-DNS/blob/v1.3.0/docs/standalone-subscriptions.md) · [License policy](https://github.com/westridaz/Unified-DNS/blob/v1.3.0/docs/source-licenses.md) · [Readiness and verification](https://github.com/westridaz/Unified-DNS/blob/v1.3.0/docs/v1.3.0-readiness.md)
