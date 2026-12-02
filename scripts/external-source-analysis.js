@@ -60,7 +60,7 @@ export function classifyFeedLine(line, kind) {
   }
 }
 
-async function overlap(directory, candidates, domains) {
+export async function productionRuleOverlap(directory, candidates, domains = new Set([...candidates].map(literal).filter(Boolean))) {
   if (!directory) return null;
   const { profiles } = await verifySnapshot(directory);
   return Object.fromEntries(await Promise.all(Object.entries(profiles).map(async ([id, profile]) => {
@@ -183,7 +183,7 @@ export async function analyzeExternalSource({ url, kind, productionDirectory, so
     report.preservationLimitsMet = report.bytes < 100 * 1024 * 1024 && noticeBytes <= 1024 * 1024;
     report.compatible = Boolean(possible && report.preservationLimitsMet && !metrics.invalid && !metrics.browser && !metrics.cosmetic && !metrics.scriptlet && !metrics.path);
     try {
-      report.overlap = await overlap(productionDirectory, candidates, domains);
+      report.overlap = await productionRuleOverlap(productionDirectory, candidates, domains);
     } catch {
       report.overlapStatus = 'Production snapshot verification failed';
     }

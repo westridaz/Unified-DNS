@@ -10,7 +10,11 @@ import { promisify } from 'node:util';
 const exec = promisify(execFile);
 const script = fileURLToPath(new URL('../scripts/open-source-registration.sh', import.meta.url));
 
-test('registers only the validated files on a dedicated branch and opens a draft', async (t) => {
+for (const mode of ['feed', 'rules']) {
+  test(`opens a ${mode} draft only from the allowed files`, (t) => exerciseDraft(t, mode));
+}
+
+async function exerciseDraft(t, mode) {
   const dir = await mkdtemp(join(tmpdir(), 'unified-registration-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const checkout = join(dir, 'checkout');
@@ -24,7 +28,8 @@ test('registers only the validated files on a dedicated branch and opens a draft
   await git('remote', 'add', 'origin', remote);
   await mkdir(join(checkout, 'config'));
   await mkdir(join(checkout, 'custom'));
-  const allowed = ['config/source-preservation.json', 'config/sources.json', 'custom/allowlist-sources.txt'];
+  const allowed = mode === 'rules' ? ['custom/allowlist.txt']
+    : ['config/source-preservation.json', 'config/sources.json', 'custom/allowlist-sources.txt'];
   const unrelated = 'README.md';
   for (const file of [...allowed, unrelated]) {
     await writeFile(join(checkout, file), 'original\n');
@@ -45,7 +50,7 @@ if [[ $1 == pr ]]; then
 fi
 `, { mode: 0o755 });
   await writeFile(join(proposal, 'pr.md'), 'Fixture proposal\n');
-  const openDraft = () => exec('bash', [script, proposal], {
+  const openDraft = () => exec('bash', [script, proposal, mode], {
     cwd: checkout,
     env: {
       ...process.env,
@@ -66,7 +71,8 @@ fi
     await git('restore', '--', ...files);
   };
   await writePatch([...allowed, unrelated]);
-  await assert.rejects(openDraft, /patch must touch only the three registration files/);
+  await assert.rejects(openDraft, mode === 'rules' ? /only edit the selected custom rules file/
+    : /only the three registration files/);
   assert.equal((await git('ls-remote', '--heads', 'origin')).stdout, originalRefs);
   await assert.rejects(readFile(calls), { code: 'ENOENT' });
 
@@ -74,12 +80,12 @@ fi
   await writePatch(allowed);
   await openDraft();
   const refs = (await git('ls-remote', '--heads', 'origin')).stdout.trim().split('\n');
-  const branch = 'source-registration/123-2';
+  const branch = `${mode === 'rules' ? 'custom-rules' : 'source-registration'}/123-2`;
   assert.ok(refs.some((ref) => ref.endsWith(`\trefs/heads/${branch}`)));
   assert.equal(refs.filter((ref) => !ref.endsWith(`\trefs/heads/${branch}`)).join('\n') + '\n', originalRefs);
   const changed = (await git('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')).stdout.trim();
   assert.deepEqual(changed.split('\n'), allowed);
   const ghCalls = await readFile(calls, 'utf8');
-  assert.match(ghCalls, /^auth setup-git --hostname github\.com\npr create --draft --base main --head source-registration\/123-2 /);
+  assert.ok(ghCalls.startsWith(`auth setup-git --hostname github.com\npr create --draft --base main --head ${branch} `));
   assert.match(await readFile(summary, 'utf8'), /Approve workflows to run.*required validate check/);
-});
+}

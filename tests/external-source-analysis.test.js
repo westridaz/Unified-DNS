@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeExternalSource, classifyFeedLine } from '../scripts/external-source-analysis.js';
+import { planCustomRules } from '../scripts/manage-custom-rules.js';
 import { applyFeedProposal, assertNewFeed, createFeedProposal } from '../scripts/feed-proposal.js';
 
 const url = 'https://test-feed.example.org/filters.txt';
@@ -73,6 +74,11 @@ test('an approved-form DNS fixture reports exact and literal overlap with a veri
   assert(report.compatible);
   assert.deepEqual(report.registeredSourceIds, ['existing']);
   assert.deepEqual(report.overlap, { light: { exactRules: 1, literalDomainNames: 2 } });
+  const plan = await planCustomRules({
+    input: '||example.com^\n|other.example.com^', local: '', subscription: 'blocklist',
+    operation: 'add', matching: 'native-rules', productionDirectory: directory,
+  });
+  assert.deepEqual(plan.report.overlap, report.overlap);
   assert.match(report.recommendation, /already exists/);
 });
 
