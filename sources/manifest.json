@@ -25,99 +25,99 @@
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "f159eaad3f085fd5ed9c227f3cd33bda5d09730286960fe0bf253cf02e331576",
-      "bytes": 2008095,
-      "archive": "inputs/f159eaad3f085fd5ed9c227f3cd33bda5d09730286960fe0bf253cf02e331576.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/2b480c757b826f07cdba954273a8b7f1db5958d4/adblock/light.txt"
+      "sha256": "b1117a76e12d11c462bdaff11e6ffbf0e407342ed9786ab07e6740ba31bc6701",
+      "bytes": 2012151,
+      "archive": "inputs/b1117a76e12d11c462bdaff11e6ffbf0e407342ed9786ab07e6740ba31bc6701.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/37cf8049b237e8fe97ad73a2418513e37f318b7e/adblock/light.txt"
     },
     "hagezi-normal": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "09a2dfd971eee748acebb1e8bee866c55d0cd305648d21ab8051edeecf785cca",
-      "bytes": 4165414,
-      "archive": "inputs/09a2dfd971eee748acebb1e8bee866c55d0cd305648d21ab8051edeecf785cca.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/2b480c757b826f07cdba954273a8b7f1db5958d4/adblock/multi.txt"
+      "sha256": "13a8022b1fa221343ef178ffdebe5bb37e070041cdb5dbb10d7c1d7c4aa30d66",
+      "bytes": 4170153,
+      "archive": "inputs/13a8022b1fa221343ef178ffdebe5bb37e070041cdb5dbb10d7c1d7c4aa30d66.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/37cf8049b237e8fe97ad73a2418513e37f318b7e/adblock/multi.txt"
     },
     "hagezi-pro": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "5d5933d6d3789a2ae47d3330dfc78d25eaf4b538628ca94508fb9ba363e5445b",
-      "bytes": 5206659,
-      "archive": "inputs/5d5933d6d3789a2ae47d3330dfc78d25eaf4b538628ca94508fb9ba363e5445b.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/2b480c757b826f07cdba954273a8b7f1db5958d4/adblock/pro.txt"
+      "sha256": "f09fe9ec714b0b56439f13b30c269382a558aa60911d976b34fc58b82de62935",
+      "bytes": 5209258,
+      "archive": "inputs/f09fe9ec714b0b56439f13b30c269382a558aa60911d976b34fc58b82de62935.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/37cf8049b237e8fe97ad73a2418513e37f318b7e/adblock/pro.txt"
     },
     "hagezi-ultimate": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/ultimate.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "a28d4405dc84be0a110ac267dc1a45c0dc876fd530da6124ea9cadf643a4c1c4",
-      "bytes": 6199390,
-      "archive": "inputs/a28d4405dc84be0a110ac267dc1a45c0dc876fd530da6124ea9cadf643a4c1c4.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/2b480c757b826f07cdba954273a8b7f1db5958d4/adblock/ultimate.txt"
+      "sha256": "e986bd0df528681b49021bf793f762b66ada75ea651124a39b9c61d67b9b8d3c",
+      "bytes": 6203218,
+      "archive": "inputs/e986bd0df528681b49021bf793f762b66ada75ea651124a39b9c61d67b9b8d3c.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/37cf8049b237e8fe97ad73a2418513e37f318b7e/adblock/ultimate.txt"
     },
     "hagezi-threat-intelligence": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt",
       "attribution": "HaGeZi, HaGeZi DNS Blocklists",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE",
-      "sha256": "8f38ddfe76c5d08a367c322ba6d08b958070d2ed9e683ff0d3cc0e0cd442c149",
-      "bytes": 18087511,
-      "archive": "inputs/8f38ddfe76c5d08a367c322ba6d08b958070d2ed9e683ff0d3cc0e0cd442c149.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/2b480c757b826f07cdba954273a8b7f1db5958d4/adblock/tif.txt"
+      "sha256": "7dd1deb589a65811ded584fdbb090c6a4575758b8e5c6317079b91075d6436d4",
+      "bytes": 21713253,
+      "archive": "inputs/7dd1deb589a65811ded584fdbb090c6a4575758b8e5c6317079b91075d6436d4.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/hagezi/dns-blocklists/37cf8049b237e8fe97ad73a2418513e37f318b7e/adblock/tif.txt"
     },
     "oisd-big": {
       "url": "https://big.oisd.nl/",
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "ddf265dc4accbafa941a31bd8151affae6e303fa20dd7a1ccac43505c1b7926f",
-      "bytes": 4789059,
-      "archive": "inputs/ddf265dc4accbafa941a31bd8151affae6e303fa20dd7a1ccac43505c1b7926f.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9db9ab6d0c5aff61b1b00c634b7932c89df7ffcf/abp_big.txt"
+      "sha256": "248522612d1b70af2cd3bf2a41501b8cb1a6150ff8489d3d52752486c2673353",
+      "bytes": 4798205,
+      "archive": "inputs/248522612d1b70af2cd3bf2a41501b8cb1a6150ff8489d3d52752486c2673353.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/205ada1ec2d78c140d3b1d7cfd3093bd4e2e35b4/abp_big.txt"
     },
     "oisd-small": {
       "url": "https://small.oisd.nl/",
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "4ec46474c11881960d542aa28715bc865bfb3b7f780c60449b3a41948f9e8eda",
-      "bytes": 1444072,
-      "archive": "inputs/4ec46474c11881960d542aa28715bc865bfb3b7f780c60449b3a41948f9e8eda.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9db9ab6d0c5aff61b1b00c634b7932c89df7ffcf/abp_small.txt"
+      "sha256": "1cb84819f97eb81b1377a99175d6a153f14d76f428194c3c3d41aa750b874310",
+      "bytes": 1451324,
+      "archive": "inputs/1cb84819f97eb81b1377a99175d6a153f14d76f428194c3c3d41aa750b874310.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/205ada1ec2d78c140d3b1d7cfd3093bd4e2e35b4/abp_small.txt"
     },
     "oisd-nsfw": {
       "url": "https://nsfw.oisd.nl/",
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "76e38df8acfaa163b33158bfc57812986c4fb4fd716889dc27d4586915c155b0",
-      "bytes": 8816671,
-      "archive": "inputs/76e38df8acfaa163b33158bfc57812986c4fb4fd716889dc27d4586915c155b0.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9db9ab6d0c5aff61b1b00c634b7932c89df7ffcf/abp_nsfw.txt"
+      "sha256": "e453a3f216c3a3131e764035c1295f8166813839f7620ca8d780720323dc4fb0",
+      "bytes": 8953253,
+      "archive": "inputs/e453a3f216c3a3131e764035c1295f8166813839f7620ca8d780720323dc4fb0.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/205ada1ec2d78c140d3b1d7cfd3093bd4e2e35b4/abp_nsfw.txt"
     },
     "oisd-nsfw-small": {
       "url": "https://nsfw-small.oisd.nl/",
       "attribution": "OISD, Stephan van Ruth",
       "license": "GPL-3.0",
       "licenseUrl": "https://github.com/sjhgvr/oisd/blob/main/LICENSE",
-      "sha256": "b3c464830c25a572af95a2e37dbf6a08d511db69fe8b1bbb2d87ef1a2e33959c",
-      "bytes": 285597,
-      "archive": "inputs/b3c464830c25a572af95a2e37dbf6a08d511db69fe8b1bbb2d87ef1a2e33959c.txt",
-      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/9db9ab6d0c5aff61b1b00c634b7932c89df7ffcf/abp_nsfw_small.txt"
+      "sha256": "9d96e14299382a58575e01861ef461da0dc896afe2ff0aa3f0a102274909e434",
+      "bytes": 288249,
+      "archive": "inputs/9d96e14299382a58575e01861ef461da0dc896afe2ff0aa3f0a102274909e434.txt",
+      "immutableUrl": "https://raw.githubusercontent.com/sjhgvr/oisd/205ada1ec2d78c140d3b1d7cfd3093bd4e2e35b4/abp_nsfw_small.txt"
     },
     "politie-dns": {
       "url": "https://politie-dns.fournine.nl/politie-adguard.txt",
       "attribution": "Politie NL - Bekende malafide handelspartijen (served by Fournine)",
       "license": "GPL-3.0",
       "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
-      "sha256": "e134df4dda300aebe3de00adf551af92df2fa6f17f88a27d2c2c9f90be9dbe7f",
-      "bytes": 3732,
-      "archive": "inputs/e134df4dda300aebe3de00adf551af92df2fa6f17f88a27d2c2c9f90be9dbe7f.txt",
+      "sha256": "af7b78bbe438534802ad4b8fc70fce643dd2107b9812dcf01c5c14acdcfc185b",
+      "bytes": 3765,
+      "archive": "inputs/af7b78bbe438534802ad4b8fc70fce643dd2107b9812dcf01c5c14acdcfc185b.txt",
       "immutableUrl": null
     }
   }

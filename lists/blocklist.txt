@@ -2,8 +2,8 @@
 ! Description: Independent AdGuard Home blocklist.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-02T21:30:39.242Z
-! Rule count: 169
+! Last updated: 2026-12-04T01:03:44.631Z
+! Rule count: 171
 ! External source count: 1
 ! Format: AdGuard Home DNS filtering rules
 ! Detailed attribution: https://raw.githubusercontent.com/westridaz/Unified-DNS/production/attribution/blocklist.txt
@@ -67,6 +67,7 @@
 ||huisblossom.com^
 ||huistechnica.com^
 ||isoprogaming.net^
+||jdnbjlgk.shop^
 ||jkdbed.com^
 ||kamagra-kopen.nl^
 ||kamagrajellyshop.com^
@@ -86,6 +87,7 @@
 ||licentiedeals.com^
 ||little-dutch.it.com^
 ||little-dutch.nlverkoop.com^
+||livavito.com^
 ||lumahout.com^
 ||luxepsourliving.com^
 ||luxnltabakshop.sumupstore.com^
