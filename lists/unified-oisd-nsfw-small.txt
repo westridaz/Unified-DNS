@@ -2,8 +2,8 @@
 ! Description: Adult-content filtering limited by OISD to names in the Tranco top million.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-05T08:44:52.126Z
-! Rule count: 16542
+! Last updated: 2026-12-05T15:33:38.488Z
+! Rule count: 16549
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612050419
+! Upstream: ! Version: 202612051521
 ! Upstream: ! Title: oisd nsfw_small
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 16546
-! Upstream: ! Last modified: 2026-12-05T04:19:01+0000
+! Upstream: ! Entries: 16553
+! Upstream: ! Last modified: 2026-12-05T15:21:48+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -122,6 +122,7 @@
 ||1baiser.com^
 ||1boyz.com^
 ||1by-day.com^
+||1cinta.app^
 ||1filmy4wep.store^
 ||1filmyfly.online^
 ||1hanime.com^
@@ -133,6 +134,7 @@
 ||1pondo.tv^
 ||1porn.press^
 ||1publicagent.com^
+||1rokok.vip^
 ||1sextube.com^
 ||1went.net^
 ||1xxxmalayalam.com^
@@ -340,6 +342,7 @@
 ||6eros.live^
 ||6kea.com^
 ||6mature9.com^
+||6okwin333.com^
 ||6relax.de^
 ||6today.de^
 ||6xnxx.pro^
@@ -461,6 +464,7 @@
 ||aagmaalx.org^
 ||aagmal.mom^
 ||aamchor.com^
+||abang918.net^
 ||abangspin.org^
 ||abbdsm.com^
 ||abbdsm.net^
@@ -977,6 +981,7 @@
 ||aporntube.com^
 ||aporntv.com^
 ||apornvideo.com^
+||appyssinia.com^
 ||apyar.org^
 ||aquahere.com^
 ||arab-sex.online^
@@ -2003,6 +2008,7 @@
 ||bokepindoav.com^
 ||bokepindoh.cash^
 ||bokepindoh.coupons^
+||bokepindoh.date^
 ||bokepindoh.design^
 ||bokepindoh.fitness^
 ||bokepindoh.team^
@@ -2043,6 +2049,7 @@
 ||bokepmun.com^
 ||bokepnoz.co^
 ||bokepnoz.in^
+||bokepnoz.net^
 ||bokepome.com^
 ||bokepon.com^
 ||bokeppemersatu.net^
