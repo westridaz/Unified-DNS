@@ -12,5 +12,5 @@
 ! License: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
 ! Upstream: ! Title: Politie NL - Bekende malafide handelspartijen
 ! Upstream: ! Bron: https://www.politie.nl/aangifte-of-melding-doen/bekende-malafide-handelspartijen.html
-! Upstream: ! Gegenereerd: 2026-12-04
-! Upstream: ! Unieke domeinen: 172
+! Upstream: ! Gegenereerd: 2026-12-05
+! Upstream: ! Unieke domeinen: 173

@@ -1,10 +1,10 @@
 [Adblock Plus]
-! Version: 202612041343
+! Version: 202612050034
 ! Title: oisd nsfw_small
 ! Description: Block. Don't break.
 ! Syntax: Adblock Plus Filter List
-! Entries: 16584
-! Last modified: 2026-12-04T13:43:24+0000
+! Entries: 16646
+! Last modified: 2026-12-05T00:34:02+0000
 ! Expires: 1 hours
 ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Maintainer: Stephan van Ruth
@@ -42,6 +42,7 @@
 ||123doujin.com^
 ||123video.nl^
 ||125av.cc^
+||12cuci.pro^
 ||12milf.com^
 ||141go161.com^
 ||141jav.com^
@@ -114,6 +115,7 @@
 ||1imgporn.site^
 ||1kejian.com^
 ||1kkk.com^
+||1mcuci.org^
 ||1passforallsites.com^
 ||1pondo.tv^
 ||1porn.press^
@@ -258,14 +260,17 @@
 ||4ksex.me^
 ||4ktwo.co^
 ||4ktwo.com^
+||4kvm.net^
 ||4play.to^
 ||4porn.com^
 ||4porncomic.com^
 ||4tube.com^
 ||4tunaporn.com^
 ||4wank.com^
+||4yt.net^
 ||505xxx.net^
 ||50plusmilfs.com^
+||512wine.com^
 ||51aw.com^
 ||51baoliao01.com^
 ||51baoyang.cc^
@@ -282,18 +287,21 @@
 ||5278.cc^
 ||52apian.com^
 ||52av.one^
+||52shuwang.com^
 ||52sofa.tv^
 ||53yz.com^
 ||55comic.com^
 ||56.com^
 ||57cg4.com^
 ||57duanju.net^
+||58daixiu.com^
 ||58t.net^
 ||5ch.fun^
 ||5ddd.com^
 ||5gays.com^
 ||5kporn.com^
 ||5lxtv.com^
+||5nd.com^
 ||5porno.top^
 ||5starhdporn.com^
 ||5starsporn.club^
@@ -422,6 +430,7 @@
 ||a3menage.com^
 ||a4ktube.com^
 ||aabb.com^
+||aabook.net^
 ||aabook.xyz^
 ||aagmaal.bz^
 ||aagmaal.club^
@@ -439,6 +448,7 @@
 ||aagmaalx.org^
 ||aagmal.mom^
 ||aamchor.com^
+||abangspin.org^
 ||abbdsm.com^
 ||abbdsm.net^
 ||abbywinters.com^
@@ -679,6 +689,7 @@
 ||alexysexy.com^
 ||alfacams.live^
 ||alicejapan.co.jp^
+||alicesw.com^
 ||alicesw.tw^
 ||alive-video.com^
 ||alivegore.com^
@@ -1324,6 +1335,7 @@
 ||avwikidb.com^
 ||avxee.com^
 ||avyoufin.com^
+||avzoku.com^
 ||aw-strip.com^
 ||awtb.cloud^
 ||axintim.ru^
@@ -1478,6 +1490,7 @@
 ||bangtubevideos.com^
 ||bangvan.com^
 ||bangyoulater.net^
+||bannedbook.org^
 ||bannedsextapes.com^
 ||banyoqueen.com^
 ||bao116.com^
@@ -1758,6 +1771,7 @@
 ||bigboobbettys.com^
 ||bigboobbundle.com^
 ||bigboobporn.com^
+||bigboobs.pink^
 ||bigboobs.pro^
 ||bigboobsalert.com^
 ||bigboobsfilm.com^
@@ -1813,6 +1827,7 @@
 ||bingato.com^
 ||bingbokep.co^
 ||bingbokep.com^
+||bingfong.com^
 ||binorsemok.net^
 ||bintang44.asia^
 ||biporn.com^
@@ -1826,6 +1841,7 @@
 ||bizarroporno.com^
 ||bizarropornos.com^
 ||bjjtbs.com^
+||bjyou4122.com^
 ||bl-archive.net^
 ||blablacams.com^
 ||black-fuck.net^
@@ -3203,6 +3219,7 @@
 ||danexxx.com^
 ||dankwank.net^
 ||danude.com^
+||dapatcuci.co^
 ||dar.az^
 ||darkblam.com^
 ||darkcruising.com^
@@ -3746,6 +3763,7 @@
 ||ecchi-doujin.com^
 ||eccie.net^
 ||ecdwm.com^
+||ece8.com^
 ||echappeesbulles.com^
 ||echtsexgeschichten.net^
 ||ecn.com^
@@ -3860,7 +3878,9 @@
 ||ero-video.net^
 ||ero.to^
 ||ero18x.com^
+||eroanime-movie.com^
 ||eroanimelist.com^
+||eroarcade.com^
 ||eroasia.org^
 ||eroasmr.com^
 ||erobella.com^
@@ -5327,6 +5347,7 @@
 ||gifmeat.com^
 ||gifporntube.com^
 ||gifreels.com^
+||gifruo.com^
 ||gifsauce.com^
 ||gifsex.ru^
 ||gifsfor.com^
@@ -5387,6 +5408,7 @@
 ||glam0ur.net^
 ||glamcambabes.com^
 ||glamino.com^
+||glamoroustube.com^
 ||glamose.com^
 ||glamourhound.com^
 ||glavideos.com^
@@ -5737,6 +5759,7 @@
 ||hdmaturetube.com^
 ||hdmaturetube.tv^
 ||hdmgdj.app^
+||hdmgdj.vip^
 ||hdmilfporn.com^
 ||hdmomtube.com^
 ||hdmove99.com^
@@ -6046,6 +6069,7 @@
 ||hf-sports.com^
 ||hfktz.com^
 ||hgays.com^
+||hgdju.com^
 ||hggard.com^
 ||hhdxg.com^
 ||hi-ass.com^
@@ -6454,6 +6478,7 @@
 ||huangguoai.fit^
 ||huangguodrama.ai^
 ||huarenjie.com^
+||huarenok.com^
 ||huarw.com^
 ||huashi6.com^
 ||hubetubex.com^
@@ -6800,6 +6825,7 @@
 ||italianporn.mobi^
 ||itamilchat.com^
 ||itchyforum.com^
+||itingshu.net^
 ||itnaked.com^
 ||itotii.com^
 ||itpornit.com^
@@ -6810,6 +6836,7 @@
 ||itsmyfetish.com^
 ||itspov.com^
 ||itsrealamateurs.com^
+||ivseek.com^
 ||ivysociete.com^
 ||iw01.xyz^
 ||iwank.tv^
@@ -7297,6 +7324,7 @@
 ||jpvy.org^
 ||jrants.com^
 ||jsutandy.com^
+||jsymkj.com^
 ||jthem.com^
 ||juegosporno.us^
 ||juegosxxxgratis.com^
@@ -7467,6 +7495,7 @@
 ||keezmovie.bond^
 ||keezmovies.com^
 ||keithhacks.cyou^
+||kekenet.com^
 ||keksik.me^
 ||kelasmalam.net^
 ||kellymadison.com^
@@ -7674,6 +7703,7 @@
 ||lafranceapoil.com^
 ||laidhub.com^
 ||laiporn.com^
+||laisd.com^
 ||lakshainternational.com^
 ||lala49.org^
 ||lalamasa.com^
@@ -8122,6 +8152,7 @@
 ||magyarporno.tv^
 ||magyarsex.hu^
 ||magyarszex.com^
+||mahajataha.com^
 ||maheir.com^
 ||mainbabes.com^
 ||mainhub.com^
@@ -8172,6 +8203,7 @@
 ||manga18.me^
 ||manga18fx.com^
 ||manga18x.net^
+||mangacopy.com^
 ||mangadass.com^
 ||mangadna.com^
 ||mangaforfree.com^
@@ -8647,6 +8679,7 @@
 ||mj2c.com^
 ||mjav24.com^
 ||mkiska.name^
+||mkzhan.com^
 ||mlft.cn^
 ||mlive24s.com^
 ||mlive3211.org^
@@ -8912,6 +8945,7 @@
 ||myavlive.com^
 ||mybabes.ai^
 ||mybigtitsbabes.com^
+||mybos.cc^
 ||mybro.tv^
 ||mycams.com^
 ||mycamtv.com^
@@ -9240,6 +9274,7 @@
 ||newmaturexxx.shop^
 ||newmfx.com^
 ||newmilfpornpics.com^
+||newmitbbs.com^
 ||newnaughtyneighbors.com^
 ||newporncams.com^
 ||newporno.com^
@@ -9363,6 +9398,7 @@
 ||nordestinas.com^
 ||noreply.cafe^
 ||norwex.com^
+||nosetime.com^
 ||nosexo.com^
 ||nostringsattached.com^
 ||not.fans^
@@ -11305,6 +11341,7 @@
 ||pulandit.com^
 ||pulptoon.com^
 ||pulsehush.com^
+||puma777.online^
 ||pumpmilf.com^
 ||punci.tv^
 ||punga.club^
@@ -11388,6 +11425,7 @@
 ||qingdaonongyedaxue.com^
 ||qinglanhua2026.com^
 ||qingse.one^
+||qiubiaoqing.com^
 ||qizlar.vip^
 ||qkgn360.com^
 ||qlust.com^
@@ -11435,6 +11473,7 @@
 ||r34anim.com^
 ||r34booru.com^
 ||r34comix.com^
+||r3sub.com^
 ||r51.com^
 ||rabbitpre.com^
 ||rabbitscams.sex^
@@ -11482,6 +11521,7 @@
 ||rapetubgallery.com^
 ||rapidpornvideos.com^
 ||rare-jav.com^
+||rareaddress.org^
 ||raregayporn.com^
 ||rarepornmovies.com^
 ||rarepornsex.com^
@@ -11581,6 +11621,7 @@
 ||redputa.com^
 ||redroomnashville.com^
 ||redteenporn.com^
+||redtraffic.xyz^
 ||redtube.blog^
 ||redtube.com^
 ||redtube.com.br^
@@ -11606,6 +11647,7 @@
 ||reference-sexe.com^
 ||reflectivedesire.com^
 ||regal33.co^
+||regal33.com^
 ||reifefrauen.com^
 ||reimu.net^
 ||relatos.cam^
@@ -11684,6 +11726,7 @@
 ||rosa-rossa.com^
 ||rosavip.com.br^
 ||rosemarydoll.com^
+||rosepic.vip^
 ||rosextube.com^
 ||roshutu-shuuti.net^
 ||roshy.live^
@@ -11694,6 +11737,7 @@
 ||rou.video^
 ||roughhentai.com^
 ||roughporn.me^
+||roum29.xyz^
 ||rouman5.com^
 ||rouvb1.xyz^
 ||rouwennp.info^
@@ -11834,6 +11878,7 @@
 ||rvolchansk.ru^
 ||rw5.cc^
 ||rylskyart.com^
+||ryusyutsuzousan.jp^
 ||ryuugames.com^
 ||s-forum.biz^
 ||s7gaek.cc^
@@ -12751,6 +12796,7 @@
 ||shraraa.com^
 ||shrmha.com^
 ||shrmha.pro^
+||shuaito.love^
 ||shufaii.com^
 ||shufflesex.com^
 ||shuqi.com^
@@ -12934,6 +12980,8 @@
 ||some.porn^
 ||someav.com^
 ||someonesister.com^
+||songyedu.com^
+||songyeshu.com^
 ||sonovinhasbr.com^
 ||soolakhi.com^
 ||sooshong.com^
@@ -13031,6 +13079,7 @@
 ||ssm.fun^
 ||sstory.vip^
 ||ssuu.uk^
+||stacked.com^
 ||stallionanimalxxx.com^
 ||starscams.com^
 ||starsx.fr^
@@ -13172,6 +13221,7 @@
 ||subthai-av.com^
 ||succubx.com^
 ||suckinghat.com^
+||sudugu.cc^
 ||sugarbabes.tv^
 ||sugardaddymeet.com^
 ||sugarinstant.com^
@@ -13337,6 +13387,7 @@
 ||tamilxxx.top^
 ||tamodking.com^
 ||tangas3d.com^
+||tangdou.com^
 ||tango.me^
 ||tangonude.com^
 ||tangthon.com^
@@ -14110,6 +14161,7 @@
 ||tybito.com^
 ||tyciis.com^
 ||tyler-brown.com^
+||tyyszy.com^
 ||u18chan.com^
 ||u3c3.com^
 ||u8888one.baby^
@@ -14117,6 +14169,7 @@
 ||uaa.com^
 ||uanal.com^
 ||uberhorny.com^
+||ubetclub.com^
 ||udvl.com^
 ||uesese.cn^
 ||ufilmizle.com^
@@ -14139,6 +14192,7 @@
 ||uiporn.com^
 ||uiporn.net^
 ||ujizz.xxx^
+||uk-bet.com^
 ||uk-mistresses.com^
 ||ukadultzone.com^
 ||ukchat.co.uk^
@@ -14204,6 +14258,7 @@
 ||undress.ws^
 ||undress.xxx^
 ||undress.zone^
+||uni-hankyu.com.tw^
 ||uniform-porn.net^
 ||universblack.com^
 ||univervideo.com^
@@ -14273,7 +14328,6 @@
 ||uzporn.top^
 ||uzporna.site^
 ||uzpornhub.asia^
-||uzpornhub.pics^
 ||uzpornhub.pro^
 ||uzpornhub.site^
 ||uzpornhub.top^
@@ -14656,6 +14710,7 @@
 ||w4nker.com^
 ||w4nkr.com^
 ||wa9k.com^
+||waaw.to^
 ||wadtube.com^
 ||wahmbahm.com^
 ||waifubitches.com^
@@ -14872,6 +14927,10 @@
 ||wmrtvst.com^
 ||wn01.cfd^
 ||wn01.shop^
+||wn09.cfd^
+||wn09.shop^
+||wn10.cfd^
+||wn10.shop^
 ||wnacg.com^
 ||wnacg.site^
 ||wnflb2023.com^
@@ -14879,6 +14938,7 @@
 ||womananimalporn.cyou^
 ||women-single.club^
 ||womennaked.net^
+||won555.vip^
 ||wonderclub.com^
 ||wonedine.com^
 ||wonporn.com^
@@ -15213,6 +15273,7 @@
 ||xialamh.com^
 ||xiami.com^
 ||xiangzhuini.com^
+||xiaodutv.com^
 ||xiaohuangniao.me^
 ||xiaomengai.com^
 ||xiaoxinseo.com^
@@ -16480,6 +16541,7 @@
 ||zeyvid.com^
 ||zflas.com^
 ||zhaopin17.com^
+||zhejianglong.com^
 ||zhentube.com^
 ||zhizhu.vip^
 ||zhonshida.com^

@@ -1,39 +1,39 @@
 ### Production statistics
 
-Last successful publication (timestamp recorded before push): 2026-12-04T14:47:07.394Z
+Last successful publication (timestamp recorded before push): 2026-12-05T00:55:47.077Z
 
-Build duration: 33607 ms
+Build duration: 31039 ms
 
-1764136 unique blocked domain entries across 11 subscriptions.
-2516838 blocking rules, 0 exceptions, 752702 cross-subscription duplicate domain entries.
+1600841 unique blocked domain entries across 11 subscriptions.
+2347658 blocking rules, 0 exceptions, 746817 cross-subscription duplicate domain entries.
 
 | Profile | Blocking | Exceptions | Rejected inputs | Exact duplicate inputs | Bytes | Rule change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| light | 87958 | 0 | 0 | 0 | 2165053 | 7075 |
-| normal | 179690 | 0 | 0 | 0 | 4216399 | 2097 |
-| pro | 230105 | 0 | 0 | 0 | 5334132 | 6041 |
-| ultimate | 274391 | 0 | 1 | 0 | 6323898 | 5421 |
-| security | 1015266 | 0 | 5 | 0 | 21298728 | -19808 |
-| oisd-big | 212531 | 0 | 0 | 0 | 4792079 | -433 |
-| oisd-small | 64202 | 0 | 0 | 0 | 1457169 | 202 |
-| oisd-nsfw | 435943 | 0 | 4 | 0 | 8933115 | 970 |
-| oisd-nsfw-small | 16580 | 0 | 4 | 0 | 289020 | 9 |
-| blocklist | 172 | 0 | 0 | 0 | 4136 | 1 |
+| light | 87888 | 0 | 0 | 0 | 2163601 | -70 |
+| normal | 179672 | 0 | 0 | 0 | 4217451 | -18 |
+| pro | 229754 | 0 | 0 | 0 | 5328164 | -351 |
+| ultimate | 273937 | 0 | 1 | 0 | 6314620 | -454 |
+| security | 841528 | 0 | 5 | 0 | 17583096 | -173738 |
+| oisd-big | 213718 | 0 | 0 | 0 | 4819723 | 1187 |
+| oisd-small | 64299 | 0 | 0 | 0 | 1459394 | 97 |
+| oisd-nsfw | 440047 | 0 | 4 | 0 | 9000310 | 4104 |
+| oisd-nsfw-small | 16642 | 0 | 4 | 0 | 289972 | 62 |
+| blocklist | 173 | 0 | 0 | 0 | 4155 | 1 |
 | allowlist | 0 | 0 | 0 | 0 | 555 | 0 |
 
 | Source | Availability | Attempts | Download ms | Valid inputs | Rejected inputs | Size check |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| hagezi-light | downloaded | 1 | 318 | 87958 | 0 | normal |
+| hagezi-light | downloaded | 1 | 382 | 87888 | 0 | normal |
 | custom-blacklist | local | 0 | — | 0 | 0 | local |
 | custom-whitelist | local | 0 | — | 0 | 0 | local |
-| hagezi-normal | downloaded | 1 | 39 | 179690 | 0 | normal |
-| hagezi-pro | downloaded | 1 | 42 | 230105 | 0 | normal |
-| hagezi-ultimate | downloaded | 1 | 40 | 274391 | 1 | normal |
-| hagezi-threat-intelligence | downloaded | 1 | 129 | 1015266 | 5 | normal |
-| oisd-big | downloaded | 1 | 1380 | 212531 | 0 | normal |
-| oisd-small | downloaded | 1 | 1204 | 64202 | 0 | normal |
-| oisd-nsfw | downloaded | 1 | 1641 | 436333 | 4 | normal |
-| oisd-nsfw-small | downloaded | 1 | 844 | 16580 | 4 | normal |
+| hagezi-normal | downloaded | 1 | 78 | 179672 | 0 | normal |
+| hagezi-pro | downloaded | 1 | 85 | 229754 | 0 | normal |
+| hagezi-ultimate | downloaded | 1 | 104 | 273937 | 1 | normal |
+| hagezi-threat-intelligence | downloaded | 1 | 110 | 841528 | 5 | normal |
+| oisd-big | downloaded | 1 | 1444 | 213718 | 0 | normal |
+| oisd-small | downloaded | 1 | 1238 | 64299 | 0 | normal |
+| oisd-nsfw | downloaded | 1 | 1533 | 440427 | 4 | normal |
+| oisd-nsfw-small | downloaded | 1 | 823 | 16642 | 4 | normal |
 | blocklist | local | 0 | — | 0 | 0 | local |
-| politie-dns | downloaded | 1 | 1934 | 172 | 0 | normal |
+| politie-dns | downloaded | 1 | 1953 | 173 | 0 | normal |
 | allowlist | local | 0 | — | 0 | 0 | local |
