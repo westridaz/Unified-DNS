@@ -2,8 +2,8 @@
 ! Description: OISD’s broader adult-content list, for installations that explicitly want this filtering.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-05T00:55:05.624Z
-! Rule count: 440047
+! Last updated: 2026-12-05T08:44:52.126Z
+! Rule count: 440096
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612050033
+! Upstream: ! Version: 202612050812
 ! Upstream: ! Title: oisd nsfw
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 440431
-! Upstream: ! Last modified: 2026-12-05T00:33:43+0000
+! Upstream: ! Entries: 440480
+! Upstream: ! Last modified: 2026-12-05T08:12:19+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -3013,6 +3013,7 @@
 ||163-com.com^
 ||163cn.cc^
 ||163et.com^
+||163kj.top^
 ||163piyi.com^
 ||163yp.com^
 ||163zw.net^
@@ -4771,6 +4772,7 @@
 ||1ln.cc^
 ||1lnnwc.garden^
 ||1luotxz.cc^
+||1luse5.net^
 ||1lylc7.garden^
 ||1m-led.com^
 ||1m0728.cc^
@@ -5243,6 +5245,7 @@
 ||1vp1ri.garden^
 ||1vqtgwz5.cyou^
 ||1vr3wqe0u.garden^
+||1vtr.com^
 ||1vulve-poilue.com^
 ||1w0fvq.garden^
 ||1w22.com^
@@ -5912,6 +5915,7 @@
 ||2257compliance.com^
 ||2257compliance.org^
 ||2257snap.com^
+||2258k.com^
 ||225az.com^
 ||225eeyyy.com^
 ||225g.com^
@@ -5959,6 +5963,7 @@
 ||22a28.com^
 ||22a877.cc^
 ||22andontheshelf.blogspot.com^
+||22aud.com^
 ||22av.biz^
 ||22av.me^
 ||22burlington.com^
@@ -8276,6 +8281,7 @@
 ||333542.xyz^
 ||333650.com^
 ||333652.xyz^
+||333653.xyz^
 ||333661.xyz^
 ||333671.xyz^
 ||333672.xyz^
@@ -12476,6 +12482,7 @@
 ||51aw.com^
 ||51aw34.com^
 ||51aw35.com^
+||51aw37.com^
 ||51awb32.com^
 ||51awb38.com^
 ||51awb42.com^
@@ -12638,6 +12645,7 @@
 ||51cgo26.com^
 ||51cgo6.com^
 ||51cgsex.cc^
+||51cgvipi.cloud^
 ||51cgw.com^
 ||51cgw.lat^
 ||51cgw1b.cc^
@@ -12650,6 +12658,7 @@
 ||51cgw7.cc^
 ||51cgwakk.wiki^
 ||51cgwcg.com^
+||51cgwi.cloud^
 ||51cgxxx.cc^
 ||51cgy1.com^
 ||51cgy10.com^
@@ -12726,6 +12735,7 @@
 ||51chiguabaoliaoa.cn^
 ||51chiguabaoliaoi.cn^
 ||51chiguaju-app.cn^
+||51chiguar.hl.cn^
 ||51chiguaw.org^
 ||51chiguaw1.com^
 ||51chiguaw2.com^
@@ -12868,6 +12878,7 @@
 ||51gprsmodem.com^
 ||51greater.com^
 ||51gsex.com^
+||51guai.cloud^
 ||51guatangji.com^
 ||51guatiao.com^
 ||51guohe.cn^
@@ -13002,6 +13013,7 @@
 ||51mix.com^
 ||51mizhuan.com^
 ||51mogaijukan-app.cn^
+||51mogaijukan-go.cn^
 ||51mou.com^
 ||51mvp.xyz^
 ||51mydao.com^
@@ -13767,6 +13779,7 @@
 ||560sp.com^
 ||560uu.com^
 ||560xxx.cc^
+||561956.com^
 ||561ee.com^
 ||561tt.com^
 ||561uu.com^
@@ -14089,6 +14102,7 @@
 ||58maomg.com^
 ||58oaem.garden^
 ||58opp3.garden^
+||58or.com^
 ||58paly.com^
 ||58pc0.cn^
 ||58ph.cc^
@@ -15007,6 +15021,7 @@
 ||636xd.com^
 ||63721685.xyz^
 ||63739.gay^
+||637759.com^
 ||637860.cn^
 ||637tt.com^
 ||637xe.com^
@@ -15725,6 +15740,7 @@
 ||69bnbn.com^
 ||69bokep2016.blogspot.com^
 ||69bokepindo.com^
+||69book.net^
 ||69boys.com^
 ||69brazil.blogspot.com^
 ||69cafe.lol^
@@ -16978,6 +16994,7 @@
 ||756wx.com^
 ||756xe.com^
 ||756yu.com^
+||757.ag^
 ||75717.cc^
 ||757194559.blogspot.com^
 ||757xe.com^
@@ -17041,6 +17058,7 @@
 ||761yu.com^
 ||762hs.com^
 ||762xe.com^
+||762yp.vip^
 ||762yu.com^
 ||763982.cc^
 ||763d.top^
@@ -18773,6 +18791,7 @@
 ||86mtvs.garden^
 ||86p8t3.garden^
 ||86pass.com^
+||86pj.cn^
 ||86q3nb.cn^
 ||86r.top^
 ||86sme.com^
@@ -19311,6 +19330,7 @@
 ||8cmh.xyz^
 ||8cp010.com^
 ||8csk.net^
+||8csk.org^
 ||8cw.top^
 ||8czx.com^
 ||8d.com.tw^
@@ -20055,6 +20075,7 @@
 ||91aijubei.cn^
 ||91aijubei.com^
 ||91aijule.cn^
+||91aijuting.cn^
 ||91aijutv.com^
 ||91aijuxing.com^
 ||91aijuyun.cn^
@@ -20088,6 +20109,7 @@
 ||91bancai.com^
 ||91baol11.com^
 ||91baol15.com^
+||91baol24.com^
 ||91baol9.com^
 ||91bb.xyz^
 ||91bbr.com^
@@ -20095,6 +20117,7 @@
 ||91bee.top^
 ||91bestporn.com^
 ||91bjav.com^
+||91bl10.com^
 ||91bla1.com^
 ||91blc.com^
 ||91blv.com^
@@ -20456,6 +20479,7 @@
 ||91juwan.com^
 ||91juwo.com^
 ||91juxiang.com^
+||91juxiangge.com^
 ||91juxinban.cn^
 ||91juxing.cn^
 ||91juxuan.com^
@@ -20545,6 +20569,7 @@
 ||91md.vip^
 ||91md.website^
 ||91md1.cc^
+||91mdi.cloud^
 ||91mei.xyz^
 ||91mgdj.cc^
 ||91mgdj.com^
@@ -21907,6 +21932,7 @@
 ||965rr.com^
 ||965ss.com^
 ||966033.com^
+||9663777.com^
 ||966680.com^
 ||9666av.com^
 ||9666x.com^
@@ -21943,6 +21969,7 @@
 ||96sbt.com^
 ||96sex.com^
 ||96syf.com^
+||96win.co^
 ||96yz302.xyz^
 ||96yz93.xyz^
 ||96z.top^
@@ -25691,6 +25718,7 @@
 ||accuse.garden^
 ||accuse.ykhfccjyb.cc^
 ||accuseracii.blogspot.com^
+||accustomed.garden^
 ||accxxx.atspace.com^
 ||acdev.org^
 ||acdh.vip^
@@ -25698,6 +25726,7 @@
 ||acdyx.com^
 ||ace-cap.com^
 ||ace-shop.online^
+||ace4win.com^
 ||aceabd0.garden^
 ||acebannerxxx.com^
 ||acebiker.com^
@@ -25709,6 +25738,7 @@
 ||aceescortssheffield.co.uk^
 ||acegamers.info^
 ||acehbokepjav.blogspot.com^
+||acehighwin.com^
 ||acehtoto.lol^
 ||acemassage.net^
 ||acemkele.blogspot.com^
@@ -31474,6 +31504,7 @@
 ||aesexy.evergame.win^
 ||aesexy.run^
 ||aesthetic-feet.com^
+||aesthetic.garden^
 ||aestheticplasticsurgeonistanbul.xyz^
 ||aestheticsurgeryistanbul.xyz^
 ||aet081.sbs^
@@ -32075,6 +32106,7 @@
 ||agjf.top^
 ||agjkgl.com^
 ||agjlojd.com.cn^
+||agjmwhq.top^
 ||agkz279.com^
 ||aglaeagroupfetishandxxx.com^
 ||aglaeaproductions.com^
@@ -32150,6 +32182,7 @@
 ||agsexs.sbs^
 ||agssfj.com^
 ||agsw325.com^
+||agtek.com.pk^
 ||agu3000.com^
 ||aguadelunna.blogspot.com^
 ||aguafondetal.com^
@@ -37289,6 +37322,7 @@
 ||am863.top^
 ||am867.top^
 ||am878.top^
+||am8878.com^
 ||am896.sbs^
 ||am903.top^
 ||am906.top^
@@ -39517,6 +39551,7 @@
 ||amcollection.blogspot.com^
 ||amconjubou1978.blogspot.com^
 ||amcref.blogspot.com^
+||amdaa.cc^
 ||amdar.wtf^
 ||amdar.xyz^
 ||amdcbuilt.com^
@@ -44388,6 +44423,7 @@
 ||appee33.com^
 ||appee66.com^
 ||appenaagearu.blogspot.com^
+||appendix.garden^
 ||appetidfte.garden^
 ||appetite.garden^
 ||appetiteporn.com^
@@ -44505,6 +44541,7 @@
 ||apsgcaa.com^
 ||apshengjin.com^
 ||apshunlian.com^
+||apshuohai.com^
 ||apsjngf.cn^
 ||apsraindia.in^
 ||apt13gallery.com^
@@ -44577,6 +44614,7 @@
 ||aqu539.sbs^
 ||aqua-rentals.com^
 ||aqua-teens.top^
+||aquacityvn.vn^
 ||aquadecorum.ru^
 ||aquaentertainment.com^
 ||aquaenviropro.com^
@@ -44590,6 +44628,7 @@
 ||aquariusmen.blogspot.com^
 ||aquasmack.com^
 ||aquasystems.am^
+||aquatic.garden^
 ||aquaticteens.com^
 ||aquawomen.com^
 ||aqugvj.asia^
@@ -48950,6 +48989,7 @@
 ||askimyavas88.com^
 ||askimyavas91.com^
 ||askinxxx.ru^
+||askizmir.info^
 ||askjhhk.blogspot.com^
 ||askjolene.com^
 ||asklaptopfreak.com^
@@ -49797,6 +49837,7 @@
 ||atcuckold.com^
 ||atdiz.com^
 ||atdseed.com^
+||ate0fg062.garden^
 ||ate191.sbs^
 ||ateenpanties.com^
 ||ateenporn.net^
@@ -50463,9 +50504,12 @@
 ||aurorasnoangel.blogspot.com^
 ||aurorasnow.org^
 ||aurum.xxx^
+||aurum4khdporn.com^
 ||aurumescort.com^
+||aurumhdporn.com^
 ||auruminternationalhotelxian.cn^
 ||aurumpluvia.blogspot.com^
+||aurumsexporn.com^
 ||aus085.sbs^
 ||aus55.us^
 ||aus96.com^
@@ -51203,6 +51247,7 @@
 ||avcilaresc.com^
 ||avcilarescort.lol^
 ||avcilarescortadresi.xyz^
+||avcilarescortara6.xyz^
 ||avcilarescortara7.xyz^
 ||avcilarescortarax.com^
 ||avcilarescortbayan.net^
@@ -51360,6 +51405,7 @@
 ||avezdoshomens.blogspot.com^
 ||avezdoshomens2.blogspot.com^
 ||avfan.com^
+||avfan.tokyo^
 ||avfan02.com^
 ||avfan03.com^
 ||avfan04.com^
@@ -53365,6 +53411,7 @@
 ||b1391.com^
 ||b1392.com^
 ||b14emff.garden^
+||b1501.com^
 ||b154partouzeu887.free.fr^
 ||b16mol.garden^
 ||b18.de^
@@ -54162,6 +54209,7 @@
 ||baby-lopez-porn.pages.dev^
 ||baby-movie.info^
 ||baby-toys-online-shopping.blogspot.com^
+||baby1235.com^
 ||baby484.info^
 ||baby493.info^
 ||baby665.info^
@@ -58812,6 +58860,7 @@
 ||bdsmblco62.xyz^
 ||bdsmblco67.xyz^
 ||bdsmblco77.xyz^
+||bdsmblco83.xyz^
 ||bdsmblco9.xyz^
 ||bdsmblco97.xyz^
 ||bdsmbloc.club^
@@ -59736,6 +59785,7 @@
 ||be-street.com^
 ||be-up.net^
 ||be-xxxmovies.com^
+||be0oxf1.garden^
 ||be13.cc^
 ||be18.cc^
 ||be21.cc^
@@ -380657,7 +380707,6 @@
 ||tianyigl.top^
 ||tianyin888.com^
 ||tianyiqi.com^
-||tianyisheng.com.cn^
 ||tianyou.net.cn^
 ||tianyoutengfei.com^
 ||tianyu91.com^

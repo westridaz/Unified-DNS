@@ -178,5 +178,31 @@
     "enabled": true,
     "attribution": "Politie NL - Bekende malafide handelspartijen (served by Fournine)",
     "standaloneKind": "blocklist"
+  },
+  "external-e70556964925b652": {
+    "name": "AdAway default blocklist",
+    "description": "External DNS filtering source.",
+    "source": "https://adaway.org/hosts.txt",
+    "homepage": "https://github.com/AdAway/adaway.github.io/",
+    "license": "CC-BY-3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/legalcode",
+    "licenseReview": {
+      "evidenceUrl": "https://adaway.org/hosts.txt",
+      "documentSha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+      "sourceSha256": "8c925c37a5eaa5e1c582c76e12301797861addee5ad0fa0e6e46c9dd0136fe55",
+      "copyright": "",
+      "notice": "Kicelo, Dominik Schuermann.",
+      "modifications": "Unified-DNS normalizes DNS syntax (including exact-host conversion for hosts entries), validates, applies exclusions, deduplicates, sorts and combines rules. The source archive retains the unmodified input.",
+      "mutableScope": {
+        "format": "hosts",
+        "noticesSha256": "41e339ba6b379912e01b8f9c0db95a899a604880335a817786d0f7483881e4fd",
+        "identitySha256": "e4c65ab21abe9da768b8b94b4610a91dd0149c0a93287dd23dcdd9d37a8d748b"
+      }
+    },
+    "attribution": "AdAway default blocklist — Kicelo, Dominik Schuermann.",
+    "category": "general",
+    "type": "adblock",
+    "enabled": true,
+    "standaloneKind": "blocklist"
   }
 }
