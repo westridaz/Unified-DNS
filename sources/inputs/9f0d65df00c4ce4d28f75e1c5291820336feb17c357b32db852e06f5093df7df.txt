@@ -1,10 +1,10 @@
 [Adblock Plus]
-! Version: 202612051521
+! Version: 202612052342
 ! Title: oisd nsfw_small
 ! Description: Block. Don't break.
 ! Syntax: Adblock Plus Filter List
-! Entries: 16553
-! Last modified: 2026-12-05T15:21:48+0000
+! Entries: 16557
+! Last modified: 2026-12-05T23:42:14+0000
 ! Expires: 1 hours
 ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Maintainer: Stephan van Ruth
@@ -27,6 +27,7 @@
 ||100bucksbabes.com^
 ||100cucixxx.com^
 ||100pezd.net^
+||100porno.net^
 ||100shmar.net^
 ||101hotguys.com^
 ||1069boys.net^
@@ -928,6 +929,7 @@
 ||annatube.com^
 ||annoncelight.dk^
 ||ansuko.net^
+||antahvasna.com^
 ||antarvasna3.com^
 ||antarvasnaa.net^
 ||antarvasnakahani.net^
@@ -1990,6 +1992,7 @@
 ||bokepindo13.farm^
 ||bokepindo13.garden^
 ||bokepindo13.locker^
+||bokepindo13.motorcycles^
 ||bokepindo13.run^
 ||bokepindo13.world^
 ||bokepindo13.yachts^
@@ -2064,6 +2067,7 @@
 ||bokepviralindo.org^
 ||bokepvirals.com^
 ||bokepxxi.app^
+||bokon.to^
 ||bolaav.com^
 ||bolatino.com^
 ||boldph.com^

@@ -2,8 +2,8 @@
 ! Description: Smaller general-purpose OISD filtering focused on ads.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-05T15:33:38.488Z
-! Rule count: 64452
+! Last updated: 2026-12-06T00:00:07.987Z
+! Rule count: 64435
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612051519
+! Upstream: ! Version: 202612051908
 ! Upstream: ! Title: oisd small
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 64452
-! Upstream: ! Last modified: 2026-12-05T15:19:58+0000
+! Upstream: ! Entries: 64435
+! Upstream: ! Last modified: 2026-12-05T19:08:13+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -3470,7 +3470,6 @@
 ||acqmxcxtdlbaa.site^
 ||acquaintancemuffle.com^
 ||acquaintedpostman.com^
-||acquaintjokinglyscoring.com^
 ||acquirecardedsullen.com^
 ||acquiredcycle.com^
 ||acquiredeceasedundress.com^
@@ -7722,7 +7721,6 @@
 ||anguispee.shop^
 ||angularbufferattraction.com^
 ||angularpoppyrobbing.com^
-||angulusbarfly.cfd^
 ||angzmbiordhen.site^
 ||anileheman.cyou^
 ||anilibriaz.ru^
@@ -8795,7 +8793,6 @@
 ||atvvuchvbfkml.site^
 ||atvzlrwhmedpm.website^
 ||atwhiqmah.in^
-||atwitchtalisay.com^
 ||atwpnsdqxrmfx.site^
 ||aty.sohu.com^
 ||atyvapfwastoa.space^
@@ -9676,7 +9673,6 @@
 ||baztfhhqiuvttm.com^
 ||bb.lekumo.jp^
 ||bb2c68869a.com^
-||bb2fi7yr2fvt6mry.rest^
 ||bb2k0pq1vf.com^
 ||bb3d97785c.com^
 ||bb4ytxk9.xyz^
@@ -13019,7 +13015,6 @@
 ||cheezwhiz.z9.web.core.windows.net^
 ||chefs-kitchen.co.uk^
 ||cheftoondiligord.site^
-||chelaepentrit.click^
 ||chemicalssmuglyuntying.com^
 ||chenfbdjnlypd.site^
 ||chengaib.net^
@@ -18010,7 +18005,6 @@
 ||dive77kt.com^
 ||divedsurprisinglythermometer.com^
 ||divekcl7q9fxi.cloudfront.net^
-||divellictuate.com^
 ||diverecollection.com^
 ||dividedscientific.com^
 ||divingamends.com^
@@ -24813,7 +24807,6 @@
 ||gresrv.com^
 ||gretalimbas.com^
 ||greyaxgqpraqj.website^
-||greyscassenaoutsift.cyou^
 ||greystripe.com^
 ||grf.easyhash.io^
 ||grfpr.com^
@@ -27927,7 +27920,6 @@
 ||infantilecombination.com^
 ||infantiletransition.com^
 ||infectiontuition.com^
-||infeeddumbcow.com^
 ||infeltcrestal.com^
 ||inferbrevityoption.com^
 ||inferior-stick.com^
@@ -30727,7 +30719,6 @@
 ||kkzittnph.com^
 ||kkzsewwbrnuhg.website^
 ||kl.67it.com^
-||klausacrity.cyou^
 ||klaushydra.com^
 ||klcdoqvajycbg.site^
 ||kldiamufiheou.website^
@@ -39340,7 +39331,6 @@
 ||oniryidjetapo.online^
 ||onjhecwdboxld.online^
 ||onklcuvcu.in^
-||onlepypygmy.click^
 ||onlidex.com^
 ||online-adnetwork.com^
 ||onlineapi.youappi.com^
@@ -41862,7 +41852,6 @@
 ||polarbear.conermurphy.com^
 ||polarcdn-terrax.com^
 ||polaris.zijieapi.com^
-||polarisuaupe.com^
 ||polarmobile.com^
 ||polatads.com^
 ||policeair.com^
@@ -52915,7 +52904,6 @@
 ||tiladlolbtu.in^
 ||tilastot.tuppipeli.fi^
 ||tilearoma.com^
-||tillersdartosungrave.cfd^
 ||tillertag-a.akamaihd.net^
 ||tilljoyfully.com^
 ||tiltgardenheadlight.com^
@@ -54697,7 +54685,6 @@
 ||tropicalsands.club^
 ||trorqeok.com^
 ||trou-fion.com^
-||trouble54.com^
 ||troubled-mother.com^
 ||troubleduseful.com^
 ||troublesomemanifest.com^
@@ -56040,7 +56027,6 @@
 ||unkemptbirth.com^
 ||unkfrqeoymzbw.online^
 ||unkindpendulum.com^
-||unkissquohogs.com^
 ||unknowndeliquencydeliquencypenthouse.com^
 ||unl1zvy2zuyn.franchiseplus.nl^
 ||unlawfuldamage.com^
@@ -56485,7 +56471,6 @@
 ||utmostsecond.com^
 ||utoumine.net^
 ||utqsamjgxtrhv.website^
-||utriculsalsolaratbag.cfd^
 ||utrocaadrboym.space^
 ||uts.auction.co.kr^
 ||uts.gmarket.co.kr^
@@ -56782,7 +56767,6 @@
 ||v84tz11w7.com^
 ||v85ps46o4.com^
 ||v8fjvv9o3.com^
-||v8g2tfgntjwwn5hmtwb5y16.cfd^
 ||v8j1rkai1.com^
 ||v96h34w.lo417jfyll1kr32enmppbolh7egj4.cyou^
 ||v9banners-com.cdn.ampproject.org^
@@ -59054,7 +59038,6 @@
 ||whoppercreaky.com^
 ||whopping-click.com^
 ||whoppngzrzsyz.online^
-||whorlekiddush.com^
 ||whorltheines.cfd^
 ||whorlyoclock.cyou^
 ||whortsiddat.com^

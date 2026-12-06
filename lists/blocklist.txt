@@ -3,7 +3,7 @@
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! Unified-DNS code: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
 ! Third-party rules retain their respective source terms. See the source notices and detailed attribution.
-! Last updated: 2026-12-05T15:33:38.488Z
+! Last updated: 2026-12-06T00:00:07.987Z
 ! Rule count: 6713
 ! External source count: 2
 ! Format: AdGuard Home DNS filtering rules

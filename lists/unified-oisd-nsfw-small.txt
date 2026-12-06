@@ -2,8 +2,8 @@
 ! Description: Adult-content filtering limited by OISD to names in the Tranco top million.
 ! Homepage: https://github.com/westridaz/Unified-DNS
 ! License: GPL-3.0-only (https://github.com/westridaz/Unified-DNS/blob/main/LICENSE)
-! Last updated: 2026-12-05T15:33:38.488Z
-! Rule count: 16549
+! Last updated: 2026-12-06T00:00:07.987Z
+! Rule count: 16553
 ! Format: AdGuard Home DNS filtering rules
 ! Modified by Unified-DNS during compilation. See the compilation documentation for transformations.
 !
@@ -12,12 +12,12 @@
 ! Homepage: https://oisd.nl/setup/adguardhome
 ! License: GPL-3.0 (https://github.com/sjhgvr/oisd/blob/main/LICENSE)
 ! Upstream: [Adblock Plus]
-! Upstream: ! Version: 202612051521
+! Upstream: ! Version: 202612052342
 ! Upstream: ! Title: oisd nsfw_small
 ! Upstream: ! Description: Block. Don't break.
 ! Upstream: ! Syntax: Adblock Plus Filter List
-! Upstream: ! Entries: 16553
-! Upstream: ! Last modified: 2026-12-05T15:21:48+0000
+! Upstream: ! Entries: 16557
+! Upstream: ! Last modified: 2026-12-05T23:42:14+0000
 ! Upstream: ! Expires: 1 hours
 ! Upstream: ! License: https://github.com/sjhgvr/oisd/blob/main/LICENSE
 ! Upstream: ! Maintainer: Stephan van Ruth
@@ -40,6 +40,7 @@
 ||100bucksbabes.com^
 ||100cucixxx.com^
 ||100pezd.net^
+||100porno.net^
 ||100shmar.net^
 ||101hotguys.com^
 ||1069boys.net^
@@ -940,6 +941,7 @@
 ||annatube.com^
 ||annoncelight.dk^
 ||ansuko.net^
+||antahvasna.com^
 ||antarvasna3.com^
 ||antarvasnaa.net^
 ||antarvasnakahani.net^
@@ -2002,6 +2004,7 @@
 ||bokepindo13.farm^
 ||bokepindo13.garden^
 ||bokepindo13.locker^
+||bokepindo13.motorcycles^
 ||bokepindo13.run^
 ||bokepindo13.world^
 ||bokepindo13.yachts^
@@ -2076,6 +2079,7 @@
 ||bokepviralindo.org^
 ||bokepvirals.com^
 ||bokepxxi.app^
+||bokon.to^
 ||bolaav.com^
 ||bolatino.com^
 ||boldph.com^
